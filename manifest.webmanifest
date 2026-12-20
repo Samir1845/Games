@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "NexPlay Games - Free Online Games",
+  "short_name": "NexPlay",
+  "description": "NexPlay Games is a free game store. Play free puzzle and brain games online on your phone or computer. No sign-up needed.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0828",
+  "theme_color": "#ffffff",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Puzzle Master",
+      "short_name": "Puzzle Master",
+      "description": "Three puzzle games in one",
+      "url": "/#game/puzzle-master",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pipe Master",
+      "short_name": "Pipe Master",
+      "description": "Water flow pipe puzzle",
+      "url": "/#game/pipe-master",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
