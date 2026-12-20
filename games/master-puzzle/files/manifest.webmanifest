@@ -2,36 +2,18 @@
   "name": "Puzzle Master: Mind Games",
   "short_name": "Puzzle Master",
   "description": "Free brain games: Power Connect, Color Pour and Word Swipe. 1,500 levels.",
-  "id": "./",
-  "start_url": "./",
+  "id": "./puzzle-master.html",
+  "start_url": "./puzzle-master.html?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "lang": "en",
   "background_color": "#150f52",
   "theme_color": "#150f52",
-  "categories": [
-    "games",
-    "puzzle"
-  ],
+  "categories": ["games", "puzzle"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
