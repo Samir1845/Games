@@ -5,11 +5,11 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# Store page: reused for 5 minutes, then refreshed in the background
+# Store page: the browser checks for a new version on EVERY visit (cheap 304 if nothing changed), so updates always show
 /
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /index.html
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Game images (file names never change; if you change a picture, give it a NEW file name)
 /img/*
@@ -57,15 +57,15 @@
 /games/master-puzzle/files/apple-touch-icon.png
   Cache-Control: public, max-age=2592000
 
-# Game pages: reused for 5 minutes, then refreshed in the background (works with and without .html)
+# Game pages: same, always checked for a new version (works with and without .html)
 /games/master-puzzle/files/puzzle-master
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /games/master-puzzle/files/puzzle-master.html
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /games/pipe-connect/pipe_connect
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 /games/pipe-connect/pipe_connect.html
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Puzzle Master app files
 /games/master-puzzle/files/manifest.webmanifest

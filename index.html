@@ -20,11 +20,11 @@
 <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 <link rel="dns-prefetch" href="https://static.cloudflareinsights.com">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=1" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=1">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NexPlay Games">
 <meta property="og:title" content="NexPlay Games: Free Online Puzzle &amp; Brain Games">
@@ -228,7 +228,7 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#home" aria-label="NexPlay Games home"><img src="/favicon-96.png" alt="NexPlay Games logo" width="40" height="40"><span>NexPlay Games</span></a>
+    <a class="brand" href="#home" aria-label="NexPlay Games home"><img src="/favicon-96.png?v=1" alt="NexPlay Games logo" width="40" height="40"><span>NexPlay Games</span></a>
     <nav class="top" aria-label="Main">
       <a href="#home" data-nav="home">Home</a>
       <a href="#about" data-nav="about">About Us</a>
@@ -377,7 +377,7 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div><div class="fbrand"><img src="/favicon-96.png" alt="" width="34" height="34"><span>NexPlay Games</span></div><p>Free games for phone and desktop. Made by Samir Ahmad Ganie.</p></div>
+      <div><div class="fbrand"><img src="/favicon-96.png?v=1" alt="" width="34" height="34"><span>NexPlay Games</span></div><p>Free games for phone and desktop. Made by Samir Ahmad Ganie.</p></div>
       <div><h5>Store</h5><a href="#home">Home</a><a href="#about">About Us</a><a href="#contact">Contact Us</a><a href="/games/master-puzzle/files/puzzle-master">Play Puzzle Master</a><a href="/games/pipe-connect/pipe_connect">Play Pipe Master</a></div>
       <div><h5>Legal</h5><a href="#terms">Terms and Conditions</a><a href="#privacy">Privacy Policy</a><a href="#disclaimer">Disclaimer</a></div>
     </div>
@@ -404,7 +404,7 @@ var GAMES=[{
   short:'Puzzle Master',
   file:'games/master-puzzle/files/puzzle-master.html',
   download:'Puzzle-Master.html',
-  icon:'/img/puzzle-master.webp',
+  icon:'/img/puzzle-master.webp?v=1',
   cats:['Puzzle'],
   tagline:'Three puzzle games in one. 1,500 free levels.',
   keywords:'puzzle master mind games power connect connect wires wire puzzle bulb light color pour color sort water sort tube sort word swipe word puzzle hidden words letter swipe brain game',
@@ -438,7 +438,7 @@ var GAMES=[{
   short:'Pipe Master',
   file:'games/pipe-connect/pipe_connect.html',
   download:'Pipe-Master.html',
-  icon:'/img/pipe-master.webp',
+  icon:'/img/pipe-master.webp?v=1',
   cats:['Puzzle'],
   tagline:'Rotate the pipes and let the water flow. 500 free levels.',
   keywords:'pipe master pipe connect pipe puzzle water flow water pipe plumber plumbing connect pipes rotate pipes flow puzzle brain game',
@@ -585,7 +585,12 @@ document.addEventListener('error',function(e){
 },true);
 
 drawCats();drawGrid();prefill();route();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  /* after you publish an update, the new version takes over and the page reloads once by itself */
+  var hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window.__nxr){window.__nxr=1;location.reload()}});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})})
+}
 })();
 </script>
 </body>

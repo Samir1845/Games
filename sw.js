@@ -2,7 +2,7 @@
    - Caches only the store shell (home page + icons) so the store opens fast and can be installed.
    - Never touches /games/ files or other sites (ads), so games always load fresh and ads work normally.
    - Bump VERSION when you change index.html or icons. */
-const VERSION = 'nexplay-v3';
+const VERSION = 'nexplay-v4';
 const SHELL = [
   '/',
   '/manifest.webmanifest',
