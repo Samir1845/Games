@@ -2,10 +2,9 @@
    - Caches only the store shell (home page + icons) so the store opens fast and can be installed.
    - Never touches /games/ files or other sites (ads), so games always load fresh and ads work normally.
    - Bump VERSION when you change index.html or icons. */
-const VERSION = 'nexplay-v1';
+const VERSION = 'nexplay-v3';
 const SHELL = [
   '/',
-  '/index.html',
   '/manifest.webmanifest',
   '/favicon.ico',
   '/favicon-96.png',
@@ -42,17 +41,17 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(VERSION).then(function (c) { c.put('/index.html', copy); });
+        if (res.ok && !res.redirected) caches.open(VERSION).then(function (c) { c.put('/', copy); });
         return res;
       }).catch(function () {
-        return caches.match('/index.html').then(function (r) { return r || caches.match('/'); });
+        return caches.match('/');
       })
     );
     return;
   }
 
   // Icons and manifest: serve cached, refresh in background
-  if (/\.(png|ico|webmanifest)$/.test(url.pathname)) {
+  if (/\.(png|ico|webp|webmanifest)$/.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(function (hit) {
         var net = fetch(req).then(function (res) {

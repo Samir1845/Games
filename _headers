@@ -1,0 +1,70 @@
+# NexPlay Games - Cloudflare Pages headers (file name must be exactly "_headers", in the site root)
+
+# Safe headers for every file (no caching rules here, so nothing conflicts)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Store page: reused for 5 minutes, then refreshed in the background
+/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/index.html
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+# Game images (file names never change; if you change a picture, give it a NEW file name)
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Store icons and logos: 30 days
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+/favicon-16.png
+  Cache-Control: public, max-age=2592000
+/favicon-32.png
+  Cache-Control: public, max-age=2592000
+/favicon-48.png
+  Cache-Control: public, max-age=2592000
+/favicon-64.png
+  Cache-Control: public, max-age=2592000
+/favicon-96.png
+  Cache-Control: public, max-age=2592000
+/icon-144.png
+  Cache-Control: public, max-age=2592000
+/icon-192.png
+  Cache-Control: public, max-age=2592000
+/icon-512.png
+  Cache-Control: public, max-age=2592000
+/icon-maskable-512.png
+  Cache-Control: public, max-age=2592000
+/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+/og-image.png
+  Cache-Control: public, max-age=2592000
+/nexplay-logo.png
+  Cache-Control: public, max-age=2592000
+
+# Puzzle Master icons: 30 days
+/games/master-puzzle/files/favicon.ico
+  Cache-Control: public, max-age=2592000
+/games/master-puzzle/files/favicon-64.png
+  Cache-Control: public, max-age=2592000
+/games/master-puzzle/files/icon-192.png
+  Cache-Control: public, max-age=2592000
+/games/master-puzzle/files/icon-512.png
+  Cache-Control: public, max-age=2592000
+/games/master-puzzle/files/icon-maskable-512.png
+  Cache-Control: public, max-age=2592000
+/games/master-puzzle/files/apple-touch-icon.png
+  Cache-Control: public, max-age=2592000
+
+# Manifest, sitemap, robots
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+# Service worker: the browser must always check for a new one
+/sw.js
+  Cache-Control: no-cache
