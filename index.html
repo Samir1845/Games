@@ -40,12 +40,15 @@
 <meta name="twitter:image" content="https://nexplaygames.pages.dev/og-image.png">
 
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nexplaygames.pages.dev/#website","url":"https://nexplaygames.pages.dev/","name":"NexPlay Games","alternateName":["NexPlay","Nex Play Games"],"description":"Free online puzzle and brain games for phone and computer.","inLanguage":"en","publisher":{"@id":"https://nexplaygames.pages.dev/#org"},"hasPart":{"@id":"https://nexplaygames.pages.dev/#games"}},{"@type":"Organization","@id":"https://nexplaygames.pages.dev/#org","name":"NexPlay Games","url":"https://nexplaygames.pages.dev/","logo":{"@type":"ImageObject","url":"https://nexplaygames.pages.dev/icon-512.png","width":512,"height":512},"founder":{"@type":"Person","name":"Samir Ahmad Ganie"}},{"@type":"ItemList","@id":"https://nexplaygames.pages.dev/#games","name":"NexPlay Games","itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"VideoGame","name":"Puzzle Master: Mind Games","url":"https://nexplaygames.pages.dev/games/master-puzzle/files/puzzle-master","image":"https://nexplaygames.pages.dev/img/puzzle-master.webp","description":"Three free brain puzzles in one game: wire connect, color pour and word swipe. Play online in your browser.","genre":["Puzzle","Brain game"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"publisher":{"@id":"https://nexplaygames.pages.dev/#org"}}},{"@type":"ListItem","position":2,"item":{"@type":"VideoGame","name":"Pipe Master: Water Flow Puzzle","url":"https://nexplaygames.pages.dev/games/pipe-connect/pipe_connect","image":"https://nexplaygames.pages.dev/img/pipe-master.webp","description":"A free pipe puzzle. Rotate the pipes so the water can flow from start to end. Play online in your browser.","genre":["Puzzle","Brain game"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"publisher":{"@id":"https://nexplaygames.pages.dev/#org"}}}]}]}</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KWRGW5G5"></script>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments)}
+/* track('event_name',{key:value}) sends an event to Google Tag Manager. It never throws. */
+function track(n,p){try{var o={event:n};if(p)for(var k in p)o[k]=p[k];window.dataLayer.push(o)}catch(e){}}
 </script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KWRGW5G5');</script>
+<!-- End Google Tag Manager -->
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "721f6c3354144fd28ce51ae74a15e253"}'></script><!-- End Cloudflare Web Analytics -->
   <style>
 :root{--bg:#f7f7f5;--surface:#fff;--ink:#16161a;--mute:#62626b;--line:#e4e4e0;--accent:#16161a;--r:16px;--max:1080px}
@@ -221,6 +224,7 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
 
 <header>
   <div class="wrap bar">
@@ -544,7 +548,7 @@ function route(){
   if(v==='contact')prefill();
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();route()}});
+document.addEventListener('click',function(e){var pb=e.target.closest('a.btn[href*="/games/"],a.btn[href^="games/"]');if(pb)track('play_online',{game_url:pb.getAttribute('href')});var a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();route()}});
 
 /* menu */
 var drawer=$('drawer');
