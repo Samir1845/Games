@@ -22,7 +22,7 @@ function track(n,p){try{var o={event:n};if(p)for(var k in p)o[k]=p[k];window.dat
  <!--
  ===== WHAT TO CHANGE LATER (ads, analytics, SEO) =====
  1) CANONICAL: add <link rel="canonical" href="https://YOUR-DOMAIN/"> here once you have your domain. Also upload robots.txt, sitemap.xml and ads.txt to your site root.
- 0) ADS: GamePix SDK removed. Ads = social bar + native banner (home) + pop-under (hint / every 3rd restart / every 3rd level). See the "Ads" block in the script. If an ad does not load, delete the Content-Security-Policy meta above.
+ 0) ADS: Playgama Ad standalone SDK (head). Logic in the Ads block.
  2) GOOGLE ADSENSE / H5 GAMES ADS: paste the adsbygoogle.js <script> tag here in <head>. Then EDIT the Content-Security-Policy above:
     script-src add https://pagead2.googlesyndication.com https://*.google.com ; img-src add https: ; connect-src add https: ; add frame-src https: .
     (If you remove the CSP meta, ads work without edits, but the CSP is safer.)
@@ -290,6 +290,22 @@ main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
 @media(prefers-reduced-motion:reduce){#pmUpdateModal .pmu-track i{transition:none}}
 </style>
 
+<script async src="https://playgama.com/ads/v0.3.js?clid=p_4fd9202e-e5ce-4aab-b79c-a3ee155f8e87"></script>
+<style id="pm-v9">
+#timeBtn{align-self:center;padding:9px 18px;font-size:.9rem;border-radius:99px;background:linear-gradient(90deg,#16a34a,#0d9488);color:#fff}
+#drawer nav{padding:calc(30px + env(safe-area-inset-top,0px)) 14px 20px;overflow-y:auto}
+.mbrand{font-size:1.45rem;font-weight:900;text-align:center;color:#ffd23f;margin:0 0 12px;line-height:1.15}
+nav button{flex:none}.mfoot small{display:block;font-size:.66rem;opacity:.8;margin-top:3px}
+#home{padding-top:14px}#home>.top{margin-bottom:10px}
+#home h1{font-size:2.3rem;line-height:1.05;margin:14px 0 20px}
+#cards .game-card{position:relative;padding:18px 16px;border-radius:28px;border:0;box-shadow:inset 0 2px 0 #ffffff40,inset 0 -6px 0 #0004,0 12px 24px #0006}
+#cards .game-card>svg:first-child{width:88px;height:88px;border-radius:24px;background:#ffffff26}
+#cards .rk{width:34px;height:34px;position:absolute;top:10px;right:10px;background:none;padding:0}
+#cards .game-card b{padding-right:30px}#cards .game-card small{font-size:.82rem}
+#cards .play{display:inline-block;margin-top:10px;padding:7px 26px;border-radius:99px;background:#fff;color:#1b1464;font-style:normal;font-weight:900;box-shadow:0 4px 0 #0004}
+#toTop{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;padding:12px 18px;border-radius:99px;background:#ffd23f;color:#2a1a00;font-weight:900;box-shadow:0 6px 18px #0008}
+#toTop[hidden]{display:none}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -315,9 +331,6 @@ main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
     <button class="icon sound" aria-label="Sound on or off">&#128266;</button></div>
   <h1>Puzzle Master: Mind Games</h1>
   <div id="cards" style="display:flex;flex-direction:column;gap:14px"></div>
-  <div class="adbox" id="adNativeBox"><small>Sponsored</small><div id="container-4d6fbf5610e1084707192aabc318633b"></div></div>
-  <div class="adbox" id="adBannerBox"><small>Sponsored</small><div id="adBanner"></div></div>
-  <a class="supp" id="suppHome" href="https://directyp.org/4/01cbf1de4310d76249e295070cdc7159" target="_blank" rel="noopener sponsored"><span>&#10084;&#65039;</span>Support the game<small>Visit our sponsor</small></a>
 </section>
 <section id="levels" hidden>
   <div class="top"><button class="icon goHome">&#8592; Back</button><button class="icon sound" aria-label="Sound on or off">&#128266;</button></div>
@@ -339,7 +352,9 @@ main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
 <section id="seo"><h2>Free puzzle games you can play anywhere</h2><p>Puzzle Master: Mind Games brings three popular brain games together in one free app: <b>Power Connect</b>, a wire and light bulb logic puzzle, <b>Color Pour</b>, a relaxing water sort game, and <b>Word Swipe</b>, a word puzzle where you swipe letters to build words. Every game has 500 levels in five chapters, with stars, ranks and daily hints.</p><h3>How to play</h3><p><b>Power Connect:</b> tap a tile to rotate its wire until power reaches every bulb. <b>Color Pour:</b> tap a tube, then tap another to pour, and finish when each tube has one color. <b>Word Swipe:</b> drag across the letters to spell the hidden words before time runs out.</p><h3>Frequently asked questions</h3><details><summary>Is Puzzle Master: Mind Games free to play?</summary><p>Yes. Puzzle Master: Mind Games is completely free. You can play in your phone or computer browser with nothing to install.</p></details><details><summary>What games are inside Puzzle Master: Mind Games?</summary><p>Three brain games: Power Connect (a wire and bulb puzzle), Color Pour (a water sort puzzle) and Word Swipe (a word puzzle). Each one has 500 levels.</p></details><details><summary>How do hints work?</summary><p>You get 3 free hints a day, shared across all three games. They return 24 hours after you use your first hint.</p></details><details><summary>Is my progress saved?</summary><p>Yes, your name, levels and stars are saved in your own browser, so you can come back and continue any time.</p></details></section>
 <footer>© 2026 · Designed by <b>Samir Ahmad Ganie</b> · All rights reserved</footer>
 </main>
+<button id="toTop" hidden>&#8593; Top</button>
 <div id="drawer"><nav aria-label="Menu">
+  <p class="mbrand">Puzzle Master<br>Mind Games</p>
   <div class="mhead"><span class="avatar av"></span><span class="mwho"><b class="pname"></b><small id="mRank"></small></span><button class="icon" id="menuX" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Close</button></div>
   <p class="msec">Play</p>
   <button data-page="home"><i style="--c:linear-gradient(135deg,#fbbf24,#f97316)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><span>Home<small>Pick a game</small></span></button>
@@ -347,11 +362,10 @@ main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
   <p class="msec">More</p>
   <button data-page="about"><i style="--c:linear-gradient(135deg,#fde047,#eab308)"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i><span>About Us<small>Who made this game</small></span></button>
   <button data-page="contact"><i style="--c:linear-gradient(135deg,#4ade80,#16a34a)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></i><span>Contact Us<small>Say hello to Samir</small></span></button>
-  <button id="supMenu"><i style="--c:linear-gradient(135deg,#fb7185,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></i><span>Support Us<small>Visit our sponsor</small></span></button>
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2026 · Samir Ahmad Ganie</div>
+  <div class="mfoot">© 2026 · Samir Ahmad Ganie<small>Version 9.0</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -361,13 +375,14 @@ main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
   <h2>Level complete!</h2><div id="stars"></div><p id="sum"></p>
   <button class="btn main" id="next">Next level</button><button class="btn" id="winBack">All levels</button></div></div>
 <div class="modal" id="lose" hidden><div class="card">
-  <h2>Time's up!</h2><p>Same level, starting again right now.</p>
+  <h2>Time's up!</h2><p>Watch a short ad and carry on from here.</p>
+  <button class="btn" id="timeBtn">&#9654; Watch ad, +15 sec</button>
   <button class="btn main" id="retry">Try again</button><button class="btn" id="loseBack">All levels</button></div></div>
 <div class="modal" id="premium" hidden><div class="card premium">
   <div class="crown">&#128081;</div><h2>Premium Hint Lock</h2>
   <p><b class="pname"></b>, you have used all 3 free hints for today. Your hints are shared by all three games.</p>
   <div class="when">Your 3 hints return on<b id="resetDate"></b><span id="countdown"></span></div>
-  <button class="btn" id="rewardBtn" hidden style="background:linear-gradient(90deg,#22c55e,#0ea5a0);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;box-shadow:0 8px 22px #22c55e66"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#fff"/></svg>Open ad &amp; get 1 free hint</button>
+  <button class="btn" id="rewardBtn" hidden style="background:linear-gradient(90deg,#22c55e,#0ea5a0);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;box-shadow:0 8px 22px #22c55e66"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#fff"/></svg>Watch ad for 1 hint</button>
   <button class="btn closeBtn" id="premX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Close</button>
   </div></div>
 <div id="boot" role="status" aria-live="polite" aria-busy="true" aria-label="Loading Puzzle Master: Mind Games"><div class="bgfx" aria-hidden="true"><i class="borb bo1"></i><i class="borb bo2"></i><i class="borb bo3"></i><i class="bstars"></i></div><div class="bcard"><div class="bulbwrap" aria-hidden="true"><i class="bring br1"></i><i class="bring br2"></i><svg class="lit" viewBox="0 0 100 100" id="bootIcon"></svg></div><h1><span class="b1">Puzzle Master</span><span class="b2">Mind Games</span></h1><div class="bchips" aria-hidden="true"><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6v12h4"/></svg>Power Connect</span><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v13a4 4 0 0 0 8 0V3"/><path d="M8 12h8" stroke="#ff7ab8"/></svg>Color Pour</span><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 17l4-10 4 10M9.4 13.5h5.2"/></svg>Word Swipe</span></div><div class="bbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bootBar"></i></div><p id="bootMsg">Warming up the bulb&hellip;</p><p id="bootPct">0%</p></div></div>
@@ -544,7 +559,7 @@ function home(){
   for(const [id,g] of Object.entries(GAMES)){
     const n=data.g[id].done,b=document.createElement('button');
     b.className='game-card';b.style.background=g.bg;
-    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span><b>${g.title}</b><small>${g.tag}</small><small>${n} of ${TOTAL} levels done · Rank: ${RANKS[rankOf(n)][0]}</small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div></span><svg class="rk" viewBox="0 0 100 100">${badge(rankOf(n))}</svg>`;
+    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span><b>${g.title}</b><small>${g.tag}</small><small>${n} of ${TOTAL} levels done · Rank: ${RANKS[rankOf(n)][0]}</small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div><em class="play">Play</em></span><svg class="rk" viewBox="0 0 100 100">${badge(rankOf(n))}</svg>`;
     b.onclick=()=>levels(id);box.appendChild(b);
   }
   startMusic();
@@ -623,7 +638,7 @@ let pausedAt=0;
 /* REWARDED HOOK: show a rewarded ad button inside the Premium popup; when the ad is completed run: data.hint.left=1;save();hintLabel();closePrem(); */
 function premium(){
   if(timer){pausedAt=Date.now();stop()}
-  names();$('premium').hidden=false;$('rewardBtn').hidden=false;loadPop();countdown();
+  names();$('premium').hidden=false;$('rewardBtn').hidden=false;countdown();
   $('resetDate').textContent=new Date(data.hint.resetAt).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
 }
 function countdown(){
@@ -1095,7 +1110,7 @@ const PAGES={
     <a class="contact" id="mailBtn" href="${mailHref()}" style="background:linear-gradient(120deg,#ea4335,#b4236a)"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="6" fill="#fff"/><path d="M8 15l16 12 16-12" fill="none" stroke="#ea4335" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Email<small>Tap to write to us</small></span></a>
     <a class="contact" id="waBtn" href="${waHref()}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(120deg,#22b95a,#0b7a62)"><svg viewBox="0 0 48 48"><path fill="#fff" d="M24 5C13 5 5 12.500 5 22c0 4 1.500 8 4.500 11L7 43l11-4c2 .500 4 1 6 1 11 0 19-8 19-18S35 5 24 5z"/><path fill="#0b7a62" d="M17 14l4 1 2 6-3 3c2 4 4 6 8 8l3-3 6 3c0 4-3 5-6 5-8-1-16-10-17-17 0-3 1-5 3-6z"/></svg><span>WhatsApp<small>Tap to chat with us</small></span></a>`],
   terms:['Terms and Conditions',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><small>Rules of play</small><p>Simple, honest rules so everyone can enjoy the game.</p><em>Last updated: December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>Welcome and acceptance</h3><p>By opening or playing Puzzle Master: Mind Games you agree to these Terms and Conditions. If you do not agree, please stop using the game. These terms are written in plain language so they are easy to follow.</p></div></div><div class="sec"><span class="num">2</span><div><h3>Free personal use</h3><p>Puzzle Master: Mind Games is free for your own personal, non-commercial entertainment. You may play as much as you like, on any device with a modern browser.</p></div></div><div class="sec"><span class="num">3</span><div><h3>Who can play</h3><p>Anyone can enjoy the game. If you are young, please ask a parent or guardian before sharing personal details such as your email address or phone number when you contact us.</p></div></div><div class="sec"><span class="num">4</span><div><h3>Your name and profile</h3><p>You pick a display name to personalize the game. Please choose something friendly. Do not use names that are offensive, hateful or that pretend to be someone else.</p></div></div><div class="sec"><span class="num">5</span><div><h3>Levels, stars and ranks</h3><p>Progress, stars and ranks are for fun only. They have no cash value and cannot be sold, traded or transferred. We may rebalance levels, timers or ranks in future updates to keep the game fair.</p></div></div><div class="sec"><span class="num">6</span><div><h3>Hints</h3><p>You receive 3 free hints, shared across all three games. They return 24 hours after your first hint is used. We may change the number or timing of hints in later versions.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Fair play</h3><p>Please play the game as intended.</p><ul><li>Do not edit saved data to fake progress. Doing so can reset your progress.</li><li>Do not use bots, scripts or tools that automate play.</li><li>Do not try to break, overload or reverse engineer the game.</li></ul></div></div><div class="sec"><span class="num">8</span><div><h3>Ownership and copyright</h3><p>The game, its design, code, artwork, icons, sounds and text are © 2026 Samir Ahmad Ganie. You may not copy, sell, republish or distribute any part of it without written permission. Sharing a link to the game is always welcome.</p></div></div><div class="sec"><span class="num">9</span><div><h3>Contacting us</h3><p>When you message us by email or WhatsApp you share your details with those services. We will only use what you send to reply to you.</p></div></div><div class="sec"><span class="num">10</span><div><h3>Availability and changes</h3><p>We work hard to keep the game online, but we cannot promise it will always be available or error free. We may update, pause or remove features at any time.</p></div></div><div class="sec"><span class="num">11</span><div><h3>Limitation of liability</h3><p>The game is provided for entertainment. To the fullest extent allowed by law, we are not liable for any loss or damage that comes from playing it, including lost progress.</p></div></div><div class="sec"><span class="num">12</span><div><h3>Updates to these terms</h3><p>We may edit these terms from time to time. The latest version always lives on this page, and continuing to play means you accept the changes.</p></div></div>`],
-  privacy:['Privacy Policy',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><small>Your privacy</small><p>We keep things simple: your progress stays on your device, and backup codes are locked to you.</p><em>Last updated: 20 December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>The short version</h3><p>Puzzle Master: Mind Games does not ask you to sign up. We do not sell your information. Your name, Player ID and progress stay in your own browser. We never see or store your backup codes.</p></div></div><div class="sec"><span class="num">2</span><div><h3>What we store on your device</h3><p>The game saves these items using your browser's local storage:</p><ul><li>Your display name and the date you last changed it</li><li>Your Player ID, a random unique number created on your device</li><li>Levels completed and stars earned</li><li>Your remaining hints and the time they refill</li><li>The date your monthly backup code was created, the backup code itself, the ids of backup codes already used on this device, and after a restore the Transfer-complete code</li><li>A counter of wrong backup attempts, sound preference and a small integrity code that protects saved progress</li></ul></div></div><div class="sec"><span class="num">3</span><div><h3>Player ID and backup codes</h3><p>Every player gets a unique Player ID (shown as PM-XXXX-XXXX-XXXX) on the profile page. A backup code lets you move your progress to another phone or recover it after clearing browser data. Everything works on your devices only. We never see your code.</p><ul><li><b>One code per month.</b> You can create one backup code every 30 days. The 30 days start when you create it.</li><li><b>Two types of code.</b> A "This device only" code is for the same phone and needs your exact name, exact Player ID and the code. It checks basic details of your phone (screen size, system and graphics type, which never leave your device) and will not open on another phone. A "Move to new device" code is for a new phone and adds a second step that resets the old phone.</li><li><b>One use only.</b> A code can be restored once. After that it is finished. It also expires 2 minutes after it was created.</li><li><b>2 minutes only.</b> The backup code, the Transfer-complete code and the Reset-confirmed code each expire 2 minutes after they are made.</li><li><b>Copy it only once.</b> The code can be copied one time and never again, so paste it somewhere safe right away.</li><li><b>Name and Player ID must match.</b> On the new device type the same name, exactly (capital letters and spaces too). In the Player ID box type the Player ID of the player whose backup code it is, shown on the old device and not the one on the new phone. Without both, the code cannot be opened.</li><li><b>The code decides the identity.</b> After a restore, the new device takes the name and Player ID written on the code. Only higher levels and stars are added, nothing is removed.</li><li><b>What is inside.</b> Your name, Player ID, levels and stars, locked with encryption. We do not receive it, store it or keep a copy, so we cannot recover a lost code.</li><li><b>Wrong tries.</b> After 5 wrong attempts, restoring is paused for 15 minutes.</li></ul><p><b>Moving to a new device, step by step</b></p><ul><li><b>Step 1, old device:</b> open My Profile, create the backup code (tap twice) and copy it together with your Player ID. Save both privately.</li><li><b>Step 2, new device:</b> open the game and type the same name as on the old device.</li><li><b>Step 3, new device:</b> open My Profile, go to Restore, type the Player ID of the code owner, paste the code, tap Restore and then Confirm.</li><li><b>Step 4, new device:</b> a Transfer-complete code appears. Copy it.</li><li><b>Step 5, old device:</b> open My Profile, go to Finish transfer and type that code. The old device goes back to zero levels and starts fresh from the entry screen, so the same player is not on two phones. The two devices never talk to each other, so this step is typed by you. If you skip it, the old device keeps its progress.</li></ul></div></div><div class="sec"><span class="num">4</span><div><h3>Changing your name</h3><p>You can change your name once every 2 months (60 days). This stops names from being swapped around to get past the backup check. The date of your last change is saved with your profile and travels with a restored backup. After a name change, creating a backup code and restoring one are both closed for the same 2 months.</p></div></div><div class="sec"><span class="num">5</span><div><h3>What we do not collect</h3><p>We do not ask for your email, phone number, location, contacts or payment details inside the game, and we do not build a user account about you.</p></div></div><div class="sec"><span class="num">6</span><div><h3>When you contact us</h3><p>If you choose to message us, your email app or WhatsApp opens with a prefilled note. That message goes through those services and is subject to their own privacy rules. We use it only to answer you.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Cookies and advertising</h3><p>The game itself does not set tracking cookies. Puzzle Master: Mind Games shows ads from third-party ad networks: a small banner on the home screen, a notification-style social bar, and an occasional pop-under window that opens after you tap (for example when you ask for an extra hint). These partners may use cookies or device identifiers to serve and measure ads, under their own privacy policies. The game does not send your name, Player ID or backup code to them. You can manage ad personalization in your browser and device settings.</p></div></div><div class="sec"><span class="num">8</span><div><h3>Children</h3><p>We do not knowingly collect personal information from children. If you believe a child has sent us personal details, please contact us and we will delete them.</p></div></div><div class="sec"><span class="num">9</span><div><h3>Your choices</h3><p>You can erase everything the game has saved at any time by clearing your browser's site data. This also resets your progress and Player ID, so do it only if you really want a fresh start. Make sure you have a backup code first.</p></div></div><div class="sec"><span class="num">10</span><div><h3>Security</h3><p>Backup codes are encrypted and can only be opened with your exact name and Player ID. Keep your code and Player ID private: never post them in groups or on social media, and save them somewhere only you can see. Because data stays on your device, its safety also depends on your device, so avoid sharing a browser profile with people you do not trust.</p></div></div><div class="sec"><span class="num">11</span><div><h3>Questions</h3><p>If anything here is unclear, use the Contact Us page and we will gladly explain.</p></div></div>`],
+  privacy:['Privacy Policy',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><small>Your privacy</small><p>We keep things simple: your progress stays on your device, and backup codes are locked to you.</p><em>Last updated: 20 December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>The short version</h3><p>Puzzle Master: Mind Games does not ask you to sign up. We do not sell your information. Your name, Player ID and progress stay in your own browser. We never see or store your backup codes.</p></div></div><div class="sec"><span class="num">2</span><div><h3>What we store on your device</h3><p>The game saves these items using your browser's local storage:</p><ul><li>Your display name and the date you last changed it</li><li>Your Player ID, a random unique number created on your device</li><li>Levels completed and stars earned</li><li>Your remaining hints and the time they refill</li><li>The date your monthly backup code was created, the backup code itself, the ids of backup codes already used on this device, and after a restore the Transfer-complete code</li><li>A counter of wrong backup attempts, sound preference and a small integrity code that protects saved progress</li></ul></div></div><div class="sec"><span class="num">3</span><div><h3>Player ID and backup codes</h3><p>Every player gets a unique Player ID (shown as PM-XXXX-XXXX-XXXX) on the profile page. A backup code lets you move your progress to another phone or recover it after clearing browser data. Everything works on your devices only. We never see your code.</p><ul><li><b>One code per month.</b> You can create one backup code every 30 days. The 30 days start when you create it.</li><li><b>Two types of code.</b> A "This device only" code is for the same phone and needs your exact name, exact Player ID and the code. It checks basic details of your phone (screen size, system and graphics type, which never leave your device) and will not open on another phone. A "Move to new device" code is for a new phone and adds a second step that resets the old phone.</li><li><b>One use only.</b> A code can be restored once. After that it is finished. It also expires 2 minutes after it was created.</li><li><b>2 minutes only.</b> The backup code, the Transfer-complete code and the Reset-confirmed code each expire 2 minutes after they are made.</li><li><b>Copy it only once.</b> The code can be copied one time and never again, so paste it somewhere safe right away.</li><li><b>Name and Player ID must match.</b> On the new device type the same name, exactly (capital letters and spaces too). In the Player ID box type the Player ID of the player whose backup code it is, shown on the old device and not the one on the new phone. Without both, the code cannot be opened.</li><li><b>The code decides the identity.</b> After a restore, the new device takes the name and Player ID written on the code. Only higher levels and stars are added, nothing is removed.</li><li><b>What is inside.</b> Your name, Player ID, levels and stars, locked with encryption. We do not receive it, store it or keep a copy, so we cannot recover a lost code.</li><li><b>Wrong tries.</b> After 5 wrong attempts, restoring is paused for 15 minutes.</li></ul><p><b>Moving to a new device, step by step</b></p><ul><li><b>Step 1, old device:</b> open My Profile, create the backup code (tap twice) and copy it together with your Player ID. Save both privately.</li><li><b>Step 2, new device:</b> open the game and type the same name as on the old device.</li><li><b>Step 3, new device:</b> open My Profile, go to Restore, type the Player ID of the code owner, paste the code, tap Restore and then Confirm.</li><li><b>Step 4, new device:</b> a Transfer-complete code appears. Copy it.</li><li><b>Step 5, old device:</b> open My Profile, go to Finish transfer and type that code. The old device goes back to zero levels and starts fresh from the entry screen, so the same player is not on two phones. The two devices never talk to each other, so this step is typed by you. If you skip it, the old device keeps its progress.</li></ul></div></div><div class="sec"><span class="num">4</span><div><h3>Changing your name</h3><p>You can change your name once every 2 months (60 days). This stops names from being swapped around to get past the backup check. The date of your last change is saved with your profile and travels with a restored backup. After a name change, creating a backup code and restoring one are both closed for the same 2 months.</p></div></div><div class="sec"><span class="num">5</span><div><h3>What we do not collect</h3><p>We do not ask for your email, phone number, location, contacts or payment details inside the game, and we do not build a user account about you.</p></div></div><div class="sec"><span class="num">6</span><div><h3>When you contact us</h3><p>If you choose to message us, your email app or WhatsApp opens with a prefilled note. That message goes through those services and is subject to their own privacy rules. We use it only to answer you.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Cookies and advertising</h3><p>The game itself does not set tracking cookies.We show ads from Playgama Ad: rewarded videos you choose to watch (hint or extra time) and a short video after every third restart or retry.</p></div></div><div class="sec"><span class="num">8</span><div><h3>Children</h3><p>We do not knowingly collect personal information from children. If you believe a child has sent us personal details, please contact us and we will delete them.</p></div></div><div class="sec"><span class="num">9</span><div><h3>Your choices</h3><p>You can erase everything the game has saved at any time by clearing your browser's site data. This also resets your progress and Player ID, so do it only if you really want a fresh start. Make sure you have a backup code first.</p></div></div><div class="sec"><span class="num">10</span><div><h3>Security</h3><p>Backup codes are encrypted and can only be opened with your exact name and Player ID. Keep your code and Player ID private: never post them in groups or on social media, and save them somewhere only you can see. Because data stays on your device, its safety also depends on your device, so avoid sharing a browser profile with people you do not trust.</p></div></div><div class="sec"><span class="num">11</span><div><h3>Questions</h3><p>If anything here is unclear, use the Contact Us page and we will gladly explain.</p></div></div>`],
   disclaimer:['Disclaimer',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><small>Good to know</small><p>A few honest notes about how this game works and what it can and cannot do.</p><em>Last updated: December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>General information</h3><p>Puzzle Master: Mind Games is made for fun and brain training. Everything in the game is provided for general entertainment only.</p></div></div><div class="sec"><span class="num">2</span><div><h3>Provided as is</h3><p>We do our best to make the game smooth and correct, but it is provided "as is", without warranties of any kind. Occasional bugs, unusual puzzles or small mistakes in word lists may happen.</p></div></div><div class="sec"><span class="num">3</span><div><h3>Not professional advice</h3><p>Brain games are enjoyable, but they are not medicine or therapy. Nothing in this game is medical, educational or psychological advice, and it does not promise any health benefit.</p></div></div><div class="sec"><span class="num">4</span><div><h3>Saved progress</h3><p>Your progress lives in your browser. Clearing site data, using private mode, changing browsers or switching devices can erase it. We cannot recover lost progress. A backup code works only once, expires after 2 minutes and needs your exact name and Player ID, so keep them safe.</p></div></div><div class="sec"><span class="num">5</span><div><h3>Word lists</h3><p>Word Swipe uses a large English word list. Some uncommon words may be missing or accepted, and spelling can differ between regions.</p></div></div><div class="sec"><span class="num">6</span><div><h3>Healthy play</h3><p>Take a break every 20 to 30 minutes, drink some water, rest your eyes and stay mindful of your surroundings while playing on a phone.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Third-party services</h3><p>Email, WhatsApp, your browser and any future ad partners are separate services with their own terms and privacy practices. We are not responsible for them.</p></div></div><div class="sec"><span class="num">8</span><div><h3>Links and changes</h3><p>This disclaimer may be updated whenever the game changes. By using Puzzle Master: Mind Games you accept the latest version.</p></div></div>`]
 };
 const FAQ={"about": [["Who made Puzzle Master: Mind Games?", "Samir Ahmad Ganie designed and built it as a one-person project."], ["Is it really free?", "Yes. All 1,500 levels are free to play in your browser."], ["Can I suggest a new level or feature?", "Of course. Use the Contact Us page and tell us your idea."], ["Does it work on my phone?", "Yes. It is made for phones first and also works on tablets and computers."]], "terms": [["Can I share the game with friends?", "Yes, sharing the link is always welcome. Copying or republishing the game itself is not allowed."], ["Do stars and ranks have real value?", "No. They are just for fun and cannot be sold or traded."], ["What if I break the fair play rules?", "We may reset your progress or limit access if someone edits saves or uses bots."], ["Can the terms change?", "Yes. The latest version is always on this page."]], "privacy": [["Do I need an account?", "No. Just type a name and play."], ["Where is my progress stored?", "In your own browser, on your own device."], ["How do backup codes work?", "You can create one backup code every 30 days. It works once, expires after 2 minutes, and opens only when your name and the Player ID of the code owner match exactly."], ["Why does my code not open on a new device?", "The name on the new device must be exactly the same as on the old one, and you must enter your Player ID. Capital letters and spaces count."], ["How do I move to a new phone?", "Old phone: create and copy your backup code and Player ID. New phone: type the same name, then in Profile use Restore with that Player ID and code. Finally type the Transfer-complete code on the old phone."], ["Which Player ID do I type?", "The Player ID of the player whose backup code you are pasting. It is shown on the profile page of the old device."], ["What is the Transfer-complete code?", "A short code the new device shows after a restore. Typing it on the old device resets that device to zero levels and sends it to the entry screen."], ["How often can I change my name?", "Once every 2 months (60 days). After a change, backup and restore are closed for those 2 months."], ["Do you sell my data?", "No. We do not sell personal information."], ["How do I delete my data?", "Clear this site's data in your browser settings. Your progress will reset too."]], "disclaimer": [["Can I lose my progress?", "Yes, if you clear browser data, use private mode or change device."], ["Is this game health advice?", "No. It is only for entertainment."], ["Why does a word get rejected?", "Word lists are never perfect. Please tell us about any missing word."], ["Who is responsible for ads or links?", "Third-party services have their own policies. We do not control them."]]};
@@ -1108,94 +1123,39 @@ function page(id){
     bkBind()}
 }
 
-/* ---------- Ads: pop-under (hint / every 3rd restart / every 3 levels played) + social bar + native banner + 160x300 banner + smart link ---------- */
-const AD_SRC={
-  pop:'https://aarems.org/1/0354e2421e7e36a4bcaec6656cad2a47',
-  social:'https://bancadeltempoidea.org/14/8a0da666d83948ce1d26ece937c17be0',
-  native:'https://bancadeltempoidea.org/21/4d6fbf5610e1084707192aabc318633b',
-  banner:'https://bancadeltempoidea.org/22/3f793b4b3785d8424a1c97d201b3a621',
-  bannerKey:'3f793b4b3785d8424a1c97d201b3a621',
-  smart:'https://directyp.org/4/01cbf1de4310d76249e295070cdc7159'};
-const AD_EVERY_LEVELS=3,AD_EVERY_RESTARTS=3,POP_GAP=15e3,HINT_AD_WAIT=4; // pop-under: every 3 levels (won or lost), every 3rd restart, hint when free hints are over; at least 60 s apart
-let adBusy=false,lastPopAt=0,popArmedUntil=0,popLoaded=false;
-function addAdScript(src,fetchHigh){try{const e=document.createElement('script');e.async=true;e.src=src;e.setAttribute('data-cfasync','false');if(fetchHigh)e.setAttribute('fetchpriority','high');(document.body||document.head).appendChild(e)}catch{}}
-function loadPop(){if(popLoaded)return;popLoaded=true;addAdScript(AD_SRC.pop)}
-/* The pop-under script listens for taps. Only an "armed" moment may open a window, so it can never pop on random taps. */
-const _winOpen=window.open;
-window.open=function(){if(Date.now()<popArmedUntil){popArmedUntil=0;return _winOpen.apply(window,arguments)}return null};
-const popReady=()=>Date.now()-lastPopAt>=POP_GAP;
-function showPop(){ // call inside a tap handler: opens the ad link directly on the tap (reliable), then brings the game back to front
-  lastPopAt=Date.now();let w=null;
-  try{w=_winOpen.call(window,AD_SRC.smart,'_blank')}catch{}
-  if(w){try{w.opener=null}catch{}try{w.blur();window.focus()}catch{}}
-  else{loadPop();popArmedUntil=Date.now()+15000} // popup blocked: fall back to the old pop-under script
-  return !!w}
-/* 160x300 banner lives in its own small frame (the network script writes into the page it loads in) */
-function mountBanner(){const h=$('adBanner');if(!h||h.firstChild)return;
-  const f=document.createElement('iframe');f.width=160;f.height=300;f.setAttribute('scrolling','no');f.setAttribute('title','Advertisement');
-  f.srcdoc='<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent"><script>atOptions={"key":"'+AD_SRC.bannerKey+'","format":"iframe","height":300,"width":160,"params":{}};<\/script><script data-cfasync="false" src="'+AD_SRC.banner+'"><\/script></body></html>';
-  h.appendChild(f)}
-/* Home ads load once, after the home screen is first shown (never on the splash). Pop-under script is loaded early so a hint tap can open it at once. */
-(function(){const t=setInterval(()=>{const h=$('home');if(h&&!h.hidden){clearInterval(t);
-  setTimeout(()=>{loadPop();addAdScript(AD_SRC.social);addAdScript(AD_SRC.native,true);mountBanner()},1200);
-  setTimeout(()=>{const n=$('container-4d6fbf5610e1084707192aabc318633b');if(n&&!n.children.length&&!n.textContent.trim())$('adNativeBox').hidden=true},9000)}},700)})();
-/* The social bar (and anything else the ad scripts add on top of the page) is hidden while a level is being played. */
-try{new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{
-  if(n.nodeType!==1||n.parentNode!==document.body||/^(SCRIPT|STYLE|LINK|MAIN)$/.test(n.tagName)||n.id)return;
-  try{const ps=getComputedStyle(n).position;if(ps==='fixed'||ps==='absolute')n.classList.add('adx')}catch{}}))).observe(document.body,{childList:true})}catch{}
-/* Every 3 levels played (won or lost): pop-under on the next result-screen tap */
-const levelAd=()=>{if((adSt.w||0)+(adSt.l||0)>=AD_EVERY_LEVELS&&popReady()){adSt.w=0;adSt.l=0;saveAdSt();showPop()}};
-const restartAd=()=>{adSt.r=(adSt.r||0)+1;if(adSt.r>=AD_EVERY_RESTARTS&&popReady()){adSt.r=0;showPop()}saveAdSt()}; // every 3rd restart
-/* Hint with no free hints left: pop-under straight away (no popup); the hint follows a moment later, once the player is back on the page */
+/* ---------- Ads: Playgama Ad only. No banners. Rewarded = hint / +15s. Video = every 3rd restart / retry. ---------- */
+let adBusy=false;const pgCache={};
+window.pgAdsCallbacks=window.pgAdsCallbacks||[];
+window.pgAdsCallbacks.push(async()=>{try{await window.pgAds.init({gameId:'puzzle-master'});pgLoad('rewarded');pgLoad('interstitial')}catch{}});
+function pgLoad(type){if(!window.pgAds)return null;if(!pgCache[type]){pgCache[type]=window.pgAds.requestOutOfPageAd(type).catch(()=>null)}return pgCache[type]}
+async function showAd(type,done_){ // done_(rewarded, shown)
+  if(adBusy)return;adBusy=true;let ended=false,got=false,shown=false,t;
+  const end_=()=>{if(ended)return;ended=true;clearTimeout(t);adBusy=false;delete pgCache[type];try{if(ac&&sound)ac.resume()}catch{}done_(got,shown);setTimeout(()=>pgLoad(type),1500)};
+  t=setTimeout(end_,8000);toast('Loading ad…');
+  try{const a=await pgLoad(type);if(ended)return;if(!a||a.state==='empty'||a.state==='closed')return end_();
+    const go=()=>{if(ended||shown)return;clearTimeout(t);shown=true;try{if(ac)ac.suspend()}catch{}try{a.show()}catch{shown=false;end_()}};
+    a.addEventListener('rewarded',()=>{got=true});a.addEventListener('closed',end_);a.addEventListener('empty',end_);
+    if(a.state==='ready')go();else a.addEventListener('ready',go)}catch{end_()}
+}
+const NOAD='Ad is not available right now. Try again in a moment.';
 function hintViaAd(){
-  if(adBusy||done)return;adBusy=true;
-  if(timer){pausedAt=Date.now();stop()}
-  showPop();toast('Ad opened · your hint is on its way…');let sec=HINT_AD_WAIT;
-  const give=()=>{adBusy=false;resume();data.hint.left=Math.min(3,data.hint.left+1);save();hintLabel();useHint()};
-  const tick=()=>{if(sec-->0)return setTimeout(tick,1000);
-    if(document.hidden){const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);setTimeout(give,700)}};return document.addEventListener('visibilitychange',f)}
-    give()};
-  tick()}
-$('next').onclick=()=>{if(adBusy)return;levelAd();play(level+1)};
-$('retry').onclick=()=>{if(adBusy)return;restartAd();levelAd();play(level,true)};
-$('supMenu').onclick=()=>{closeMenu();try{_winOpen.call(window,AD_SRC.smart,'_blank','noopener')}catch{}};
-/* ---------- Install app (PWA): icon in the home top bar -> popup -> install ---------- */
-let instEv=null;
-const inStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch{return false}};
-const inEmbedded=()=>{try{return window.self!==window.top}catch{return true}};
-const inIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const instPaint=()=>{$('instBtn').hidden=inStandalone()||inEmbedded()};
-function instSteps(){ // shown when the browser cannot show its own install dialog (iPhone/iPad, or a menu-only browser)
-  const b=$('inSteps');
-  b.innerHTML=inIOS
-    ?'<b>iPhone / iPad:</b><br>1. Tap the <b>Share</b> button (square with arrow) in Safari.<br>2. Choose <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>. The icon appears on your home screen.'
-    :'<b>Install from the browser menu:</b><br>1. Tap the <b>&#8942; menu</b> (top right).<br>2. Choose <b>Install app</b> or <b>Add to Home screen</b>.<br>3. Confirm. The icon appears on your home screen.';
-  b.hidden=false}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!$('instModal').hidden){$('inSteps').hidden=true;$('inYes').hidden=false}instPaint()});
-addEventListener('appinstalled',()=>{track('pwa_installed');instEv=null;$('instModal').hidden=true;$('instBtn').hidden=true;toast('App installed! Open it from your home screen.')});
-$('instBtn').onclick=()=>{$('inSteps').hidden=true;$('inYes').hidden=false;if(!instEv)instSteps(),$('inYes').hidden=true;$('instModal').hidden=false};
-$('inYes').onclick=async()=>{
-  if(!instEv){instSteps();$('inYes').hidden=true;return}
-  const e=instEv;instEv=null;$('instModal').hidden=true;
-  try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted')track('pwa_install_accepted'),toast('Installing… the icon will appear on your home screen.')}catch{}};
-$('inNo').onclick=()=>{$('instModal').hidden=true};
-$('instModal').onclick=e=>{if(e.target===$('instModal'))$('instModal').hidden=true};
-instPaint();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  if(adBusy||done)return;if(timer){pausedAt=Date.now();stop()}
+  showAd('rewarded',ok=>{if(!$('premium').hidden)closePrem();resume();
+    if(ok){data.hint.left=1;save();hintLabel();useHint()}else toast(NOAD)})}
+function timeAd(){
+  if(adBusy||$('lose').hidden)return;
+  showAd('rewarded',ok=>{if(!ok)return toast(NOAD);$('lose').hidden=true;done=false;left=15;showTime();runClock();toast('+15 seconds added')})}
+function counted(key,go){ // every 3rd tap shows a video ad, then continues
+  if(adBusy)return;adSt[key]=(adSt[key]||0)+1;
+  if(adSt[key]>=3){showAd('interstitial',(r,shown)=>{if(shown)adSt[key]=0;saveAdSt();go()})}else{saveAdSt();go()}}
+$('next').onclick=()=>{if(!adBusy)play(level+1)};
+$('retry').onclick=()=>counted('l',()=>play(level,true));
+$('winBack').onclick=()=>{if(!adBusy)toLevels()};
 
-$('winBack').onclick=()=>{if(!adBusy){levelAd();toLevels()}};
-$('sheetX').onclick=closeShare;$('shareSheet').onclick=e=>{if(e.target===$('shareSheet'))closeShare()};
-$('sheetCopy').onclick=()=>{copyText(profileText()+'\n'+GAME_URL,'Copied! Paste it anywhere to share.');closeShare()};
 $$('#shareSheet a').forEach(a=>a.addEventListener('click',()=>setTimeout(closeShare,300)));
 $('rsOk').onclick=confirmRestore;$('rsCancel').onclick=()=>{closeRestore();toast('Cancelled. Nothing was changed.')};$('xfOk').onclick=resetDevice;$('mdSelf').onclick=()=>mkCode('self');$('mdMove').onclick=()=>mkCode('move');$('mdNo').onclick=()=>{$('modeModal').hidden=true};$('svNotes').onclick=openNotes;$('svOk').onclick=()=>{$('saveModal').hidden=true};$('xdCopy').onclick=()=>copyText($('xdCode').textContent,'Reset-confirmed code copied.');$('xdClose').onclick=()=>location.reload();$('xfNo').onclick=()=>{$('xferModal').hidden=true};
 $('nmOk').onclick=confirmName;$('nmCancel').onclick=()=>$('nameModal').hidden=true;
-$('rewardBtn').onclick=()=>{ // pop-under opens on this tap; the hint unlocks after a short wait (and after the player is back on the page)
-  if(adBusy)return;adBusy=true;const b=$('rewardBtn'),tn=b.lastChild,t0=tn.textContent;b.disabled=true;showPop();let sec=HINT_AD_WAIT;
-  const give=()=>{data.hint.left=Math.min(3,data.hint.left+1);save();hintLabel();b.disabled=false;tn.textContent=t0;adBusy=false;closePrem();toast('Free hint added!');useHint()};
-  const tick=()=>{if(sec>0){tn.textContent='Hint unlocks in '+sec+'s…';sec--;return setTimeout(tick,1000)}
-    if(document.hidden){const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);setTimeout(give,700)}};return document.addEventListener('visibilitychange',f)}
-    give()};
-  tick()};
+$('rewardBtn').onclick=hintViaAd;$('timeBtn').onclick=timeAd;
 ['pagehide','visibilitychange'].forEach(e=>addEventListener(e,()=>{if(e==='pagehide'||document.visibilityState==='hidden')save()}));
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hintLabel()});
 setInterval(()=>{if(!$('game').hidden)hintLabel()},30000); // hints come back on screen even if the game stays open
@@ -1207,16 +1167,19 @@ $('menuBtn').onclick=()=>{names();guard();$('drawer').classList.add('open')};
 const closeMenu=()=>{$('drawer').classList.remove('open');if(!$('home').hidden)ungard()};
 $('menuX').onclick=closeMenu;$('drawer').onclick=e=>{if(e.target===$('drawer'))closeMenu()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeShare();closeRestore();$('xferModal').hidden=true;$('nameModal').hidden=true}});
+const topShow=()=>{const m=document.querySelector('main');$('toTop').hidden=$('page').hidden||$('pTitle').textContent!=='My Profile'||Math.max(scrollY,m?m.scrollTop:0)<250};
+addEventListener('scroll',topShow,true);addEventListener('click',()=>setTimeout(topShow,60),true);
+$('toTop').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const m=document.querySelector('main');if(m)m.scrollTo({top:0,behavior:'smooth'})};
 $$('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 $$('.goHome').forEach(b=>b.onclick=backNav);
 
-$('back').onclick=backNav;$('loseBack').onclick=()=>{levelAd();toLevels()};
+$('back').onclick=backNav;$('loseBack').onclick=()=>{if(!adBusy)toLevels()};
 $('splash').onclick=begin;$('splash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}};
 $('hint').onclick=useHint;const closePrem=()=>{$('premium').hidden=true;resume()};$('premX').onclick=closePrem;$('premium').onclick=e=>{if(e.target===$('premium'))closePrem()};
 $('undo').onclick=()=>{if(!done&&hist.length){tubes=hist.pop();sel=null;moves++;waterDraw()}};
 $('restart').onclick=()=>{ // reopens the SAME level; every 3rd restart opens a pop-under
   if(done||adBusy||$('game').hidden)return;
-  restartAd();play(level,true)};
+  counted('r',()=>play(level,true))};
 ['pointerup','keydown'].forEach(ev=>document.addEventListener(ev,()=>{startMusic();if(musicTimer)ac.resume()}));
 const SP='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="#fff"/>',SPK_ON=SP+'<path d="M15.5 8.6a4.8 4.8 0 0 1 0 6.8M18.3 5.8a8.8 8.8 0 0 1 0 12.4"/></svg>',SPK_OFF=SP+'<path d="M16 9.5l5 5M21 9.5l-5 5" opacity="0"/><path d="M3.5 3.5l17 17"/></svg>';
 const paintSound=()=>$$('.sound').forEach(x=>{x.innerHTML=sound?SPK_ON:SPK_OFF;x.setAttribute('aria-pressed',sound)});
@@ -1518,13 +1481,13 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
     <div class="pmu-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
     <h2 id="pmuTitle">Puzzle Master Update</h2>
     <p id="pmuMessage">A new version is ready. Update to get the latest improvements.</p>
-    <div class="pmu-version" id="pmuVersion">New version available</div>
     <div class="pmu-track" role="progressbar" aria-label="Update download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pmuBar"></i></div>
     <div class="pmu-progress"><span id="pmuStatus">Ready to update</span><span id="pmuPct">0%</span></div>
     <div class="pmu-actions">
       <button class="btn main" id="pmuStart">Update Now</button>
       <button class="btn" id="pmuLater">Later</button>
     </div>
+    <div class="pmu-version" id="pmuVersion">New version available</div>
     <p class="pmu-note" id="pmuNote">Your levels, stars, Player ID and backup data stay on this device.</p>
   </div>
 </div>
@@ -1533,7 +1496,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v8', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v9', manifestUrl='puzzle-update.json';
   var modal=document.getElementById('pmUpdateModal');
   if(!modal || !('fetch' in window)) return;
   var bar=document.getElementById('pmuBar'), pct=document.getElementById('pmuPct');
@@ -1545,13 +1508,13 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
   function show(){modal.hidden=false;}
   function hide(){if(!busy)modal.hidden=true;}
   later.addEventListener('click',hide);
-  function validManifest(x){return x&&typeof x.version==='string'&&/^pm-v[0-9]+$/.test(x.version)&&x.version!==CURRENT&&x.file==='puzzle-master.html'&&typeof x.sha256==='string'&&/^[a-f0-9]{64}$/i.test(x.sha256)&&Number.isSafeInteger(x.size)&&x.size>0&&typeof x.cache==='string'&&/^puzzle-master-pm-v[0-9]+$/.test(x.cache);}
+  function validManifest(x){return x&&typeof x.version==='string'&&/^pm-v[0-9]+$/.test(x.version)&&+x.version.slice(4)>+CURRENT.slice(4)&&x.file==='puzzle-master.html'&&typeof x.sha256==='string'&&/^[a-f0-9]{64}$/i.test(x.sha256)&&Number.isSafeInteger(x.size)&&x.size>0&&typeof x.cache==='string'&&/^puzzle-master-pm-v[0-9]+$/.test(x.cache);}
   async function check(){
     try{
       var r=await fetch(manifestUrl+'?check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
       if(!r.ok) return;
       var x=await r.json(); if(!validManifest(x)) return;
-      info=x; version.textContent='Available: '+x.version+'  ·  '+(x.size/1024).toFixed(0)+' KB';
+      info=x; version.textContent=String(x.name||'New update').slice(0,60)+', version '+x.version.slice(4)+'.0 ('+(x.size/1024).toFixed(0)+' KB)';
       setTimeout(function(){if(!busy)show();},6000);
     }catch(e){/* Offline or unsupported: game continues normally. */}
   }
@@ -1593,6 +1556,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
   }
   start.addEventListener('click',download);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&modal.hidden)check();});
 })();
 </script>
 

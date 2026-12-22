@@ -1,7 +1,7 @@
 {
-  "version": "pm-v8",
-  "file": "puzzle-master.html",
-  "size": 423611,
-  "sha256": "cb8e018a0d07d55c0c165388854c90e9801583b54e655acae40e33499bf523ee",
-  "cache": "puzzle-master-pm-v8"
+ "version": "pm-v9",
+ "name": "Playgama Ads + New Home",
+ "file": "puzzle-master.html",
+ "sha256": "53a979cf46e1fdfb5fb9adcfd0d87ad1e913e4d0000c52a7e3c5ba75e0efa374",
+ "size": 418848
 }
