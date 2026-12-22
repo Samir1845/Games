@@ -204,6 +204,14 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
 .fbrand img{width:34px;height:34px;border-radius:9px;object-fit:cover;background:#eee}
 .copy{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.84rem;color:var(--mute);text-align:center}
 
+/* back to top button (bottom right) */
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:80;width:54px;height:54px;border-radius:50%;padding:3px;background:conic-gradient(#fff var(--p,0%),#ffffff2e 0);box-shadow:0 10px 26px #00000059,0 0 0 1px #ffffff14;opacity:0;visibility:hidden;transform:translateY(14px) scale(.9);transition:opacity .22s,transform .22s,visibility .22s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#16161a;transition:background .15s}
+.totop:hover span{background:#2a2a31}
+.totop:active{transform:scale(.94)}
+.totop svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){.totop{transition:none}}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:var(--ink);color:#fff;font-weight:600;font-size:.92rem;padding:11px 18px;border-radius:12px;box-shadow:0 8px 26px #0005;max-width:92%;text-align:center}
 
 @media(min-width:520px){.crow{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}.ghead{flex-direction:row;align-items:center;gap:22px}.ghead img{width:156px;height:156px}.fgrid{grid-template-columns:1.5fr 1fr 1fr}}
@@ -385,6 +393,8 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
   </div>
 </footer>
 
+<button id="toTop" class="totop" type="button" aria-label="Back to top"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span></button>
+
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -531,6 +541,34 @@ var views=[].slice.call(document.querySelectorAll('[data-view]'));
 var titles={home:'NexPlay Games - Free Online Games',about:'About Us - NexPlay Games',contact:'Contact Us - NexPlay Games',terms:'Terms and Conditions - NexPlay Games',privacy:'Privacy Policy - NexPlay Games',disclaimer:'Disclaimer - NexPlay Games'};
 var DESC0=(document.querySelector('meta[name="description"]')||{}).content||'';
 function setDesc(t){var m=document.querySelector('meta[name="description"]');if(m)m.setAttribute('content',t)}
+/* always start at the top: stop the browser restoring an old scroll spot, and hold the top while the page and ads finish loading (until the visitor scrolls) */
+try{history.scrollRestoration='manual'}catch(e){}
+var userMoved=false,holdT=0;
+['touchstart','wheel','keydown','mousedown'].forEach(function(ev){window.addEventListener(ev,function(){userMoved=true},{passive:true})});
+function holdTop(){
+  userMoved=false;window.scrollTo(0,0);
+  var n=0;clearInterval(holdT);
+  holdT=setInterval(function(){
+    if(userMoved||++n>32){clearInterval(holdT);return}
+    if(window.scrollY>0)window.scrollTo(0,0);
+  },80);
+}
+/* back to top button */
+(function(){
+  var b=document.getElementById('toTop'),tick=false;
+  function upd(){
+    tick=false;
+    var y=window.scrollY||document.documentElement.scrollTop,max=document.documentElement.scrollHeight-window.innerHeight;
+    b.classList.toggle('show',y>500);
+    b.style.setProperty('--p',(max>0?Math.min(100,Math.round(y/max*100)):0)+'%');
+  }
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+  b.addEventListener('click',function(){
+    var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try{window.scrollTo({top:0,behavior:rm?'auto':'smooth'})}catch(e){window.scrollTo(0,0)}
+  });
+  upd();
+})();
 function route(){
   var h=(location.hash||'#home').slice(1),v=h,title;
   var m=h.match(/^game\/([\w-]+)$/);
@@ -544,7 +582,7 @@ function route(){
   document.title=title||titles[v]||titles.home;
   if(v!=='game')setDesc(DESC0);
   closeMenu();
-  window.scrollTo(0,0);
+  holdTop();
   if(v==='contact')prefill();
 }
 window.addEventListener('hashchange',route);
