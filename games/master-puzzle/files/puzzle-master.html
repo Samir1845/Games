@@ -273,6 +273,23 @@ nav button[data-page="profile"] i{box-shadow:0 0 0 2px #fecaca66,0 6px 18px #ef4
 .supp span{font-size:1.2rem}.supp small{font-weight:600;opacity:.9;font-size:.74rem;border-left:1px solid #fff6;padding-left:10px}
 main.playing ~ .adx,body:has(#game:not([hidden])) .adx{display:none!important}
 </style>
+
+<style id="pm-update-style">
+#pmUpdateModal{z-index:100000;padding:18px;background:#090523eF;backdrop-filter:blur(8px)}
+#pmUpdateModal .pmu-card{width:min(100%,390px);max-width:390px;text-align:center;align-items:stretch;gap:13px;padding:24px 20px;border:1px solid #ffffff38;border-radius:25px;background:linear-gradient(155deg,#30227f,#17134f 65%,#102d62);box-shadow:0 22px 70px #0009,0 0 0 5px #22d3ee18}
+#pmUpdateModal .pmu-mark{width:58px;height:58px;margin:0 auto 2px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(135deg,#22d3ee,#6366f1 55%,#ff4d8d);box-shadow:0 8px 25px #22d3ee55}
+#pmUpdateModal .pmu-mark svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pmUpdateModal h2{font-size:1.35rem;color:#fff}#pmUpdateModal p{color:#d9ddff;font-size:.91rem;line-height:1.5}
+#pmUpdateModal .pmu-version{font-size:.78rem;color:#b9c4ff;letter-spacing:.04em}
+#pmUpdateModal .pmu-track{height:13px;overflow:hidden;border-radius:99px;background:#090a2d;border:1px solid #ffffff30;box-shadow:inset 0 2px 5px #0008}
+#pmUpdateModal .pmu-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#818cf8,#ff4d8d);transition:width .12s linear}
+#pmUpdateModal .pmu-progress{display:flex;justify-content:space-between;gap:8px;color:#fff;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
+#pmUpdateModal .pmu-actions{display:flex;flex-direction:column;gap:9px;margin-top:3px}
+#pmUpdateModal .pmu-actions .btn{width:100%;margin:0}#pmUpdateModal .pmu-actions .btn:disabled{opacity:.55;cursor:wait}
+#pmUpdateModal .pmu-note{min-height:1.2em;font-size:.76rem;color:#bfc8ff}
+@media(prefers-reduced-motion:reduce){#pmUpdateModal .pmu-track i{transition:none}}
+</style>
+
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -1492,5 +1509,90 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
 .lvb.next .orb,.node.next{will-change:transform}
 #map,.lvgrid{contain:layout style}
 </style>
+
+<!-- PM_UPDATE_MANAGER_V1: isolated Puzzle Master update UI; does not touch save data. -->
+<div class="modal cen" id="pmUpdateModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmuTitle">
+  <div class="card pmu-card">
+    <div class="pmu-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
+    <h2 id="pmuTitle">Puzzle Master Update</h2>
+    <p id="pmuMessage">A new version is ready. Update to get the latest improvements.</p>
+    <div class="pmu-version" id="pmuVersion">New version available</div>
+    <div class="pmu-track" role="progressbar" aria-label="Update download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pmuBar"></i></div>
+    <div class="pmu-progress"><span id="pmuStatus">Ready to update</span><span id="pmuPct">0%</span></div>
+    <div class="pmu-actions">
+      <button class="btn main" id="pmuStart">Update Now</button>
+      <button class="btn" id="pmuLater">Later</button>
+    </div>
+    <p class="pmu-note" id="pmuNote">Your levels, stars, Player ID and backup data stay on this device.</p>
+  </div>
+</div>
+<script>
+/* PM_UPDATE_MANAGER_V1 — downloads and verifies the new game HTML before refreshing.
+   Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
+(function(){
+  'use strict';
+  var CURRENT='pm-v7', manifestUrl='puzzle-update.json';
+  var modal=document.getElementById('pmUpdateModal');
+  if(!modal || !('fetch' in window)) return;
+  var bar=document.getElementById('pmuBar'), pct=document.getElementById('pmuPct');
+  var status=document.getElementById('pmuStatus'), message=document.getElementById('pmuMessage');
+  var version=document.getElementById('pmuVersion'), start=document.getElementById('pmuStart');
+  var later=document.getElementById('pmuLater'), note=document.getElementById('pmuNote');
+  var info=null, busy=false;
+  function progress(n,label){n=Math.max(0,Math.min(100,Math.round(n)));bar.style.width=n+'%';pct.textContent=n+'%';bar.parentNode.setAttribute('aria-valuenow',String(n));if(label)status.textContent=label;}
+  function show(){modal.hidden=false;}
+  function hide(){if(!busy)modal.hidden=true;}
+  later.addEventListener('click',hide);
+  function validManifest(x){return x&&typeof x.version==='string'&&/^pm-v[0-9]+$/.test(x.version)&&x.version!==CURRENT&&x.file==='puzzle-master.html'&&typeof x.sha256==='string'&&/^[a-f0-9]{64}$/i.test(x.sha256)&&Number.isSafeInteger(x.size)&&x.size>0&&typeof x.cache==='string'&&/^puzzle-master-pm-v[0-9]+$/.test(x.cache);}
+  async function check(){
+    try{
+      var r=await fetch(manifestUrl+'?check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+      if(!r.ok) return;
+      var x=await r.json(); if(!validManifest(x)) return;
+      info=x; version.textContent='Available: '+x.version+'  ·  '+(x.size/1024).toFixed(0)+' KB';
+      setTimeout(function(){if(!busy)show();},6000);
+    }catch(e){/* Offline or unsupported: game continues normally. */}
+  }
+  async function download(){
+    if(busy||!info)return;busy=true;start.disabled=true;later.disabled=true;
+    document.getElementById('pmuTitle').textContent='Updating Puzzle Master';
+    message.textContent='Downloading and checking the update. Keep this screen open.';
+    note.textContent='Your saved game data is not part of this download and will not be changed.';
+    progress(0,'Connecting…');
+    try{
+      var url=new URL(info.file,location.href); if(url.origin!==location.origin)throw new Error('Update source is not trusted.');
+      var r=await fetch(url.href+'?v='+encodeURIComponent(info.version)+'&t='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+      if(!r.ok)throw new Error('Download failed ('+r.status+').');
+      var chunks=[],loaded=0,reader=r.body&&r.body.getReader?r.body.getReader():null;
+      if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;var p=Math.min(99,loaded/info.size*100);progress(p,'Downloaded '+(loaded/1024).toFixed(0)+' / '+(info.size/1024).toFixed(0)+' KB');}}
+      else{var ab=await r.arrayBuffer();chunks=[new Uint8Array(ab)];loaded=ab.byteLength;progress(99,'Download complete; verifying…');}
+      var bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
+      if(loaded!==info.size)throw new Error('Downloaded file size did not match. Please retry on a stable connection.');
+      if(!crypto||!crypto.subtle)throw new Error('This browser cannot verify the update securely.');
+      var digest=await crypto.subtle.digest('SHA-256',bytes);
+      var hash=Array.from(new Uint8Array(digest)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');
+      if(hash.toLowerCase()!==info.sha256.toLowerCase())throw new Error('Update verification failed. No update was applied.');
+      if('caches' in window){
+        var cache=await caches.open(info.cache);
+        var gameUrl=new URL('puzzle-master.html',location.href).href;
+        await cache.put(gameUrl,new Response(new Blob([bytes],{type:'text/html;charset=utf-8'}),{headers:{'Content-Type':'text/html; charset=utf-8','X-Puzzle-Version':info.version}}));
+      }
+      progress(100,'Verified successfully');
+      message.textContent='Update ready. Restarting Puzzle Master…';
+      try{if('serviceWorker' in navigator){var reg=await navigator.serviceWorker.register('sw.js');reg.update().catch(function(){});}}catch(e){}
+      setTimeout(function(){location.reload();},450);
+    }catch(err){
+      busy=false;start.disabled=false;later.disabled=false;
+      document.getElementById('pmuTitle').textContent='Update not completed';
+      message.textContent=err&&err.message?err.message:'Could not download the update. Please try again.';
+      status.textContent='No changes applied';note.textContent='Your saved progress and Player ID remain unchanged.';
+      start.textContent='Try Again';progress(0,'Ready to retry');
+    }
+  }
+  start.addEventListener('click',download);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
+})();
+</script>
+
 </body>
 </html>
