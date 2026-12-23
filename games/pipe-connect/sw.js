@@ -1,13 +1,9 @@
-/* Pipe Master service worker: keeps the game and its icons available offline. Bump V to force an update. */
-const V='pipe-master-v2',DIR='/games/pipe-connect/',HOME=DIR+'pipe_connect.html',
-SHELL=[HOME,DIR+'files/manifest.webmanifest',DIR+'files/icon-192.png',DIR+'files/icon-512.png',DIR+'files/icon-maskable-512.png',DIR+'files/apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==location.origin)return;            /* ads and other sites are never touched */
-  if(r.mode==='navigate'){                                             /* page: newest from network, cached copy when offline */
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(HOME,c))}return res}).catch(()=>caches.match(HOME)));return}
-  e.respondWith(caches.match(r).then(hit=>{                            /* files: cached copy first, refreshed in the background */
-    const net=fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res}).catch(()=>hit);
-    return hit||net}))});
+/* Pipe Master: open the saved version; a new one is used only after "Update Now". */
+const PRE='pipe-master-pm-v',num=k=>+k.slice(PRE.length)||0,key=u=>{u=new URL(u);return u.origin+u.pathname};
+const names=async()=>(await caches.keys()).filter(k=>k.startsWith(PRE)).sort((a,b)=>num(b)-num(a));
+async function saved(u){for(const k of await names()){const r=await (await caches.open(k)).match(key(u));if(r)return r}}
+async function grab(u){const r=await fetch(key(u),{cache:'no-store'}),t=await r.clone().text(),m=r.ok&&t.match(/var CURRENT='pm-v(\d+)'/);if(!m)return r;
+  const res=new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});await (await caches.open(PRE+m[1])).put(key(u),res.clone());return res}
+self.addEventListener('install',e=>e.waitUntil((async()=>{for(const c of await self.clients.matchAll({includeUncontrolled:true}))await grab(c.url).catch(()=>{});await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith((async()=>await saved(e.request.url)||await grab(e.request.url).catch(()=>fetch(e.request)))())});

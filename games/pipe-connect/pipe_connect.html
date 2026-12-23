@@ -280,19 +280,125 @@ canvas{margin:4px 0;border-radius:12px}
 .inc .pb:active,.inc .gb:active{transform:translateY(1px)}
 .inc .fine{margin:12px 0 0;font-size:12.5px;color:#8fb3ee;font-weight:600}
 @media(max-height:520px){.insb{width:34px;height:34px;border-radius:10px}.insb .dl{width:16px;height:16px;padding:2px;right:-5px;bottom:-5px}#ins{padding:46px 12px 12px}.inc{padding-bottom:12px}.inc .appic{width:68px;height:68px;margin:-34px auto 8px;border-radius:18px}.inc h2{font-size:19px}.inc .sub,.inc .fine{display:none}.inc .perks{margin:8px 0;padding:2px 12px}.inc .perks li{padding:5px 0;font-size:13px}.inc .steps{margin:8px 0}.inc .steps li{padding:6px 10px 6px 46px;margin-bottom:5px;font-size:13px}.inc .pb{padding:10px}.inc .gb{padding:8px;margin-top:6px}}
-</style></head><body>
+
+/* Pipe Master refresh */
+:root{--a:#66d5ff}
+#home{background:radial-gradient(ellipse at 50% 8%,#17366b 0%,#0b1730 45%,#070d19 100%)}
+#home .mn{max-width:470px;justify-content:flex-start;padding:clamp(20px,5vh,48px) 18px 34px;gap:18px}
+.homeTop{display:flex;align-items:center;justify-content:space-between}
+.brandMark{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#203f65,#10243e);border:1px solid #6dcfff55;box-shadow:0 12px 30px #0005}
+.brandMark img{width:52px;height:52px;object-fit:contain}
+.settingsBtn{width:46px;height:46px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff0c;color:#eaf4ff;font-size:23px}
+.homeHero{text-align:center;padding:8px 8px 4px}
+.homeHero .logo{font-size:clamp(38px,10vw,54px);letter-spacing:1px;background:linear-gradient(110deg,#e8f7ff,#65caff 48%,#a9baff);-webkit-background-clip:text;color:transparent}
+.homeHero p{color:#a9bdd4;margin:10px auto 0;max-width:320px;font-size:14px}
+.homePlay{border:0;border-radius:18px;width:100%;padding:17px 20px;background:linear-gradient(110deg,#37a9e8,#2567b8);color:white;font-size:18px;font-weight:800;box-shadow:0 8px 24px #1d72b955}
+.homeSecondary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.homeSecondary button{border:1px solid #ffffff18;background:#ffffff0a;color:#dcecff;border-radius:14px;padding:12px;font-weight:700}
+.homeStats{display:flex;justify-content:center;gap:22px;color:#a9bdd4;font-size:12px}
+.homeStats b{display:block;color:#f2f8ff;font-size:18px}
+.faq{margin-top:2px;text-align:left}
+.faq h3{font-size:15px;margin:0 0 8px;color:#e8f4ff}
+.faq details{background:#ffffff09;border:1px solid #ffffff12;border-radius:12px;padding:10px 12px;margin:7px 0;color:#d9e7f7;font-size:13px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{margin:8px 0 0;color:#a9bdd4}
+#settingsPanel{display:none;position:fixed;inset:0;z-index:90;background:#020914bb;align-items:center;justify-content:center;padding:18px}
+#settingsPanel.on{display:flex}
+.settingsCard{width:min(100%,390px);max-height:85vh;overflow:auto;background:#10213a;border:1px solid #ffffff22;border-radius:22px;padding:18px;box-shadow:0 24px 70px #0009}
+.settingsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.settingsHead h2{margin:0}
+.settingsLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.settingsLinks button{border:1px solid #ffffff18;background:#ffffff0a;color:#e7f1ff;padding:12px;border-radius:12px;text-align:left}
+#adBanner{min-height:0;width:100%;max-width:320px;margin:8px auto 0;overflow:hidden}
+#adBanner:empty{display:none}
+#game .hud .bk{font-size:0}
+#game .hud .bk:after{content:none}
+#game{padding-top:12px}
+#game canvas{border-radius:16px;background:#0a1423;border:1px solid #46617d;box-shadow:0 12px 35px #0008}
+#game .tools button{border:1px solid #ffffff20;background:#142943;border-radius:13px}
+#levels{background:radial-gradient(circle at 50% 0,#19385d,#08111f 72%)}
+#levels .lp{background:linear-gradient(145deg,#122945,#0b1a2d);border:1px solid #5e8bad55;box-shadow:0 12px 36px #0005}
+#levels .ban{background:linear-gradient(120deg,#244d70,#173657);border:1px solid #6dcfff66}
+#levels .lh .bk{background:#ffffff0c;border:1px solid #ffffff24;box-shadow:none}
+#lg .lv{box-shadow:inset 0 1px 8px #ffffff12,0 3px 0 #050b14}
+#lg .lv.lc{background:linear-gradient(#1c3047,#102137)}
+#lg .lv.dn{background:linear-gradient(145deg,#1e9a70,#126347);border-color:#6ce7b1}
+#lg .lv.cu{background:linear-gradient(145deg,#e6b44d,#a96822);border-color:#ffdc8a}
+#tbar{background:#ffffff16}
+#tbar i{background:linear-gradient(90deg,#48bce9,#9de4ff)}
+#ov #oc{background:#10213a;border:1px solid #ffffff24}
+#sp,#ob{background:radial-gradient(circle at 50% 30%,#1b3b60,#08111e 72%)}
+#ob input{border-color:#5ebde8;background:#10243a}
+@media(max-height:700px){#home .mn{padding-top:12px;gap:10px}.homeHero p{margin-top:5px}.faq details{padding:7px 10px;margin:5px 0}.homeStats{gap:15px}}
+@media(max-height:560px){#home .faq{display:none}#home .mn{padding:8px 14px;gap:8px}.brandMark{width:46px;height:46px}.brandMark img{width:36px;height:36px}.homeHero .logo{font-size:30px}}
+
+/* Final responsive polish: home install action, compact controls and clear navigation */
+.homeTopActions{display:flex;align-items:center;gap:10px}
+.brandStack{display:flex;flex-direction:column;align-items:center;gap:10px}
+.brandMark{width:76px;height:76px;border-radius:24px;overflow:hidden}
+.brandMark img{width:62px;height:62px}
+.settingsBtn{width:58px;height:58px;border-radius:19px;border:1px solid #79caff55;background:linear-gradient(145deg,#1b3554,#102239);color:#dff5ff;box-shadow:inset 0 1px #ffffff20,0 9px 24px #0005;cursor:pointer}
+.settingsBtn svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.installHome{min-height:38px;padding:0 12px;border-radius:13px;font-size:12px;letter-spacing:.2px}
+#levels .lh .levelBack,#game .hud .bk{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:linear-gradient(145deg,#234d75,#132b49);border:1px solid #83cfff66;box-shadow:0 7px 18px #0005,inset 0 1px #ffffff20}
+#levels .lh .levelBack svg,#game .hud .bk svg,.bk svg{width:25px;height:25px;fill:none;stroke:#eaf8ff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#settingsPanel{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.settingsCard{background:linear-gradient(155deg,#173453,#0d1d32 75%);border:1px solid #7acaff55;box-shadow:0 26px 80px #000b,0 0 35px #258ed522}
+.settingsHead{margin-bottom:16px}.settingsHead h2{font-size:25px;letter-spacing:-.5px}
+.settingsHead .bk{width:46px;height:46px;background:linear-gradient(145deg,#315477,#1b3551);border:1px solid #ffffff22}
+.settingsLinks button{min-height:50px;border-radius:14px;background:linear-gradient(145deg,#1b3551,#142840);border:1px solid #ffffff1c;box-shadow:inset 0 1px #ffffff0c;color:#eaf5ff;font-weight:650;transition:transform .15s,border-color .15s}
+.settingsLinks button:active,.installHome:active,.settingsBtn:active{transform:scale(.97)}
+.installHome{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 13px;border:1px solid #69d6a877;border-radius:15px;background:linear-gradient(145deg,#168b61,#0d604c);color:#effff8;font-weight:800;box-shadow:0 7px 18px #0b9c6a30;cursor:pointer}
+.installHome svg{width:21px;height:21px;flex:none}
+.settingsBtn{flex:none;display:grid;place-items:center}
+#home .mn{box-sizing:border-box;width:min(100%,560px);padding-left:clamp(16px,4vw,28px);padding-right:clamp(16px,4vw,28px);padding-bottom:48px}
+#home .homeSecondary{width:100%;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#home .homeSecondary button{box-sizing:border-box;min-width:0;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;overflow:hidden;font-size:clamp(12px,3.4vw,15px);padding:12px 8px}
+#home .homeSecondary .sw{flex:0 0 42px;width:42px;height:23px}
+#home .homeSecondary .sw i{width:19px;height:19px}
+#home .homeSecondary .sw.on i{left:21px}
+#levels .lh .levelBack{flex:none;width:46px;height:46px;font-size:32px;line-height:1;background:#ffffff0c;border:1px solid #ffffff25;box-shadow:none}
+#levels .lh .lg2{flex:1;text-align:center;font-size:clamp(17px,4vw,25px)}
+#levels .lh #insb{flex:none}
+#game .tools{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:560px;margin:12px auto 0;gap:10px}
+#game .tools button{box-sizing:border-box;min-width:0;width:100%;min-height:46px;padding:10px 12px;font-size:clamp(13px,3.6vw,16px);font-weight:800}
+#game #hb{background:linear-gradient(145deg,#20b978,#08784e);border:1px solid #7af0bd;color:#fff;box-shadow:0 5px 15px #0a9a6338}
+#game .tools button:last-child{background:linear-gradient(145deg,#e45a61,#a9273b);border:1px solid #ff9ca5;color:#fff;box-shadow:0 5px 15px #a9273b38}
+#game .hud{gap:10px}
+#game .gp{min-width:0;flex:1;text-align:center}
+#game #tm{flex:none}
+@media(min-width:760px){#home .mn{max-width:560px;gap:22px;padding-top:36px}#home .homeHero{padding:22px 8px}#home .homeHero p{font-size:17px;max-width:440px}#home .homePlay{padding:20px;font-size:20px}#home .faq details{font-size:15px;padding:13px 15px}#levels .w{max-width:920px}#game .tools{max-width:680px}}
+@media(max-width:390px){.installHome{padding:0 9px;gap:4px;font-size:12px}.installHome svg{width:18px;height:18px}#home .homeSecondary button{gap:4px;padding:10px 5px}}
+
+</style><script src="https://playgama.com/ads/v0.3.js?clid=p_4fd9202e-e5ce-4aab-b79c-a3ee155f8e87"></script>
+</head><body>
 <article class="vh"><h1>Pipe Master - Free Water Flow Pipe Puzzle Game</h1><p>Pipe Master is a free online pipe connect puzzle game that runs in your browser on mobile and desktop. Rotate the pipes, connect the tap to the target and let the water flow before the timer runs out.</p><h2>Game features</h2><ul><li>500 levels in 5 chapters</li><li>Earn up to 3 stars on every level</li><li>Rank system from Bronze to Conqueror</li><li>Daily hints and score sharing</li><li>Smooth water flow animation and calm sound</li></ul><h2>How to play</h2><p>Tap a pipe to rotate it. Build one continuous path from the tap to the target. Finish with 15 or more seconds left to earn 3 stars.</p></article>
 <div id="sp"><svg class="drip" width="96" height="96" viewBox="0 0 64 64"><path d="M32 6C22 22 14 30 14 42a18 18 0 0036 0C50 30 42 22 32 6z" fill="#2fd9ff"/></svg><div class="logo">PIPE MASTER</div><p style="color:var(--m)">Loading...</p></div>
 <div id="ob"><div class="logo">PIPE MASTER</div><h1>Enter your name</h1><input id="nm" maxlength="16" placeholder="Your name" autocomplete="off"><button class="b" onclick="ob()">Next</button></div>
-<div id="home" class="s"><div class="mn"><div class="mt"><div class="l1">PIPE</div><div class="l2">MASTER</div><small>Water Flow Puzzle</small></div><div class="mp"><button class="xb" onclick="closeMenu()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="pr" onclick="go('profile')"><span id="chip"></span><b>›</b></div>
-<button class="mb c1" onclick="resume()"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg>Resume</button><button class="mb c2" onclick="go('levels')"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Levels</button><button class="mb c3" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6z"/></svg>Profile</button>
-<button class="mb c4" onclick="go('about')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 11v6M12 7v1.5" stroke="#6a1fd0" stroke-width="2.4" stroke-linecap="round"/></svg>About Us</button><button class="mb c5" onclick="go('contact')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Contact Us</button><button class="mb c6" onclick="go('privacy')"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#fff"/><path d="M8.5 12l2.5 2.5L16 9" stroke="#e07a00" stroke-width="2.2" fill="none"/></svg>Privacy Policy</button><button class="mb c7" onclick="go('terms')"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z" fill="#fff"/><path d="M9 12h7M9 16h7" stroke="#3a3ac8" stroke-width="2"/></svg>Terms &amp; Conditions</button>
-<button class="mb c8" onclick="go('disclaimer')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 6.5v7M12 17v.5" stroke="#3a476a" stroke-width="2.6" stroke-linecap="round"/></svg>Disclaimer</button><button class="mb c9" onclick="tsnd()"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15 8.5a5 5 0 010 7M17.5 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="sbt"></span><span class="sw" id="snw"><i></i></span></button><div id="adBanner"></div></div></div></div>
-<div id="levels" class="s"><div class="w"><div class="lh"><button id="insb" class="insb" onclick="openIns()" aria-label="Install Pipe Master app"><img class="appic" alt=""><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="lg2"><i>PIPE</i> <u>MASTER</u><br><small style="font-size:11px;color:#9fb0e0">Water Flow Puzzle</small></div><button class="bk" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2l1.8 3.2 3.6-.6.6 3.6L21.2 10 19.4 12l1.8 2-3.2 1.8-.6 3.6-3.6-.6L12 22l-1.8-3.2-3.6.6-.6-3.6L2.8 14 4.6 12 2.8 10l3.2-1.8.6-3.6 3.6.6z"/></svg></button></div><div class="lp"><div class="ban">Select Level</div><div id="tabs"></div><div id="lg"></div><div class="lf"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd84a"><path d="M7 3h10v6a5 5 0 01-10 0zM4 4h3v3a2 2 0 01-3-2zM20 4h-3v3a2 2 0 003-2zM11 14h2v4h3v3H8v-3h3z"/></svg>Complete Levels, <b>Earn Stars!</b></div></div></div></div>
-<div id="game" class="s"><div class="hud"><button class="bk" onclick="go('home')">☰</button><div class="gp"><b id="gl"></b></div><span id="tm"></span></div><div id="tbar"><i></i></div><canvas id="cv"></canvas><div class="tools"><button onclick="hint()" id="hb"></button><button onclick="rsTap();start(G.g)">↻ Restart</button></div></div>
-<div id="profile" class="s"><div class="w"><button class="bk" onclick="history.back()">←</button><div id="pf"></div></div></div>
-<div id="pg" class="s"><div class="w"><div style="display:flex;align-items:center;gap:12px"><button class="bk" onclick="history.back()">←</button><h2 id="pt"></h2></div><div id="pb"></div></div></div>
-<div id="ins"><div class="inc" id="inc"></div></div><div id="adw"><div class="adc"><div class="spin"></div><b>Ad is loading</b><p>Your hint arrives in <span id="adn">4</span> s</p></div></div><div id="ov"><div id="oc"></div></div><div id="toast"></div>
+<div id="home" class="s"><div class="mn">
+<div class="homeTop"><div class="brandStack"><div class="brandMark"><img class="appic" alt="Pipe Master game icon"></div><button class="installHome" onclick="openIns()" aria-label="Download or install Pipe Master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install</span></button></div><button class="settingsBtn" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.5h-3.2l-.3-1.5a7.7 7.7 0 0 1-1.7-1l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.7 7.7 0 0 1 1.7-1l.3-1.5h3.2l.2 1.5a7.7 7.7 0 0 1 1.7 1l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 2Z"/></svg></button></div>
+<div class="homeHero"><div class="logo">PIPE MASTER</div><p>Connect every pipe. Bring the water home.</p></div>
+<button class="homePlay" onclick="go('levels')">Play Game <span aria-hidden="true">→</span></button>
+<div class="homeStats"><span><b>500</b>Levels</span><span><b>5</b>Chapters</span><span><b>★ 3</b>Stars</span></div>
+<div class="homeSecondary"><button onclick="go('profile')">♛ &nbsp; My Profile</button><button onclick="tsnd()"><span id="sbt">Sound On</span> &nbsp; <span id="snw" class="sw on"><i></i></span></button></div>
+<div class="faq"><h3>How to play</h3>
+<details open><summary>How do I connect the pipes?</summary><p>Tap a pipe to rotate it. Create one continuous path from the water tap to the target.</p></details>
+<details><summary>How do hints work?</summary><p>Watch a short rewarded video to reveal a helpful pipe rotation.</p></details>
+<details><summary>How do I earn stars?</summary><p>Finish the level with more time remaining to earn up to three stars.</p></details>
+</div><div id="adBanner"></div><div style="text-align:center;color:#8298b3;font-size:11px">A little puzzle. A satisfying flow.</div>
+</div></div>
+<div id="settingsPanel" onclick="if(event.target===this)closeSettings()"><div class="settingsCard"><div class="settingsHead"><h2>Settings</h2><button class="bk" onclick="closeSettings()">×</button></div>
+<div class="settingsLinks">
+<button onclick="tsnd()">Sound: <span id="settingsSound">On</span></button><button onclick="go('profile');closeSettings()">My Profile</button>
+<button onclick="go('about');closeSettings()">About</button><button onclick="go('contact');closeSettings()">Contact</button>
+<button onclick="go('privacy');closeSettings()">Privacy</button><button onclick="go('terms');closeSettings()">Terms</button>
+<button onclick="go('disclaimer');closeSettings()">Disclaimer</button><button onclick="openIns();closeSettings()">Install Game</button>
+</div></div></div>
+<div id="levels" class="s"><div class="w"><div class="lh"><button id="insb" class="insb" onclick="openIns()" aria-label="Install Pipe Master app"><img class="appic" alt=""><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="lg2"><i>PIPE</i> <u>MASTER</u><br><small style="font-size:11px;color:#9fb0e0">Water Flow Puzzle</small></div><button class="bk levelBack" onclick="navBack()" aria-label="Back to main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button></div><div class="lp"><div class="ban">Select Level</div><div id="tabs"></div><div id="lg"></div><div class="lf"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd84a"><path d="M7 3h10v6a5 5 0 01-10 0zM4 4h3v3a2 2 0 01-3-2zM20 4h-3v3a2 2 0 003-2zM11 14h2v4h3v3H8v-3h3z"/></svg>Complete Levels, <b>Earn Stars!</b></div></div></div></div>
+<div id="game" class="s"><div class="hud"><button class="bk" onclick="navBack()" aria-label="Back to levels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><div class="gp"><b id="gl"></b></div><span id="tm"></span></div><div id="tbar"><i></i></div><canvas id="cv"></canvas><div class="tools"><button id="adh">&#9654; Ad +1 Hint</button><button id="phb">Hint</button><button onclick="hint()" id="hb"></button><button onclick="rsTap()">↻ Restart</button></div></div>
+<div id="profile" class="s"><div class="w"><button class="bk" onclick="navBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><div id="pf"></div></div></div>
+<div id="pg" class="s"><div class="w"><div style="display:flex;align-items:center;gap:12px"><button class="bk" onclick="navBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><h2 id="pt"></h2></div><div id="pb"></div></div></div>
+<div id="ins"><div class="inc" id="inc"></div></div><div id="ov"><div id="oc"></div></div><div id="toast"></div>
 <footer>© <span id="yr"></span> <b>Samir</b> · All rights reserved</footer>
 <script>
 const $=s=>document.querySelector(s),dx=[0,1,0,-1],dy=[-1,0,1,0],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -302,36 +408,62 @@ const R=[['Bronze','#cd7f32'],['Silver','#c0c8d6'],['Gold','#ffc83d'],['Platinum
 const K='pipeconnect_samir_v1',DEF=()=>({v:1,name:'',p:0,st:{},h:{l:3,r:0},snd:1});
 function load(){for(const k of[K,K+'_bak']){try{const o=JSON.parse(localStorage.getItem(k));if(o&&o.v)return Object.assign(DEF(),o)}catch(e){}}return DEF()}
 function save(){try{const j=JSON.stringify(S);localStorage.setItem(K,j);localStorage.setItem(K+'_bak',j)}catch(e){}}
-let S=load(),G=null,cur='home',LC=0,wins=0,am=0,ac,W=300,last=0,AW=360,AH=500,CS=50,CW=300,CH=300;
+let S=load(),G=null,cur='home',LC=0,wins=0,am=0,ac,W=300,last=0,AW=360,AH=500,CS=50,CW=300,CH=300,holdUntil=0;
 const ri=()=>Math.min(9,S.p/50|0),stars=()=>Object.values(S.st).reduce((a,b)=>a+b,0),fmt=s=>(s/60|0)+':'+String(Math.ceil(s)%60+(Math.ceil(s)%60==0&&s>=1&&Math.ceil(s)==60?0:0)).padStart(2,'0');
 const tf=s=>{s=Math.ceil(s);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function ico(i,z){const c=R[i][1];return`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#0b1020"/></linearGradient></defs>${i>7?`<path d="M2 18l14 8-2 14 10 4zM62 18l-14 8 2 14-10 4z" fill="${c}" opacity=".8"/>`:''}<path d="M32 4l22 8v18c0 14-9 24-22 30C19 54 10 44 10 30V12z" fill="url(#g${i})" stroke="${c}" stroke-width="2.5"/><path d="M32 20l4 9 10 1-7.5 6.5 2.5 10L32 41l-9 5.5 2.5-10L18 30l10-1z" fill="#fff" opacity=".92"/>${i>4?`<path d="M20 12l4-6 4 5 4-6 4 6 4-5 4 6z" fill="${c}"/>`:''}</svg>`}
 /* ---- sound (auto-mutes while ads run) ---- */
 function snd(f,d=.1,t='sine',v=.12){if(!S.snd||am)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 window.pcAdStart=()=>{am=1;try{ac&&ac.suspend()}catch(e){}};window.pcAdEnd=()=>{am=0;try{ac&&ac.resume()}catch(e){}};
-/* ---- Ads: paced break moments only (never while a puzzle is being solved) ---- */
-let adOn=0,adBusy=0,holdUntil=0,cLv=0,cRs=0,lastShow=0,popLoaded=0,pushLoaded=0;
-function adFreeze(on){adOn=on?1:0;if(adOn)pcAdStart();else if(!document.hidden)pcAdEnd()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)adFreeze(1);else if(!adBusy)adFreeze(0)});
-function loadTag(zone,src,key){try{const o=document.querySelector('script[data-tag="'+key+'"]');if(o)o.remove();const t=document.createElement('script');t.dataset.zone=zone;t.dataset.tag=key;t.src=src;(document.body||document.documentElement).appendChild(t)}catch(e){}}
-const vignette=()=>loadTag('12532901','https://n6wxm.com/vignette.min.js','vig');
-function popunder(){if(popLoaded)return;popLoaded=1;loadTag('12532896','https://al5sm.com/tag.min.js','pop')}
-/* in-page push: loaded once, 25 s after launch, and only while the player is not inside a puzzle */
-function pushLater(){if(pushLoaded)return;if(cur=='game'){setTimeout(pushLater,8000);return}pushLoaded=1;loadTag('12532897','https://nap5k.com/tag.min.js','push')}
-setTimeout(pushLater,25000);
-/* one ad break: at most one every 45 s, popunder tag starts with the first break */
-function breakAd(){const n=Date.now();if(n-lastShow<45000)return false;lastShow=n;popunder();vignette();return true}
-/* every 3rd finished level (won or timed out) */
-function lvDone(){if(++cLv>=3){cLv=0;setTimeout(breakAd,1300)}}
-/* every 3rd restart tap; timer is held for 6 s so the ad never costs the player time */
-function rsTap(){if(++cRs>=3){cRs=0;if(breakAd())holdUntil=performance.now()+6000}}
-/* out of hints: ad plays, then the hint arrives and is applied right away */
-async function getHint(){if(adBusy||adOn)return;adBusy=1;adFreeze(1);popunder();vignette();
-const w=$('#adw'),n=$('#adn');w.classList.add('on');
-for(let k=4;k>0;k--){n.textContent=k;await new Promise(r=>setTimeout(r,1000))}
-w.classList.remove('on');adBusy=0;adFreeze(0);
-S.h.l=Math.min(3,S.h.l+1);save();hint()}
-function tsnd(){S.snd=S.snd?0:1;save();snl()}function snl(){$('#snw').classList.toggle('on',!!S.snd);$('#sbt').textContent=S.snd?'Sound On':'Sound Off'}
+/* ---- Playgama Ads SDK v0.3 ---- */
+let adOn=0,adBusy=0,cLv=0,cRs=0,levelWait=0,levelAdSent=false,menuBanner=null,pgReady=false;
+function adFreeze(on){adOn=on?1:0;if(adOn){am=1;try{ac&&ac.suspend()}catch(e){}}else{am=0;if(!document.hidden)try{ac&&ac.resume()}catch(e){}}}
+async function initPlaygamaAds(){
+ // Only initialize the SDK for user-requested rewarded hints.
+ // Banner and interstitial placements are intentionally disabled.
+ if(!window.pgAds)return;
+ try{await window.pgAds.init({gameId:'pipe-master'});pgReady=true}
+ catch(e){console.warn('Playgama rewarded ads unavailable',e)}
+}
+function showMenuBanner(){
+ if(!pgReady||cur!=='home'||menuBanner)return;
+ const el=$('#adBanner');if(!el)return;el.style.minHeight='0';
+ try{window.pgAds.requestPageAd({el:'adBanner',type:'banner_1',sizes:[[300,250],'fluid']}).then(slot=>{
+  menuBanner=slot;slot.addEventListener('rendered',()=>{if(cur==='home')el.style.minHeight='90px'});slot.addEventListener('empty',()=>{el.style.minHeight='0'});
+ }).catch(()=>{})}catch(e){}
+}
+function pauseMenuBanner(){const el=$('#adBanner');if(el)el.style.display=cur==='home'?'block':'none'}
+function showInterstitial(after){if(typeof after==='function')after()}
+function applyHint(){
+ if(!G||G.over)return;
+ const i=G.P.find(i=>!G.t[i].fx&&(rot(G.t[i].b,G.t[i].r)&G.t[i].sm)!=G.t[i].sm);if(i==null)return;
+ const o=G.t[i];while((rot(o.b,o.r)&o.sm)!=o.sm)o.r++;
+ o.hl=performance.now()/1e3+2.5;if(S.h.l>0){if(S.h.l===3)S.h.r=Date.now()+864e5;S.h.l--;save()}
+ flow();snd(660,.3,'sine',.06);
+}
+function hint(){
+ if(!G||G.over||adBusy)return;
+ if(!pgReady||!window.pgAds){applyHint();toast('Hint ready');return}
+ adBusy=1;adFreeze(1);let rewarded=false,done=false,shown=false;
+ const finish=()=>{if(done)return;done=true;adBusy=0;adFreeze(0);if(!rewarded)toast('Watch the video to earn your hint')};
+ const display=b=>{if(shown)return;shown=true;try{b.show()}catch(e){finish()}};
+ try{window.pgAds.requestOutOfPageAd('rewarded').then(b=>{
+  b.addEventListener('ready',()=>display(b));
+  b.addEventListener('rewarded',()=>{rewarded=true;applyHint();toast('Hint unlocked')});
+  b.addEventListener('closed',finish);
+  b.addEventListener('empty',()=>{finish();applyHint();toast('No video available — here is a hint')});
+  if(b.state==='ready')display(b);
+  setTimeout(()=>{if(!rewarded)finish()},60000);
+ }).catch(()=>{finish();applyHint()})}catch(e){finish();applyHint()}
+}
+function lvDone(){if(++cLv>=3){cLv=0;setTimeout(()=>showInterstitial(),900)}}
+function rsTap(){cRs++;if(cRs>=3){cRs=0;showInterstitial(()=>start(G.g))}else start(G.g)}
+function checkLevelWait(){if(cur!=='levels'||document.hidden)return;if(!levelWait)levelWait=Date.now();if(!levelAdSent&&Date.now()-levelWait>=60000){levelAdSent=true;showInterstitial()}}
+// Automatic level-page ad polling disabled; only rewarded hint ads are requested.
+document.addEventListener('visibilitychange',()=>{if(document.hidden){adFreeze(1);if(ac)try{ac.suspend()}catch(e){}}else{if(!adBusy)adFreeze(0);if(S.snd&&ac)try{ac.resume()}catch(e){}}});
+window.addEventListener('pagehide',()=>{try{ac&&ac.suspend()}catch(e){}});
+function openSettings(){$('#settingsPanel').classList.add('on');$('#settingsSound').textContent=S.snd?'On':'Off'}function closeSettings(){$('#settingsPanel').classList.remove('on')}
+function tsnd(){S.snd=S.snd?0:1;save();snl();const x=$('#settingsSound');if(x)x.textContent=S.snd?'On':'Off'}function snl(){$('#snw').classList.toggle('on',!!S.snd);$('#sbt').textContent=S.snd?'Sound On':'Sound Off'}
 function nz(d,f,v,q){if(!S.snd||am)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
 const clk=()=>snd(260,.14,'sine',.07),splash=()=>{snd(440,.3,'sine',.04);setTimeout(()=>snd(587,.35,'sine',.03),90)};
 let mi,mn=0;const SC=[261.6,293.7,329.6,392,440,523.3,587.3,659.3],ML=[0,2,4,7,5,4,2,1,0,3,5,7,6,4,3,2];
@@ -347,8 +479,9 @@ const SHARE_URL='https://nexplaygames.pages.dev/';function gameUrl(){if(SHARE_UR
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2200)}
 /* ---- navigation: 1 back = previous screen, 2 back = main ---- */
 const stack=['home'];
-function go(s){stack.push(s);history.pushState(0,'');render(s)}
-addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render(stack[stack.length-1])}});
+function go(s){stack.push(s);history.pushState({pipeMaster:1,screen:s},'','#'+s);render(s)}
+function navBack(){if(stack.length>1){history.back()}else if(cur!=='home'){stack.splice(0,stack.length,'home');render('home')}else{closeSettings()}}
+addEventListener('popstate',()=>{if(stack.length>1){stack.pop();render(stack[stack.length-1])}else if(cur!=='home'){stack.splice(0,stack.length,'home');render('home')}});
 const wa=()=>open('https://wa.me/916006372205?text='+encodeURIComponent(msg())),em=()=>{location.href='mailto:ganiesamir147@gmail.com?subject='+encodeURIComponent('Pipe Master - Message from '+S.name)+'&body='+encodeURIComponent(msg())};
 const msg=()=>`Hello Samir, I am ${S.name}, playing Pipe Master (Rank: ${R[ri()][0]}, Level ${Math.min(500,S.p+1)}). `;
 const WAI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.21.05-.38-.02-.53-.08-.15-.67-1.62-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.2 5.1 4.49.71.3 1.27.48 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.29.18-1.42-.07-.13-.27-.2-.57-.35M12.03 21.8h-.02a9.9 9.9 0 01-5.06-1.38l-.36-.22-3.75.98 1-3.65-.24-.37a9.86 9.86 0 01-1.52-5.26c0-5.45 4.45-9.88 9.94-9.88 2.65 0 5.14 1.03 7.02 2.9a9.82 9.82 0 012.91 6.99c0 5.45-4.46 9.89-9.94 9.89M20.52 3.45A11.9 11.9 0 0012.04 0C5.46 0 .1 5.33.1 11.89c0 2.1.55 4.14 1.6 5.95L0 24l6.34-1.65a11.95 11.95 0 005.7 1.45h.01c6.58 0 11.94-5.34 11.95-11.9 0-3.18-1.24-6.17-3.5-8.41"/></svg>',MAI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
@@ -358,10 +491,10 @@ contact:['Contact Us',`<div class="card"><p>Questions, bugs, feedback or busines
 terms:['Terms &amp; Conditions',`<div class="card"><p>By opening or playing Pipe Master you agree to these terms.</p><ol><li><b>Use.</b> The game is free and for personal, non-commercial entertainment. You may not copy, resell, reverse engineer or re-host it as your own.</li><li><b>Ownership.</b> The code, design, artwork, name and sounds belong to Samir. All rights reserved.</li><li><b>Fair play.</b> Do not tamper with saved data, scores or timers, or use tools to cheat. Progress that is clearly altered may be reset.</li><li><b>Progress.</b> Your progress is stored in your browser or device. Clearing site data, changing device or using private mode can remove it. Keep that in mind.</li><li><b>Hints.</b> You get 3 hints, which refresh 24 hours after you first use one. Hints have no cash value.</li><li><b>Ads.</b> The game may show ads from third parties to keep it free. Game sound pauses while an ad plays.</li><li><b>Availability.</b> Features, levels and the game itself may change, pause or end at any time without notice.</li><li><b>Liability.</b> The game is provided as is. To the extent allowed by law, Samir is not responsible for losses linked to using it.</li><li><b>Changes.</b> These terms may be updated. Continued play means you accept the new version.</li><li><b>Contact.</b> Use the Contact Us page for any question about these terms.</li></ol></div>`],
 privacy:['Privacy Policy',`<div class="card"><p><b>What we keep.</b> The name you enter, your level progress, stars, rank, hint count and sound setting. This is stored only in your own browser or device storage. It is not sent to any server by the game.</p><p><b>What we do not collect.</b> No passwords, no payment details, no contacts, no precise location and no account is needed.</p><p><b>Messages.</b> When you use WhatsApp, email or share buttons, your own apps open with a prefilled text containing your name, rank and level. Nothing is sent until you press send.</p><p><b>Ads and third parties.</b> If ads are shown, the ad provider may use cookies or device identifiers under its own privacy policy. Please read their policy for details.</p><p><b>Security.</b> Saved data is kept under a fixed private key with a backup copy, and the game checks and merges it on every update so your progress stays safe. No method is perfectly secure, so we cannot guarantee absolute protection.</p><p><b>Children.</b> The game is suitable for general audiences. Parents should supervise younger children and any ads.</p><p><b>Your choices.</b> You can clear the site data at any time to remove everything the game stored.</p><p><b>Contact.</b> Questions about privacy? Use the Contact Us page.</p></div>`],
 disclaimer:['Disclaimer',`<div class="card"><p>Pipe Master is made for fun and relaxation. It is not a gambling, betting or earning app, and stars, ranks and hints have no real-world value.</p><p>The game is provided without any warranty. Timers, puzzles and saved progress may behave differently on different devices and browsers, and we do not promise it will always be free of errors or interruptions.</p><p>Ads and external links, if present, belong to third parties. We do not control their content and are not responsible for it.</p><p>Please take regular breaks while playing, keep the volume at a comfortable level, and avoid playing while driving or doing anything that needs your attention.</p><p>Rank names such as Bronze, Gold or Conqueror are only in-game titles and are not linked to any other game or brand. All names and marks mentioned belong to their owners.</p></div>`]};
-function render(s){cur=s;document.querySelectorAll('.s').forEach(e=>e.classList.remove('on'));$('#'+(P[s]?'pg':s)).classList.add('on');$('#ov').classList.remove('on');if(s=='game'&&G&&G.over&&G.oh)$('#ov').classList.add('on');if(s=='game'&&G)size();
+function render(s){const prev=cur;cur=s;if(s==='levels'&&prev!=='levels'){levelWait=Date.now();levelAdSent=false}else if(s!=='levels'){levelWait=0;levelAdSent=false}document.querySelectorAll('.s').forEach(e=>e.classList.remove('on'));$('#'+(P[s]?'pg':s)).classList.add('on');$('#ov').classList.remove('on');if(s=='game'&&G&&G.over&&G.oh)$('#ov').classList.add('on');if(s=='game'&&G)size();
 if(P[s]){$('#pt').innerHTML=P[s][0];$('#pb').innerHTML=P[s][1]}
-if(s=='home'){$('#chip').innerHTML=ico(ri(),36)+`<span><b>${esc(S.name)}</b> <span style="opacity:.5">|</span> <span style="color:${R[ri()][1]};font-weight:700">${R[ri()][0]}</span></span>`}
-if(s=='levels')lvl(Math.min(4,FOC/100|0));if(s=='profile')prof();snl()}
+if(s=='home'){const chip=$('#chip');if(chip)chip.innerHTML=ico(ri(),36)+`<span><b>${esc(S.name)}</b> <span style="opacity:.5">|</span> <span style="color:${R[ri()][1]};font-weight:700">${R[ri()][0]}</span></span>`}
+if(s=='levels')lvl(Math.min(4,FOC/100|0));if(s=='profile')prof();snl();pauseMenuBanner();if(s==='home')showMenuBanner()}
 /* ---- level map ---- */
 function lvl(c){LC=c;
 $('#tabs').innerHTML=[0,1,2,3,4].map(i=>`<button class="tb${i==c?' on':''}${S.p<i*100?' lk':''}" onclick="S.p>=${i*100}&&lvl(${i})">${S.p<i*100?LK:''}Chapter ${i+1}</button>`).join('');
@@ -386,33 +519,52 @@ const o=t[i],e=s==0||s==p.length-1;o.sm=m;o.b=e?1:(m==5||m==10?5:3);
 if(e){o.fx=1;o.r=[0,1,2,3].find(q=>rot(1,q)==m)}else{const w=[0,1,2,3].filter(q=>rot(o.b,q)!=m);o.r=w[r()*w.length|0]}});
 t.forEach(o=>o.a=o.r*Math.PI/2);return{n,t,P:p,src:p[0],dr:p[p.length-1],time:Math.round(80+220*d)}}
 const cv=$('#cv'),cx=cv.getContext('2d');
-function size(){const d=devicePixelRatio||1,gm=$('#game');AW=Math.min(innerWidth-24,820);AH=Math.max(260,innerHeight-200);
+function size(){const d=devicePixelRatio||1,gm=$('#game');AW=Math.min(innerWidth-24,620);AH=Math.max(260,innerHeight-200);
 if(gm.clientHeight>0){/* fit canvas into the real free space: screen minus HUD, buttons, paddings (no fixed heights) */const cs=getComputedStyle(gm),cc=getComputedStyle(cv),f=v=>parseFloat(v)||0,tb=$('#tbar'),tbs=getComputedStyle(tb),tbH=tb.offsetHeight+f(tbs.marginTop)+f(tbs.marginBottom);
-AW=Math.min(820,Math.max(120,gm.clientWidth-f(cs.paddingLeft)-f(cs.paddingRight)));
+AW=Math.min(620,Math.max(120,gm.clientWidth-f(cs.paddingLeft)-f(cs.paddingRight)));
 AH=Math.max(100,gm.clientHeight-f(cs.paddingTop)-f(cs.paddingBottom)-gm.querySelector('.hud').offsetHeight-tbH-gm.querySelector('.tools').offsetHeight-f(cc.marginTop)-f(cc.marginBottom))}
 if(!G)return;CS=Math.min(AW/G.n,AH/G.m);CW=CS*G.n;CH=CS*G.m;cv.style.width=CW+'px';cv.style.height=CH+'px';document.querySelector('.hud').style.maxWidth=CW+'px';$('#tbar').style.width=CW+'px';cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
-function gen2(g){const d=g/499,n=Math.min(13,Math.max(8+Math.floor(d*5),Math.min(13,Math.round(AW/58)))),m=Math.max(7,Math.min(13,Math.floor(AH/(AW/n)))),r=rng(g*7919+13),sr=r()*m|0,er=r()*m|0,bi=.1*(1-d),w=.9+1.6*d,p=[],sn={},fr=(a,b)=>{let c=0;for(let k=0;k<4;k++){const u=a+dx[k],v=b+dy[k];if(u>=0&&v>=0&&u<n&&v<m&&!sn[v*n+u])c++}return c};
+function gen2(g){const d=g/499,n=Math.min(10,Math.max(7+Math.floor(d*3),Math.min(10,Math.round(AW/70)))),m=Math.max(7,Math.min(10,Math.floor(AH/(AW/n)))),r=rng(g*7919+13),sr=r()*m|0,er=r()*m|0,bi=.1*(1-d),w=.9+1.6*d,p=[],sn={},fr=(a,b)=>{let c=0;for(let k=0;k<4;k++){const u=a+dx[k],v=b+dy[k];if(u>=0&&v>=0&&u<n&&v<m&&!sn[v*n+u])c++}return c};
 const rc=(x,y)=>{const v={},q=[[x,y]];v[y*n+x]=1;while(q.length){const[a,b]=q.pop();if(a==n-1&&b==er)return 1;for(let k=0;k<4;k++){const u=a+dx[k],w=b+dy[k];if(u<0||w<0||u>=n||w>=m||sn[w*n+u]||v[w*n+u])continue;v[w*n+u]=1;q.push([u,w])}}return 0};
 const dfs=(x,y)=>{p.push(y*n+x);sn[y*n+x]=1;if(x==n-1&&y==er)return 1;for(const k of[0,1,2,3].map(k=>[k,r()*.35+(k==1?bi:0)+w*fr(x+dx[k],y+dy[k])/4]).sort((a,b)=>b[1]-a[1]).map(a=>a[0])){const a=x+dx[k],b=y+dy[k];if(a<0||b<0||a>=n||b>=m||sn[b*n+a]||!rc(a,b))continue;if(dfs(a,b))return 1}p.pop();sn[y*n+x]=0;return 0};dfs(0,sr);
 const t=[];for(let i=0;i<n*m;i++)t.push({b:[5,3,5,3,7][r()*5|0],r:r()*4|0,a:0,f:0,fx:0});
 p.forEach((i,s)=>{const x=i%n,y=i/n|0;let mk=0;[s-1,s+1].forEach(q=>{if(q<0||q>=p.length)return;const j=p[q];for(let k=0;k<4;k++)if(x+dx[k]==j%n&&y+dy[k]==(j/n|0))mk|=1<<k});const o=t[i],e=s==0||s==p.length-1;o.sm=mk;o.b=e?1:(r()<.22+.3*d?7:(mk==5||mk==10?5:3));if(e){o.fx=1;o.r=[0,1,2,3].find(q=>rot(1,q)==mk)}else{const w=[0,1,2,3].filter(q=>(rot(o.b,q)&mk)!=mk);o.r=w[r()*w.length|0]}});
-t.forEach(o=>o.a=o.r*Math.PI/2);return{n,m,t,P:p,src:p[0],dr:p[p.length-1],time:Math.min(170,Math.max(35,Math.round(14+p.length*(1.25-.4*d))))}}
+t.forEach(o=>o.a=o.r*Math.PI/2);return{n,m,t,P:p,src:p[0],dr:p[p.length-1],time:Math.min(220,Math.max(65,Math.round(28+p.length*(1.65-.25*d))))}}
 addEventListener('resize',()=>{if(cur=='game')size()});
 function play(g){go('game');start(g)}
-function start(g){FOC=g;size();G=Object.assign(gen2(g),{g,over:0,c:0,par:[]});G.left=G.time;$('#ov').classList.remove('on');size();$('#gl').textContent=`Chapter ${g/100+1|0} · Level ${g%100+1}`;flow(1)}
+function start(g){FOC=g;holdUntil=0;size();G=Object.assign(gen2(g),{g,over:0,c:0,par:[]});G.left=G.time;$('#ov').classList.remove('on');size();$('#gl').textContent=`Chapter ${g/100+1|0} · Level ${g%100+1}`;flow(1)}
 function flow(q){const n=G.n,par=new Array(n*G.m).fill(-2);par[G.src]=-1;const Q=[G.src];
 for(let h=0;h<Q.length;h++){const i=Q[h],x=i%n,y=i/n|0,m=rot(G.t[i].b,G.t[i].r);for(let k=0;k<4;k++){if(!(m>>k&1))continue;const a=x+dx[k],b=y+dy[k];if(a<0||b<0||a>=n||b>=G.m)continue;const j=b*n+a;if(par[j]!==-2)continue;if(rot(G.t[j].b,G.t[j].r)>>((k+2)&3)&1){par[j]=i;Q.push(j)}}}
 if(!q&&Q.length>G.c)splash();G.c=Q.length;G.par=par}
 cv.onpointerdown=e=>{if(!G||G.over||adOn)return;const b=cv.getBoundingClientRect(),n=G.n,x=((e.clientX-b.left)/CS)|0,y=((e.clientY-b.top)/CS)|0;if(x<0||y<0||x>=n||y>=G.m)return;const t=G.t[y*n+x];if(!t||t.fx)return;t.r++;clk();flow()}
 function hl(){if(S.h.r&&Date.now()>=S.h.r)S.h={l:3,r:0};return S.h.l}
-function hint(){if(!G||G.over||adOn)return;if(hl()<1){getHint();return}
-const i=G.P.find(i=>!G.t[i].fx&&(rot(G.t[i].b,G.t[i].r)&G.t[i].sm)!=G.t[i].sm);if(i==null)return;const o=G.t[i];while((rot(o.b,o.r)&o.sm)!=o.sm)o.r++;o.hl=performance.now()/1e3+2.5;if(S.h.l==3)S.h.r=Date.now()+864e5;S.h.l--;save();flow();snd(660,.3,'sine',.06)}
+function hint(){
+ if(!G||G.over||adBusy||adOn)return;
+ // The first three hints are counted as daily hints; further hints can still be earned by watching a rewarded video.
+ // If the ad SDK is unavailable, keep the game playable with a fallback hint.
+ if(!pgReady||!window.pgAds){applyHint();toast('Video unavailable — hint used');return}
+ adBusy=1;adFreeze(1);let rewarded=false,finished=false,shown=false;
+ const finish=()=>{if(finished)return;finished=true;adBusy=0;adFreeze(0);if(!rewarded)toast('No video available. Please try again shortly')};
+ const display=b=>{if(shown)return;shown=true;try{b.show()}catch(e){finish()}};
+ try{
+  window.pgAds.requestOutOfPageAd('rewarded').then(b=>{
+   if(!b){finish();return}
+   b.addEventListener('ready',()=>display(b));
+   b.addEventListener('rewarded',()=>{if(rewarded)return;rewarded=true;applyHint();toast('Hint unlocked')});
+   b.addEventListener('closed',finish);
+   b.addEventListener('empty',finish);
+   if(b.state==='ready')display(b);
+   if(b.state==='empty')finish();
+   setTimeout(finish,45000);
+  }).catch(finish);
+ }catch(e){finish()}
+}
 function draw(T){const n=G.n,s=CS;cx.clearRect(0,0,CW,CH);
 G.t.forEach((o,i)=>{const x=(i%n)*s,y=(i/n|0)*s;const gr=cx.createLinearGradient(x,y,x,y+s);gr.addColorStop(0,'#13306f');gr.addColorStop(1,'#0b1c4d');cx.fillStyle=gr;cx.beginPath();cx.roundRect(x+2,y+2,s-4,s-4,s*.12);cx.fill();cx.strokeStyle='#2a57c4';cx.lineWidth=1.5;cx.stroke()});
 const pass=(st,lw,f,dash)=>G.t.forEach((o,i)=>{if(f&&!f(o))return;cx.save();cx.translate((i%n+.5)*s,((i/n|0)+.5)*s);cx.rotate(o.a);cx.lineCap='round';cx.strokeStyle=st;cx.lineWidth=typeof lw=='function'?lw(o):lw*s;
 if(dash){cx.setLineDash([s*.08,s*.22]);cx.lineDashOffset=-T*s*.9}else if(f){cx.globalAlpha=o.f;cx.shadowColor='#2fd9ff';cx.shadowBlur=s*.25}
 cx.beginPath();for(let k=0;k<4;k++)if(o.b>>k&1){cx.moveTo(0,0);cx.lineTo(dx[k]*s/2,dy[k]*s/2)}cx.stroke();cx.restore()});
-pass('#1a2338',.4);pass('#6f7b92',.32);pass('#a3afc4',.2);pass('#e3eaf7',.05);G.t.forEach((o,i)=>{cx.save();cx.translate((i%n+.5)*s,((i/n|0)+.5)*s);cx.rotate(o.a);cx.lineCap='butt';for(let k=0;k<4;k++)if(o.b>>k&1){cx.strokeStyle='#4f5b72';cx.lineWidth=s*.4;cx.beginPath();cx.moveTo(dx[k]*s*.34,dy[k]*s*.34);cx.lineTo(dx[k]*s*.43,dy[k]*s*.43);cx.stroke();cx.strokeStyle='#9aa7bd';cx.lineWidth=s*.34;cx.beginPath();cx.moveTo(dx[k]*s*.35,dy[k]*s*.35);cx.lineTo(dx[k]*s*.41,dy[k]*s*.41);cx.stroke()}cx.restore()});const wet=o=>o.f>0;
+pass('#111a27',.48);pass('#65758b',.40);pass('#b9c7d8',.29);pass('#eef6ff',.10);G.t.forEach((o,i)=>{cx.save();cx.translate((i%n+.5)*s,((i/n|0)+.5)*s);cx.rotate(o.a);cx.lineCap='butt';for(let k=0;k<4;k++)if(o.b>>k&1){cx.strokeStyle='#4f5b72';cx.lineWidth=s*.48;cx.beginPath();cx.moveTo(dx[k]*s*.34,dy[k]*s*.34);cx.lineTo(dx[k]*s*.43,dy[k]*s*.43);cx.stroke();cx.strokeStyle='#9aa7bd';cx.lineWidth=s*.40;cx.beginPath();cx.moveTo(dx[k]*s*.35,dy[k]*s*.35);cx.lineTo(dx[k]*s*.41,dy[k]*s*.41);cx.stroke()}cx.restore()});const wet=o=>o.f>0;
 pass('#2f9bff',o=>s*.2*o.f+1,wet);pass('rgba(200,240,255,.8)',.05,wet,1);
 G.t.forEach((o,i)=>{const x=(i%n+.5)*s,y=((i/n|0)+.5)*s;
 if(o.hl>T){cx.strokeStyle='#ffc83d';cx.lineWidth=3;cx.beginPath();cx.roundRect(x-s/2+3,y-s/2+3,s-6,s-6,s*.16);cx.stroke()}
@@ -421,11 +573,11 @@ function frame(ts){requestAnimationFrame(frame);if(!G||cur!='game')return;const 
 if(!G.over&&!adOn&&performance.now()>holdUntil){G.left-=dt;if(G.left<=0){G.left=0;lose()}}
 G.t.forEach((t,i)=>{t.a+=(t.r*Math.PI/2-t.a)*Math.min(1,dt*18);const p=G.par[i];if(p==-2)t.f=Math.max(0,t.f-dt*4);else if(p==-1||G.t[p].f>.85)t.f=Math.min(1,t.f+dt*3.2)});
 if(!G.over&&G.t[G.dr].f>.95)win();draw(ts/1e3);
-$('#tm').textContent=tf(G.left);$('#tm').className=G.left<15?'r':'';const tbi=$('#tbar i');tbi.style.width=(G.left/G.time*100)+'%';tbi.className=G.left<15?'r':'';$('#hb').textContent=hl()?'💡 Hint '+hl():'▶ Watch ad for hint'}
+$('#tm').textContent=tf(G.left);$('#tm').className=G.left<15?'r':'';const tbi=$('#tbar i');tbi.style.width=(G.left/G.time*100)+'%';tbi.className=G.left<15?'r':'';$('#hb').textContent='▶ Watch video · Hint'}
 function ovl(h){G.oh=h;$('#oc').innerHTML=h;$('#ov').classList.add('on')}
 function win(){G.over=1;const st=G.left>=15?3:G.left>=10?2:1,nw=G.g>=S.p;S.st[G.g]=Math.max(S.st[G.g]||0,st);if(nw)S.p=Math.min(500,G.g+1);save();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.25,'triangle'),i*120));
 const ch=nw&&S.p%100==0,rk=nw&&S.p%50==0;
-ovl(`<h2>Level ${G.g%100+1} Complete!</h2><div class="stars">${[0,1,2].map(k=>`<i class="${k<st?'on':''}" style="animation-delay:${k*.18}s">★</i>`).join('')}</div><p>Time left ${tf(G.left)}</p>${ch?`<p>🎉 Chapter ${S.p/100} complete!${S.p<500?' Next chapter unlocked.':''}</p>`:''}${rk?`<p>🏅 New rank: <b style="color:${R[ri()][1]}">${R[ri()][0]}</b></p>`:''}${G.g<499?'<button class="b" onclick="start(G.g+1)">Next Level</button>':'<button class="b" onclick="history.back()">Finished all 500!</button>'}<button class="b g" onclick="go('levels')">Levels</button>`);
+ovl(`<h2>Level ${G.g%100+1} Complete!</h2><div class="stars">${[0,1,2].map(k=>`<i class="${k<st?'on':''}" style="animation-delay:${k*.18}s">★</i>`).join('')}</div><p>Time left ${tf(G.left)}</p>${ch?`<p>🎉 Chapter ${S.p/100} complete!${S.p<500?' Next chapter unlocked.':''}</p>`:''}${rk?`<p>🏅 New rank: <b style="color:${R[ri()][1]}">${R[ri()][0]}</b></p>`:''}${G.g<499?'<button class="b" onclick="start(G.g+1)">Next Level</button>':'<button class="b" onclick="navBack()">Finished all 500!</button>'}<button class="b g" onclick="go('levels')">Levels</button>`);
 lvDone()}
 let losses=0;function lose(){G.over=1;lvDone();snd(200,.6,'sine',.08);ovl(`<h2>Time's up</h2><p>The water ran out of time. Try again!</p><button class="b" onclick="start(G.g)">Retry</button><button class="b g" onclick="go('levels')">Levels</button>`)}
 /* ---- profile ---- */
@@ -465,7 +617,7 @@ addEventListener('appinstalled',()=>{dip=null;closeIns();insBtn();toast('Install
 try{matchMedia('(display-mode: standalone)').addEventListener('change',insBtn)}catch(e){}
 insBtn();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('/games/pipe-connect/sw.js',{scope:'/games/pipe-connect/'}).catch(()=>{}));
-$('#yr').textContent=new Date().getFullYear();history.replaceState(0,'');history.pushState(0,'');stack.push('levels');save();render('levels');requestAnimationFrame(frame);addEventListener('pointerdown',music,{once:true});
+$('#yr').textContent=new Date().getFullYear();initPlaygamaAds();history.replaceState(0,'');history.pushState(0,'');stack.length=0;stack.push('home');save();render('home');requestAnimationFrame(frame);addEventListener('pointerdown',music,{once:true});
 /* ---- boot ---- */
 function hideSplash(){
   const splash=$('#sp');
@@ -480,4 +632,158 @@ function showFirstRun(){
   }
 }
 setTimeout(()=>{hideSplash();showFirstRun();setTimeout(firstFocus,650)},1600);
-</script></body></html>
+</script><style>
+[hidden]{display:none!important}
+#pmUpdateModal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:#030b1fe6}
+.pmu-card{width:100%;max-width:360px;text-align:center;padding:24px 20px;border-radius:26px;background:linear-gradient(160deg,#17356e,#0b1638);border:1px solid #5fe0b055;color:#fff;box-shadow:0 24px 60px #000a}
+.pmu-mark{width:70px;height:70px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#22e06b,#0d9488)}.pmu-mark svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2}
+.pmu-track{height:12px;border-radius:9px;background:#0006;overflow:hidden}.pmu-track i{display:block;height:100%;width:0;background:#22e06b}
+.pmu-progress{display:flex;justify-content:space-between;font-size:12px;margin:8px 0 14px}
+#pmuStart{width:100%;padding:15px;border:0;border-radius:99px;font-weight:900;font-size:17px;color:#052b14;background:linear-gradient(#5cf29a,#1fc45c);box-shadow:0 5px 0 #128a40}
+.pmu-version{margin-top:14px;font-size:13px}.pmu-note{font-size:11px;opacity:.7}
+#adh,#phb,#game button[onclick="rsTap()"],#oc button,.homePlay{border-radius:99px!important;border:1px solid #ffffff55!important;box-shadow:inset 0 2px 0 #ffffff55,0 5px 0 #0005,0 10px 20px #0006!important;font-weight:900!important}
+#game #hb{display:none!important}
+#adh,#phb{padding:12px 16px;color:#fff;font-size:14px;white-space:nowrap}
+#game #adh{background:linear-gradient(#22c58a,#08784e)!important}#game #phb{background:linear-gradient(#ffd45a,#e8820c)!important;color:#2a1500!important;text-shadow:none}
+#game #phb.empty{background:#454a63!important;color:#d4d7ea!important;border-color:#ff6b81!important}
+#pver{display:block;text-align:center;font-size:11px;opacity:.7;margin-top:10px;color:inherit}
+html.inapp #insb,html.inapp .installHome,html.inapp button[onclick^="openIns"]{display:none!important}
+</style>
+<script>
+/* Playgama video ads: rewarded = +1 hint / +15 sec. Video = every 3rd level, restart, retry. No banners. */
+(function(){
+if(matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches||navigator.standalone===true||/; wv\)/.test(navigator.userAgent)||document.referrer.indexOf('android-app://')===0)document.documentElement.classList.add('inapp');
+var sdk=false,CK='pipe_adc',c={w:0,r:0,l:0};try{Object.assign(c,JSON.parse(localStorage.getItem(CK)))}catch(e){}
+var keep=function(){try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}};
+window.pgAdsCallbacks=window.pgAdsCallbacks||[];
+var start_=function(){window.pgAds.init({gameId:'pipe-master'}).then(function(){sdk=true}).catch(function(){})};
+if(window.pgAds)start_();else window.pgAdsCallbacks.push(start_);
+function ad(type,done){
+  if(adBusy)return;var ended=false,got=false,shown=false,t;
+  function end(){if(ended)return;ended=true;clearTimeout(t);adBusy=0;adFreeze(0);done(got,shown)}
+  if(!sdk)return done(false,false);
+  adBusy=1;adFreeze(1);toast('Loading ad…');t=setTimeout(end,8000);
+  window.pgAds.requestOutOfPageAd(type).then(function(a){if(ended)return;
+    function go(){if(ended||shown)return;if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}clearTimeout(t);shown=true;try{a.show()}catch(e){shown=false;end()}}
+    a.addEventListener('rewarded',function(){got=true});a.addEventListener('closed',end);a.addEventListener('empty',end);
+    if(a.state==='ready')go();else if(a.state==='empty')end();else a.addEventListener('ready',go)}).catch(end);
+}
+function counted(k,go){if(++c[k]>=3){keep();ad('interstitial',function(g,shown){if(shown)c[k]=0;keep();go()})}else{keep();go()}}
+var NOAD='Ad is not available right now';
+lvDone=function(){};
+hl=function(){if(S.h.r&&Date.now()>=S.h.r){S.h={l:Math.max(3,S.h.l),r:0};save()}return S.h.l};
+rsTap=function(){if(!adBusy)counted('r',function(){start(G.g)})};
+$('#phb').onclick=function(){if(!G||G.over||adBusy)return;if(hl()<=0){toast('You have no hint left');return}applyHint()};
+$('#adh').onclick=function(){if(adBusy)return;ad('rewarded',function(got){if(got){S.h.l=hl()+1;save();toast('+1 hint added')}else toast(NOAD)})};
+setInterval(function(){var b=$('#phb'),n=hl();b.textContent='💡 Hint '+n;b.classList.toggle('empty',n<=0)},300);
+var oldLose=lose;
+lose=function(){oldLose();var b=document.createElement('button');b.className='b';b.id='addT';b.textContent='▶ Watch ad +15 sec';$('#oc').appendChild(b)};
+var pass=false;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#oc button');if(!b||pass)return;
+  e.preventDefault();e.stopPropagation();if(adBusy)return;
+  if(b.id==='addT'){ad('rewarded',function(got){if(!got)return toast(NOAD);G.over=0;G.left=15;$('#ov').classList.remove('on')});return}
+  var h=$('#oc').textContent,go=function(){pass=true;b.click();pass=false};
+  if(h.indexOf('Complete')>-1)counted('w',go);else if(/Time's up/.test(h)&&/Retry/.test(b.textContent))counted('l',go);else go()},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&ac)ac.suspend()});
+addEventListener('pagehide',function(){if(ac)ac.suspend()});
+var sc=document.querySelector('#settingsPanel .settingsCard');if(sc)sc.insertAdjacentHTML('beforeend','<small id="pver">PM-1.0.0.1</small>');
+})();
+</script>
+<div class="modal cen" id="pmUpdateModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmuTitle">
+  <div class="card pmu-card">
+    <div class="pmu-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
+    <h2 id="pmuTitle">Pipe Master Update</h2>
+    <p id="pmuMessage">A new version is ready. Update to get the latest improvements.</p>
+    <div class="pmu-track" role="progressbar" aria-label="Update download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pmuBar"></i></div>
+    <div class="pmu-progress"><span id="pmuStatus">Ready to update</span><span id="pmuPct">0%</span></div>
+    <div class="pmu-actions">
+      <button class="btn main" id="pmuStart">Update Now</button>
+    </div>
+    <div class="pmu-version" id="pmuVersion">New version available</div>
+    <p class="pmu-note" id="pmuNote">Your levels, stars, Player ID and backup data stay on this device.</p>
+  </div>
+</div>
+<script>
+/* PM_UPDATE_MANAGER_V1 — downloads and verifies the new game HTML before refreshing.
+   Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
+(function(){
+  'use strict';
+  var CURRENT='pm-v1', manifestUrl='pipe-update.json';
+  /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
+  function appName(v){return 'PM-1.0.0.'+v.slice(4);}
+  var foot=document.querySelector('#pver');if(foot)foot.textContent=appName(CURRENT);
+  var modal=document.getElementById('pmUpdateModal');
+  if(!modal || !('fetch' in window)) return;
+  var bar=document.getElementById('pmuBar'), pct=document.getElementById('pmuPct');
+  var status=document.getElementById('pmuStatus'), message=document.getElementById('pmuMessage');
+  var version=document.getElementById('pmuVersion'), start=document.getElementById('pmuStart');
+  var later=document.getElementById('pmuLater'), note=document.getElementById('pmuNote');
+  var info=null, busy=false;
+  function progress(n,label){n=Math.max(0,Math.min(100,Math.round(n)));bar.style.width=n+'%';pct.textContent=n+'%';bar.parentNode.setAttribute('aria-valuenow',String(n));if(label)status.textContent=label;}
+  function show(){modal.hidden=false;}
+  function hide(){if(!busy)modal.hidden=true;}
+  function validManifest(x){return x&&typeof x.version==='string'&&/^pm-v[0-9]+$/.test(x.version)&&+x.version.slice(4)>+CURRENT.slice(4)&&x.file==='pipe_connect.html'&&typeof x.sha256==='string'&&/^[a-f0-9]{64}$/i.test(x.sha256)&&Number.isSafeInteger(x.size)&&x.size>0&&typeof x.cache==='string'&&/^pipe-master-pm-v[0-9]+$/.test(x.cache);}
+  var ready=false,waiter=null;
+  function tried(v){try{return sessionStorage.getItem('pmTried')===v;}catch(e){return false;}}
+  function showWhenFree(){clearTimeout(waiter);if((cur==='game'&&G&&!G.over)||adBusy){waiter=setTimeout(showWhenFree,800);return;}show();}
+  async function check(){
+    if(busy||ready||!modal.hidden)return;
+    try{
+      var r=await fetch(manifestUrl+'?check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+      if(!r.ok) return;
+      var x=await r.json(); if(!validManifest(x)||tried(x.version)) return;
+      info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+' ('+(x.size/1024).toFixed(0)+' KB)';
+      showWhenFree();
+    }catch(e){/* Offline or unsupported: game continues normally. */}
+  }
+  async function download(){
+    if(busy||!info)return;busy=true;start.disabled=true;
+    document.getElementById('pmuTitle').textContent='Updating Pipe Master';
+    message.textContent='Downloading and checking the update. Keep this screen open.';
+    note.textContent='Your saved game data is not part of this download and will not be changed.';
+    progress(0,'Connecting…');
+    try{
+      var url=new URL(location.pathname,location.href); if(url.origin!==location.origin)throw new Error('Update source is not trusted.');
+      var r=await fetch(url.href+'?v='+encodeURIComponent(info.version)+'&t='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+      if(!r.ok)throw new Error('Download failed ('+r.status+').');
+      var chunks=[],loaded=0,reader=r.body&&r.body.getReader?r.body.getReader():null;
+      if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;var p=Math.min(99,loaded/info.size*100);progress(p,'Downloaded '+(loaded/1024).toFixed(0)+' / '+(info.size/1024).toFixed(0)+' KB');}}
+      else{var ab=await r.arrayBuffer();chunks=[new Uint8Array(ab)];loaded=ab.byteLength;progress(99,'Download complete; verifying…');}
+      var bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
+      if(loaded!==info.size)throw new Error('Downloaded file size did not match. Please retry on a stable connection.');
+      if(!crypto||!crypto.subtle)throw new Error('This browser cannot verify the update securely.');
+      var digest=await crypto.subtle.digest('SHA-256',bytes);
+      var hash=Array.from(new Uint8Array(digest)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');
+      if(hash.toLowerCase()!==info.sha256.toLowerCase())throw new Error('Update verification failed. No update was applied.');
+      if('caches' in window){
+        var cache=await caches.open(info.cache);
+        var gameUrl=location.origin+location.pathname;
+        await cache.put(gameUrl,new Response(new Blob([bytes],{type:'text/html;charset=utf-8'}),{headers:{'Content-Type':'text/html; charset=utf-8','X-Puzzle-Version':info.version}}));
+      }
+      progress(100,'Verified successfully');
+      message.textContent='Update ready. Restarting Pipe Master…';
+      try{if('serviceWorker' in navigator){var reg=await navigator.serviceWorker.register('/games/pipe-connect/sw.js');reg.update().catch(function(){});}}catch(e){}
+      ready=true;busy=false;start.disabled=false;start.textContent='Restart';
+      modal.querySelector('.pmu-card').classList.add('done');
+      document.getElementById('pmuTitle').textContent='Update complete';
+      message.textContent='Tap Restart to open the new version.';status.textContent='Installed';
+    }catch(err){
+      busy=false;start.disabled=false;
+      document.getElementById('pmuTitle').textContent='Update not completed';
+      message.textContent=err&&err.message?err.message:'Could not download the update. Please try again.';
+      status.textContent='No changes applied';note.textContent='Your saved progress and Player ID remain unchanged.';
+      start.textContent='Try Again';progress(0,'Ready to retry');
+    }
+  }
+  start.addEventListener('click',function(){
+    if(!ready)return download();
+    try{sessionStorage.setItem('pmTried',info.version);}catch(e){}
+    start.disabled=true;location.reload();});
+  setInterval(function(){if(!document.hidden)check();},30000);
+  window.addEventListener('online',check);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/games/pipe-connect/sw.js',{updateViaCache:'none'}).catch(function(){});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&modal.hidden)check();});
+})();
+</script>
+</body></html>
