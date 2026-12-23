@@ -272,6 +272,7 @@ header{background:#ffffffe6;box-shadow:0 6px 24px #1b1a5a14}
 .btn{border-radius:99px;font-weight:800;box-shadow:0 8px 18px #16161a24}
 .cat.on{background:linear-gradient(135deg,#4f46e5,#a855f7);border-color:transparent}
 html.adlock,html.adlock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+.vad.wait{position:absolute;left:-9999px}
 .pgb{max-width:360px;min-height:292px;margin:22px auto;padding:10px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #1b1a5a12;overflow:hidden;display:flex;flex-direction:column}
 .pgb small{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8a8a99;margin-bottom:6px}
 .pgb>div{flex:1;display:flex;align-items:center;justify-content:center}
@@ -389,7 +390,6 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
 <script>if(location.hash.length>1&&location.hash!=="#home")document.write("<style id=nxpre>[data-view=home]{display:none}</style>")</script>
 <!-- HOME -->
 <section data-view="home" hidden><div class="wrap">
-  <div class="vad" id="vadBox"><small>Advertisement</small><div id="pgv"></div></div>
   <div class="top-intro">
     <h1>Find your next game</h1>
     <p>Games for phone and desktop. Search, pick a game and get the app.</p>
@@ -443,16 +443,17 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
     <p style="font-size:.88rem;color:var(--mute)">Fill this in. The WhatsApp and Email buttons use your text as a ready message.</p>
     <form class="cf" onsubmit="return false">
       <div class="crow">
-        <label>Your name<input id="cName" maxlength="40" placeholder="Your name" autocomplete="name"></label>
-        <label>Topic<select id="cTopic"><option>General question</option><option>Game feedback</option><option>Report a bug</option><option>Suggest a new game</option><option>Download problem</option><option>Business or advertising</option></select></label>
+        <label>Your name *<input id="cName" required maxlength="40" placeholder="Your name" autocomplete="name"></label>
+        <label>Topic *<select id="cTopic" required><option value="">Select a topic</option><option>General question</option><option>Game feedback</option><option>Report a bug</option><option>Suggest a new game</option><option>Download problem</option><option>Business or advertising</option></select></label>
       </div>
-      <label>Message<textarea id="cMsg" maxlength="600" placeholder="Type your message here"></textarea></label>
+      <label>Message *<textarea id="cMsg" required maxlength="600" placeholder="Type your message here"></textarea></label>
       <div class="crow">
         <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
         <a class="btn alt" id="mailBtn" href="#">Send by Email</a>
       </div>
     </form>
   </div>
+  <div class="pgb vad wait" id="cbox2"><small>Advertisement</small><div id="pgbc"></div></div>
 </div></div></section>
 
 <!-- TERMS -->
@@ -853,6 +854,23 @@ function prefill(){
 ['cName','cTopic','cMsg'].forEach(function(i){$(i).addEventListener('input',prefill);$(i).addEventListener('change',prefill)});
 
 
+/* name, topic and message are all required before anything is sent */
+['waBtn','mailBtn','waBox','mailBox'].forEach(function(id){
+  $(id).addEventListener('click',function(e){
+    var need=[['cName','your name'],['cTopic','a topic'],['cMsg','your message']];
+    for(var i=0;i<need.length;i++){
+      var el=$(need[i][0]);
+      if(!el.value.trim()){
+        e.preventDefault();e.stopPropagation();
+        toast('Please enter '+need[i][1]+' first.');
+        el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
+        return;
+      }
+    }
+    prefill();
+  });
+});
+
 /* Image fallback: show a clean icon if a local PNG is missing or misnamed. */
 document.addEventListener('error',function(e){
   var img=e.target;
@@ -906,18 +924,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     },200);
   }
   var homeDone=false;
-  function videoAd(){
-    var box=document.getElementById('vadBox');
-    function hide(){box.hidden=true}
-    if(!window.pgAds.requestVideoPageAd){hide();return}
-    window.pgAds.requestVideoPageAd({el:'pgv',type:'video_banner'}).then(function(b){
-      b.addEventListener('empty',hide);b.addEventListener('closed',hide);
-      if(b.state==='empty')hide();
-    }).catch(hide);
-  }
   function homeAds(){
     if(homeDone||document.querySelector('[data-view="home"]').hidden)return;
-    homeDone=true;videoAd();reqAd('pgb1','banner_1');reqAd('pgb2','banner_2');
+    homeDone=true;reqAd('pgb1','banner_1');reqAd('pgb2','banner_2');
   }
   /* full-screen ad with the SDK's own close button */
   function fullAd(type,done){
@@ -940,19 +949,37 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   }
   /* video ad at the top of the Contact page, on every visit */
   var contactBusy=false;
+  var bannerAsked=false;
+  function contactBanner(){
+    var box=document.getElementById('cbox2');
+    if(bannerAsked||!box)return;
+    bannerAsked=true;
+    function hide(){box.style.display='none'}
+    window.pgAds.requestPageAd({el:'pgbc',type:'banner_1',sizes:[[300,250],'fluid']}).then(function(b){
+      b.addEventListener('empty',hide);
+      b.addEventListener('rendered',function(){box.style.display='';box.classList.remove('wait')});
+      if(b.state==='empty')hide();
+    }).catch(hide);
+  }
   function contactAd(){
+    contactBanner();
     var box=document.getElementById('vadContact');
     if(!box||contactBusy||!window.pgAds.requestVideoPageAd)return;
-    contactBusy=true;box.hidden=false;
+    contactBusy=true;box.classList.add('wait');box.hidden=false;
     function hide(){box.hidden=true;contactBusy=false}
     window.pgAds.requestVideoPageAd({el:'pgvc',type:'video_banner'}).then(function(b){
+      b.addEventListener('rendered',function(){box.classList.remove('wait')});
       b.addEventListener('empty',hide);b.addEventListener('closed',hide);
       if(b.state==='empty')hide();
     }).catch(hide);
   }
   whenReady(function(){
     window.pgAds.init().then(function(){
-      fullAd('interstitial_preroll',function(){setTimeout(timedAd,60000)});
+      var timerOn=false;
+      function startTimer(){if(!timerOn){timerOn=true;setTimeout(timedAd,60000)}}
+      fullAd('interstitial_preroll',startTimer);
+      /* first ad stuck with no reply: start the 1 minute timer anyway */
+      setTimeout(function(){if(!document.documentElement.classList.contains('adlock'))startTimer()},10000);
       window.__reqContactAd=contactAd;
       if(!document.querySelector('[data-view="contact"]').hidden)contactAd();
       window.__reqHomeAds=homeAds;homeAds();
