@@ -57,8 +57,8 @@ function track(n,p){try{var o={event:n};if(p)for(var k in p)o[k]=p[k];window.dat
   function go(){if(done)return;done=true;
     dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
     add('https://www.googletagmanager.com/gtm.js?id=GTM-KWRGW5G5');
-    add('https://playgama.com/ads/v0.3.js?clid=p_4fd9202e-e5ce-4aab-b79c-a3ee155f8e87');
   }
+  add('https://playgama.com/ads/v0.3.js?clid=p_4fd9202e-e5ce-4aab-b79c-a3ee155f8e87');
   addEventListener('load',function(){setTimeout(go,100)});
   addEventListener('pointerdown',go,{once:true,passive:true});
 })();
@@ -456,8 +456,8 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
     <form class="cf cx" onsubmit="return false">
       <label>Your name *<input id="cName" required maxlength="40" placeholder="Enter your name" autocomplete="name"></label>
       <label>Topic *<select id="cTopic" required><option value="">Select a topic</option><option>General question</option><option>Game feedback</option><option>Report a bug</option><option>Suggest a new game</option><option>Download problem</option><option>Business or advertising</option></select></label>
-      <label>Message *<textarea id="cMsg" required maxlength="600" placeholder="Tell us how we can help"></textarea></label>
-      <div class="cx-count"><span id="cCount">0</span> / 600</div>
+      <label>Message *<textarea id="cMsg" required maxlength="1000" placeholder="Tell us how we can help"></textarea></label>
+      <div class="cx-count"><span id="cCount">0</span> / 1000</div>
       <a class="cx-btn cx-wa" id="waBtn" href="#" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
       <a class="cx-btn cx-mail" id="mailBtn" href="#">Send by Email</a>
     </form>
@@ -939,24 +939,46 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     if(homeDone||document.querySelector('[data-view="home"]').hidden)return;
     homeDone=true;reqAd('pgb1','banner_1');reqAd('pgb2','banner_2');
   }
-  /* full-screen ad with the SDK's own close button */
-  function fullAd(type,done){
-    var finished=false;
-    function lock(on){document.documentElement.classList.toggle('adlock',on)}
-    function end(){if(!finished){finished=true;lock(false);if(done)done()}}
-    window.pgAds.requestOutOfPageAd(type).then(function(b){
-      var shownOnce=false;
-      function show(){if(shownOnce)return;shownOnce=true;lock(true);try{b.show()}catch(e){end()}}
-      b.addEventListener('ready',show);
-      b.addEventListener('closed',end);
-      b.addEventListener('empty',end);
-      if(b.state==='ready')show();else if(b.state==='empty')end();
-    }).catch(end);
+  /* full-screen ads: the next one is loaded in advance so it can open at once */
+  var showing=false,next=null,timer=null;
+  function lock(on){document.documentElement.classList.toggle('adlock',on)}
+  function onView(v){return !document.querySelector('[data-view="'+v+'"]').hidden}
+  function preload(){
+    if(!next)next=window.pgAds.requestOutOfPageAd('interstitial').catch(function(){return null});
   }
-  /* second ad: 60 seconds after the first one is finished; waits if the tab is hidden or a popup is open */
+  /* every 60 seconds after the last full-screen ad, on the main screen */
+  function startTimer(){clearTimeout(timer);timer=setTimeout(timedAd,60000)}
   function timedAd(){
-    if(document.hidden||overlayOpen()){setTimeout(timedAd,5000);return}
-    fullAd('interstitial');
+    if(showing||document.hidden||overlayOpen()||!onView('home')){timer=setTimeout(timedAd,2000);return}
+    fullAd('interstitial',function(){return onView('home')});
+  }
+  function fullAd(type,stillWanted,onEmpty){
+    if(showing)return;
+    showing=true;clearTimeout(timer);
+    var finished=false,shown=false,wait;
+    function end(failed){
+      if(finished)return;finished=true;showing=false;clearTimeout(wait);lock(false);
+      startTimer();preload();
+      if(failed&&onEmpty&&stillWanted())onEmpty();
+    }
+    var req;
+    if(type==='interstitial'&&next){req=next;next=null}
+    else req=window.pgAds.requestOutOfPageAd(type);
+    wait=setTimeout(function(){end(true)},8000); /* no reply: give up */
+    req.then(function(b){
+      if(finished)return;
+      if(!b){end(true);return}
+      function show(){
+        if(shown||finished)return;
+        if(!stillWanted()){end();return}
+        shown=true;clearTimeout(wait);lock(true);
+        try{b.show()}catch(e){end(true)}
+      }
+      b.addEventListener('ready',show);
+      b.addEventListener('closed',function(){end()});
+      b.addEventListener('empty',function(){end(true)});
+      if(b.state==='ready')show();else if(b.state==='empty')end(true);
+    }).catch(function(){end(true)});
   }
   /* video ad at the top of the Contact page, on every visit */
   var contactBusy=false;
@@ -986,13 +1008,14 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   }
   whenReady(function(){
     window.pgAds.init().then(function(){
-      var timerOn=false;
-      function startTimer(){if(!timerOn){timerOn=true;setTimeout(timedAd,60000)}}
-      fullAd('interstitial_preroll',startTimer);
-      /* first ad stuck with no reply: start the 1 minute timer anyway */
-      setTimeout(function(){if(!document.documentElement.classList.contains('adlock'))startTimer()},10000);
-      window.__reqContactAd=contactAd;
-      if(!document.querySelector('[data-view="contact"]').hidden)contactAd();
+      function contactVisit(){
+        contactBanner();
+        /* full-screen on every visit; the in-page video is only the backup */
+        fullAd('interstitial',function(){return onView('contact')},contactAd);
+      }
+      window.__reqContactAd=contactVisit;
+      if(onView('contact'))contactVisit();
+      else fullAd('interstitial_preroll',function(){return true});
       window.__reqHomeAds=homeAds;homeAds();
       window.__reqGameAds=function(){reqAd('pgbg1','banner_1');reqAd('pgbg2','banner_2')};
       if(window.__pendingGameAds){window.__pendingGameAds=false;window.__reqGameAds()}
