@@ -376,7 +376,7 @@ canvas{margin:4px 0;border-radius:12px}
 <div id="sp"><svg class="drip" width="96" height="96" viewBox="0 0 64 64"><path d="M32 6C22 22 14 30 14 42a18 18 0 0036 0C50 30 42 22 32 6z" fill="#2fd9ff"/></svg><div class="logo">PIPE MASTER</div><p style="color:var(--m)">Loading...</p></div>
 <div id="ob"><div class="logo">PIPE MASTER</div><h1>Enter your name</h1><input id="nm" maxlength="16" placeholder="Your name" autocomplete="off"><button class="b" onclick="ob()">Next</button></div>
 <div id="home" class="s"><div class="mn">
-<div class="homeTop"><div class="brandStack"><div class="brandMark"><img class="appic" alt="Pipe Master game icon"></div><button class="installHome" onclick="openIns()" aria-label="Download or install Pipe Master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install</span></button></div><button class="settingsBtn" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.5h-3.2l-.3-1.5a7.7 7.7 0 0 1-1.7-1l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.7 7.7 0 0 1 1.7-1l.3-1.5h3.2l.2 1.5a7.7 7.7 0 0 1 1.7 1l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 2Z"/></svg></button></div>
+<div class="homeTop"><div class="brandStack"><div class="brandMark"><img class="appic" alt="Pipe Master game icon"></div></div><button class="settingsBtn" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.5h-3.2l-.3-1.5a7.7 7.7 0 0 1-1.7-1l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.7 7.7 0 0 1 1.7-1l.3-1.5h3.2l.2 1.5a7.7 7.7 0 0 1 1.7 1l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 2Z"/></svg></button></div>
 <div class="homeHero"><div class="logo">PIPE MASTER</div><p>Connect every pipe. Bring the water home.</p></div>
 <button class="homePlay" onclick="go('levels')">Play Game <span aria-hidden="true">→</span></button>
 <div class="homeStats"><span><b>500</b>Levels</span><span><b>5</b>Chapters</span><span><b>★ 3</b>Stars</span></div>
@@ -388,13 +388,14 @@ canvas{margin:4px 0;border-radius:12px}
 </div><div id="adBanner"></div><div style="text-align:center;color:#8298b3;font-size:11px">A little puzzle. A satisfying flow.</div>
 </div></div>
 <div id="settingsPanel" onclick="if(event.target===this)closeSettings()"><div class="settingsCard"><div class="settingsHead"><h2>Settings</h2><button class="bk" onclick="closeSettings()">×</button></div>
+<div class="mbrand"><img class="appic" alt=""><div><b>Pipe Master</b><small>Water Flow Puzzle</small></div></div>
 <div class="settingsLinks">
 <button onclick="tsnd()">Sound: <span id="settingsSound">On</span></button><button onclick="go('profile');closeSettings()">My Profile</button>
 <button onclick="go('about');closeSettings()">About</button><button onclick="go('contact');closeSettings()">Contact</button>
 <button onclick="go('privacy');closeSettings()">Privacy</button><button onclick="go('terms');closeSettings()">Terms</button>
-<button onclick="go('disclaimer');closeSettings()">Disclaimer</button><button onclick="openIns();closeSettings()">Install Game</button>
+<button onclick="go('disclaimer');closeSettings()">Disclaimer</button>
 </div></div></div>
-<div id="levels" class="s"><div class="w"><div class="lh"><button id="insb" class="insb" onclick="openIns()" aria-label="Install Pipe Master app"><img class="appic" alt=""><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="lg2"><i>PIPE</i> <u>MASTER</u><br><small style="font-size:11px;color:#9fb0e0">Water Flow Puzzle</small></div><button class="bk levelBack" onclick="navBack()" aria-label="Back to main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button></div><div class="lp"><div class="ban">Select Level</div><div id="tabs"></div><div id="lg"></div><div class="lf"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd84a"><path d="M7 3h10v6a5 5 0 01-10 0zM4 4h3v3a2 2 0 01-3-2zM20 4h-3v3a2 2 0 003-2zM11 14h2v4h3v3H8v-3h3z"/></svg>Complete Levels, <b>Earn Stars!</b></div></div></div></div>
+<div id="levels" class="s"><div class="w"><div class="lh"><div class="lg2"><i>PIPE</i> <u>MASTER</u><br><small style="font-size:11px;color:#9fb0e0">Water Flow Puzzle</small></div><button class="bk levelBack" onclick="navBack()" aria-label="Back to main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button></div><div class="lp"><div class="ban">Select Level</div><div id="tabs"></div><div id="lg"></div><div class="lf"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffd84a"><path d="M7 3h10v6a5 5 0 01-10 0zM4 4h3v3a2 2 0 01-3-2zM20 4h-3v3a2 2 0 003-2zM11 14h2v4h3v3H8v-3h3z"/></svg>Complete Levels, <b>Earn Stars!</b></div></div></div></div>
 <div id="game" class="s"><div class="hud"><button class="bk" onclick="navBack()" aria-label="Back to levels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><div class="gp"><b id="gl"></b></div><span id="tm"></span></div><div id="tbar"><i></i></div><canvas id="cv"></canvas><div class="tools"><button id="adh">&#9654; Ad +1 Hint</button><button id="phb">Hint</button><button onclick="hint()" id="hb"></button><button onclick="rsTap()">↻ Restart</button></div></div>
 <div id="profile" class="s"><div class="w"><button class="bk" onclick="navBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><div id="pf"></div></div></div>
 <div id="pg" class="s"><div class="w"><div style="display:flex;align-items:center;gap:12px"><button class="bk" onclick="navBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m14.8 5.5-6.5 6.5 6.5 6.5"/></svg></button><h2 id="pt"></h2></div><div id="pb"></div></div></div>
@@ -411,7 +412,31 @@ function save(){try{const j=JSON.stringify(S);localStorage.setItem(K,j);localSto
 let S=load(),G=null,cur='home',LC=0,wins=0,am=0,ac,W=300,last=0,AW=360,AH=500,CS=50,CW=300,CH=300,holdUntil=0;
 const ri=()=>Math.min(9,S.p/50|0),stars=()=>Object.values(S.st).reduce((a,b)=>a+b,0),fmt=s=>(s/60|0)+':'+String(Math.ceil(s)%60+(Math.ceil(s)%60==0&&s>=1&&Math.ceil(s)==60?0:0)).padStart(2,'0');
 const tf=s=>{s=Math.ceil(s);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function ico(i,z){const c=R[i][1];return`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#0b1020"/></linearGradient></defs>${i>7?`<path d="M2 18l14 8-2 14 10 4zM62 18l-14 8 2 14-10 4z" fill="${c}" opacity=".8"/>`:''}<path d="M32 4l22 8v18c0 14-9 24-22 30C19 54 10 44 10 30V12z" fill="url(#g${i})" stroke="${c}" stroke-width="2.5"/><path d="M32 20l4 9 10 1-7.5 6.5 2.5 10L32 41l-9 5.5 2.5-10L18 30l10-1z" fill="#fff" opacity=".92"/>${i>4?`<path d="M20 12l4-6 4 5 4-6 4 6 4-5 4 6z" fill="${c}"/>`:''}</svg>`}
+let badgeN=0;
+function badge(i){ // original metallic emblem; gets richer with each tier
+  const P=[['#ffd0a0','#c9742f','#5c2a0c'],['#ffffff','#aab6cc','#465069'],['#fff3a6','#f2ac0c','#7a4700'],['#d6fffb','#2fc4c0','#0a5560'],['#d4ecff','#3b8cff','#102f8a'],['#ffe0b0','#ff6f1f','#7d1d00'],['#ffc4de','#f0246f','#6b0030'],['#ecc9ff','#9b2cf5','#35006b'],['#ffc2b8','#e8150f','#5a0000'],['#fff6b0','#ffb300','#8a2b00']][i],u='rk'+(++badgeN),[hi,mid,lo]=P;
+  const star=(x,y,r,f)=>`<path d="M${Array.from({length:10},(_,k)=>{const a=Math.PI*(k/5-.5),d=k%2?r*.45:r;return (x+d*Math.cos(a)).toFixed(1)+' '+(y+d*Math.sin(a)).toFixed(1)}).join('L')}z" fill="${f}"/>`;
+  const G=`url(#${u}m)`,W=`url(#${u}w)`;
+  let wings='';
+  if(i>=3){const n=i>=7?4:i>=5?3:2;for(let k=n-1;k>=0;k--){const y=24+k*11,x=1+k*4;wings+=`<path d="M30 ${y+10}L${x} ${y-8+k*2}Q${x+4} ${y+14} 30 ${y+24}z" fill="${G}" stroke="${lo}" stroke-width="1.2" stroke-linejoin="round"/>`}
+    wings+=`<g transform="matrix(-1 0 0 1 100 0)">${wings}</g>`}
+  const core=[
+    ()=>star(50,47,17,W),
+    ()=>star(39,48,12,W)+star(62,48,12,W),
+    ()=>star(50,38,12,W)+star(38,57,11,W)+star(62,57,11,W),
+    ()=>`<path d="M50 27L68 47L50 69L32 47z" fill="${W}"/>`+star(50,47,10,mid),
+    ()=>`<path d="M32 40l9-11h18l9 11-18 29z" fill="${W}"/><path d="M32 40h36M41 29l-1 11 10 29 10-29-1-11M40 40l10-11 10 11" fill="none" stroke="${mid}" stroke-width="1.8"/>`,
+    ()=>`<path d="M30 62V36l12 12 8-19 8 19 12-12v26z" fill="${W}"/><path d="M31 67h38" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`,
+    ()=>`<path d="M50 26L68 68H58L50 48 42 68H32z" fill="${W}"/>`+star(50,62,7,W),
+    ()=>`<path d="M27 66l12-37 11 21 11-21 12 37h-9l-4-15-10 17-10-17-4 15z" fill="${W}"/>`,
+    ()=>`<path d="M50 24l7 30 13-12-6 22-14 10-14-10-6-22 13 12z" fill="${W}"/>`+star(50,58,7,mid),
+    ()=>`<path d="M29 58V35l12 11 9-20 9 20 12-11v23z" fill="${W}"/>`+star(50,68,9,W)][i]();
+  return `<defs><linearGradient id="${u}m" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient><radialGradient id="${u}c" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></radialGradient><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${hi}"/></linearGradient></defs>
+  ${wings}<path d="M50 5L81 19V55Q78 78 50 96Q22 78 19 55V19z" fill="${G}" stroke="${lo}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 13L74 24V54Q71 72 50 86Q29 72 26 54V24z" fill="url(#${u}c)" stroke="${hi}" stroke-width="1.6"/>
+  <path d="M50 13L26 24V46Q48 40 74 24z" fill="#fff" opacity=".18"/>${core}
+  ${i===9?`<path d="M36 13L33 0l10 7 7-9 7 9 10-7-3 13z" fill="${G}" stroke="${lo}" stroke-width="1.2"/>`:i>=6?star(50,11,8,W):''}`}
+function ico(i,z){return`<svg width="${z}" height="${z}" viewBox="0 -3 100 103">${badge(i)}</svg>`}
 /* ---- sound (auto-mutes while ads run) ---- */
 function snd(f,d=.1,t='sine',v=.12){if(!S.snd||am)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 window.pcAdStart=()=>{am=1;try{ac&&ac.suspend()}catch(e){}};window.pcAdEnd=()=>{am=0;try{ac&&ac.resume()}catch(e){}};
@@ -662,13 +687,16 @@ function ad(type,done){
   if(adBusy)return;var ended=false,got=false,shown=false,t;
   function end(){if(ended)return;ended=true;clearTimeout(t);adBusy=0;adFreeze(0);done(got,shown)}
   if(!sdk)return done(false,false);
-  adBusy=1;adFreeze(1);toast('Loading ad…');t=setTimeout(end,8000);
+  adBusy=1;adFreeze(1);toast('Loading ad…');var wait=function(){if(document.hidden){t=setTimeout(wait,8000);return}end()};t=setTimeout(wait,8000);
   window.pgAds.requestOutOfPageAd(type).then(function(a){if(ended)return;
     function go(){if(ended||shown)return;if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}clearTimeout(t);shown=true;try{a.show()}catch(e){shown=false;end()}}
     a.addEventListener('rewarded',function(){got=true});a.addEventListener('closed',end);a.addEventListener('empty',end);
     if(a.state==='ready')go();else if(a.state==='empty')end();else a.addEventListener('ready',go)}).catch(end);
 }
-function counted(k,go){if(++c[k]>=3){keep();ad('interstitial',function(g,shown){if(shown)c[k]=0;keep();go()})}else{keep();go()}}
+function counted(k,go){if(++c[k]>=3){c.p=k;keep();ad('interstitial',function(g,shown){if(shown)c[k]=0;if(sdk)c.p='';keep();go()})}else{keep();go()}}
+var oldPlay=play;
+play=function(g){if(adBusy)return;var k=c.p;if(!k||!sdk)return oldPlay(g);
+  ad('interstitial',function(x,shown){if(shown)c[k]=0;c.p='';keep();oldPlay(g)})};
 var NOAD='Ad is not available right now';
 lvDone=function(){};
 hl=function(){if(S.h.r&&Date.now()>=S.h.r){S.h={l:Math.max(3,S.h.l),r:0};save()}return S.h.l};
@@ -689,6 +717,25 @@ addEventListener('pagehide',function(){if(ac)ac.suspend()});
 var sc=document.querySelector('#settingsPanel .settingsCard');if(sc)sc.insertAdjacentHTML('beforeend','<small id="pver">PM-1.0.0.1</small>');
 })();
 </script>
+<style id="v2">
+body{background:radial-gradient(circle at 50% -10%,#1f4fb0,#0a1846 45%,#050b22)!important}
+#home .logo{font-size:38px!important;font-weight:900;letter-spacing:1px;background:linear-gradient(#fff,#6fe0ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#home .brandMark img{width:104px!important;height:104px!important;border-radius:28px;box-shadow:0 0 0 3px #ffd45a,0 16px 34px #000a}
+#home .homeTop,#home .brandStack{justify-content:center}
+.homePlay{width:100%;min-height:66px;font-size:22px!important;color:#3a1d00!important;background:linear-gradient(#ffe680,#ffae12)!important}
+.homeStats span{border-radius:18px!important;border:1px solid #6fe0ff44!important;background:linear-gradient(#1c3f86,#0e2154)!important;box-shadow:inset 0 1px 0 #fff3,0 8px 18px #0006}
+.homeSecondary button{min-height:56px;border-radius:18px!important;border:1px solid #ffffff33!important;background:linear-gradient(#2a62c9,#14306e)!important;box-shadow:inset 0 2px 0 #fff4,0 5px 0 #08153a!important;font-weight:800;color:#fff!important}
+.bk{width:48px!important;height:48px!important;border-radius:16px!important;border:2px solid #ffd45a!important;background:linear-gradient(#2a62c9,#0d2158)!important;color:#ffe680!important;box-shadow:inset 0 2px 0 #fff5,0 5px 0 #06102e,0 10px 18px #0007!important}
+.bk svg{stroke:#ffe680!important;stroke-width:3}
+.mbrand{display:flex;align-items:center;gap:12px;margin:6px 0 16px;text-align:left}.mbrand img{width:58px;height:58px;border-radius:16px;box-shadow:0 0 0 2px #ffd45a}
+.mbrand b{display:block;font-size:22px;color:#ffe680}.mbrand small{color:#a9c4ee}
+.settingsLinks button{min-height:52px;border-radius:16px!important;color:#fff!important;font-weight:800!important;border:1px solid #fff4!important;box-shadow:inset 0 2px 0 #fff5,0 5px 0 #0006!important;background:linear-gradient(#3b82f6,#1d4ed8)!important}
+.settingsLinks button:nth-child(6n+2){background:linear-gradient(#a855f7,#6d28d9)!important}.settingsLinks button:nth-child(6n+3){background:linear-gradient(#22c58a,#08784e)!important}
+.settingsLinks button:nth-child(6n+4){background:linear-gradient(#f59e0b,#b45309)!important}.settingsLinks button:nth-child(6n+5){background:linear-gradient(#f4517a,#b01e4a)!important}.settingsLinks button:nth-child(6n){background:linear-gradient(#22b8d6,#0e6f8c)!important}
+#home .settingsBtn{position:fixed!important;top:14px;right:14px;z-index:5}
+#home .homeStats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.homeStats span{display:flex;flex-direction:column;align-items:center;padding:12px 4px!important}
+#home .brandMark{width:104px!important;height:104px!important;overflow:visible!important;padding:0!important}#home .brandMark img{object-fit:contain}
+</style>
 <div class="modal cen" id="pmUpdateModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmuTitle">
   <div class="card pmu-card">
     <div class="pmu-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
@@ -708,7 +755,7 @@ var sc=document.querySelector('#settingsPanel .settingsCard');if(sc)sc.insertAdj
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v1', manifestUrl='pipe-update.json';
+  var CURRENT='pm-v2', manifestUrl='pipe-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+v.slice(4);}
   var foot=document.querySelector('#pver');if(foot)foot.textContent=appName(CURRENT);

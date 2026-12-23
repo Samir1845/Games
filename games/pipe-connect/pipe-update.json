@@ -1,8 +1,8 @@
 {
- "version": "pm-v1",
- "name": "New update",
+ "version": "pm-v2",
+ "name": "Premium design update",
  "file": "pipe_connect.html",
- "sha256": "433cf6c94a0fe7b92b9bcac7c78a0dcc541b6700ca494b52efda3ca8e2c88b81",
- "size": 143759,
- "cache": "pipe-master-pm-v1"
+ "sha256": "b887659e7adf3b405537f87e0763307b6228eb71b9217be2b004143ba9522105",
+ "size": 148577,
+ "cache": "pipe-master-pm-v2"
 }
