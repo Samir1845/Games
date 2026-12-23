@@ -646,14 +646,15 @@ function dlBtn(g){return '<button type="button" class="btn dl" data-dl="'+esc(g.
 function gameById(id){return GAMES.filter(function(x){return x.id===id})[0]}
 /* Shared counter: stored on the server (_worker.js + D1), same number for every visitor.
    Every tap adds 1. To count only the final "Install" tap, set COUNT_OPEN_TAP to false. */
-var COUNT_OPEN_TAP=true,counts={};
+var COUNT_OPEN_TAP=false,counts={},tapped={};
 try{counts=JSON.parse(localStorage.getItem('nx_counts'))||{}}catch(e){}
 function countText(id,suffix){return (counts[id]||0).toLocaleString('en-IN')+(suffix||'')}
 function paint(id){
   [].forEach.call(document.querySelectorAll('[data-dlstat="'+id+'"]'),function(e){e.textContent=countText(id)});
   [].forEach.call(document.querySelectorAll('[data-card="'+id+'"]'),function(e){e.textContent=countText(id,' downloads')});
 }
-function setCount(id,n){if(typeof n!=='number')return;counts[id]=Math.max(counts[id]||0,n);try{localStorage.setItem('nx_counts',JSON.stringify(counts))}catch(e){}paint(id)}
+function saveCounts(){try{localStorage.setItem('nx_counts',JSON.stringify(counts))}catch(e){}}
+function setCount(id,n){if(typeof n!=='number')return;counts[id]=tapped[id]?Math.max(counts[id]||0,n):n;saveCounts();paint(id)}
 function loadCounts(){
   var req=window.__count||fetch('/api/count?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()});window.__count=null;
   req.then(function(d){
@@ -661,7 +662,7 @@ function loadCounts(){
   }).catch(function(){});
 }
 function addCount(id){
-  counts[id]=(counts[id]||0)+1;paint(id);
+  tapped[id]=1;counts[id]=(counts[id]||0)+1;saveCounts();paint(id);
   fetch('/api/count?g='+encodeURIComponent(id),{method:'POST',keepalive:true}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){setCount(id,d.n)}).catch(function(){});
 }
 var sheet=$('dlSheet'),drawer=$('drawer'),pick=null,lastFocus=null,pending=null,shown=null,stale=false;
