@@ -2,6 +2,7 @@
 <html lang="en" data-home-title="NexPlay Games: Online Puzzle &amp; Brain Games to Play Now" data-home-desc="NexPlay Games is a game store. Download puzzle and brain games like Puzzle Master and Pipe Master for Android. No sign-up needed.">
 <head>
 <meta charset="utf-8">
+<script>window.__count=fetch("/api/count",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()});window.__count.catch(function(){})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NexPlay Games: Online Puzzle &amp; Brain Games to Play Now</title>
 <meta name="description" content="NexPlay Games is a game store. Download puzzle and brain games like Puzzle Master and Pipe Master for Android. No sign-up needed.">
@@ -312,6 +313,21 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
 @media(min-width:520px){.ghead{flex-direction:row;text-align:left}.gtags,.gcta{justify-content:flex-start}}
 @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;background:none;border:0;padding:0}.cats{flex-direction:row}.cats h2{display:none}.cat{border:1px solid var(--line);background:#fff;gap:6px}.grid{grid-template-columns:1fr 1fr}}
+
+/* compact home */
+.top-intro{margin:10px 0 0;padding:16px 14px;border-radius:20px}
+.top-intro h1{font-size:1.45rem}.top-intro p{display:none}
+.top-intro .search{margin-top:10px;margin-bottom:0}
+.search input{padding-top:10px;padding-bottom:10px;border-radius:12px}
+.layout{gap:10px;padding-top:12px}
+.head{margin-bottom:8px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{display:block;text-align:center;padding:10px 10px 12px;border-radius:20px}
+.card img{width:100%;height:auto;border-radius:22%}
+.card .meta{text-align:center;padding-top:8px}
+.card h3{font-size:.98rem}
+.card .cta{display:block}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -631,32 +647,34 @@ function gameById(id){return GAMES.filter(function(x){return x.id===id})[0]}
 /* Shared counter: stored on the server (_worker.js + D1), same number for every visitor.
    Every tap adds 1. To count only the final "Install" tap, set COUNT_OPEN_TAP to false. */
 var COUNT_OPEN_TAP=true,counts={};
-function countText(id,suffix){return counts[id]===undefined?'':counts[id].toLocaleString('en-IN')+(suffix||'')}
+try{counts=JSON.parse(localStorage.getItem('nx_counts'))||{}}catch(e){}
+function countText(id,suffix){return (counts[id]||0).toLocaleString('en-IN')+(suffix||'')}
 function paint(id){
-  if(counts[id]===undefined)return;
   [].forEach.call(document.querySelectorAll('[data-dlstat="'+id+'"]'),function(e){e.textContent=countText(id)});
   [].forEach.call(document.querySelectorAll('[data-card="'+id+'"]'),function(e){e.textContent=countText(id,' downloads')});
 }
-function setCount(id,n){if(typeof n!=='number')return;counts[id]=Math.max(counts[id]||0,n);paint(id)}
+function setCount(id,n){if(typeof n!=='number')return;counts[id]=Math.max(counts[id]||0,n);try{localStorage.setItem('nx_counts',JSON.stringify(counts))}catch(e){}paint(id)}
 function loadCounts(){
-  fetch('/api/count?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  var req=window.__count||fetch('/api/count?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()});window.__count=null;
+  req.then(function(d){
     GAMES.forEach(function(g){setCount(g.id,d[g.id]||0)});
   }).catch(function(){});
 }
 function addCount(id){
-  if(counts[id]!==undefined){counts[id]++;paint(id)}
+  counts[id]=(counts[id]||0)+1;paint(id);
   fetch('/api/count?g='+encodeURIComponent(id),{method:'POST',keepalive:true}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){setCount(id,d.n)}).catch(function(){});
 }
-var sheet=$('dlSheet'),drawer=$('drawer'),pick=null,lastFocus=null,pending=null,shown=null;
+var sheet=$('dlSheet'),drawer=$('drawer'),pick=null,lastFocus=null,pending=null,shown=null,stale=false;
 function overlayOpen(){return !sheet.hidden||drawer.classList.contains('open')}
 function hideOverlays(){
   if(!sheet.hidden){sheet.hidden=true;if(lastFocus)lastFocus.focus({preventScroll:true})}
   drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false');
   document.body.style.overflow='';
 }
-function pushOverlay(){history.pushState({d:depth(),modal:1},'')}
+function pushOverlay(){if(stale){stale=false;return}history.pushState({d:depth(),modal:1},'')}
 /* close an overlay; its history entry is removed first, then "after" runs */
 function closeOverlay(after){
+  if(stale&&!overlayOpen()){if(after){stale=false;pending=after;history.back()}return}
   if(!overlayOpen()){if(after)after();return}
   hideOverlays();
   if(history.state&&history.state.modal){pending=after||function(){};history.back()}else if(after)after();
@@ -673,11 +691,10 @@ sheet.addEventListener('click',function(e){if(e.target===sheet)closeOverlay()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOverlay()});
 $('dlGo').addEventListener('click',function(){
   if(!pick)return;
-  /* do not close the popup or call history.back() here: that cancels the download */
   track('apk_download',{game:pick.id});
   addCount(pick.id);
-  $('dlMsg').textContent='Download started. Open the APK file when it finishes.';$('dlMsg').hidden=false;
-  this.textContent='Download again';$('dlNo').textContent='Close';
+  /* no history.back() here: it would cancel the download */
+  setTimeout(function(){hideOverlays();stale=true;toast('Download started. Open the APK file to install.')},150);
 });
 
 /* ============ router ============ */
@@ -757,6 +774,7 @@ document.addEventListener('click',function(e){
 });
 window.addEventListener('popstate',function(){
   hideOverlays();
+  if(stale){stale=false;history.back();return}
   if(pending){var f=pending;pending=null;f();return}
   if(here().url!==shown)route();
 });
