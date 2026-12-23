@@ -563,13 +563,30 @@ const RANKS=[['Bronze',0,'#cd7f32'],['Silver',50,'#c8cfdd'],['Gold',100,'#ffc933
 const rankOf=n=>{let r=0;RANKS.forEach((x,i)=>{if(n>=x[1])r=i});return r};
 const avgDone=()=>Math.floor(Object.values(data.g).reduce((t,g)=>t+g.done,0)/3);
 const overall=()=>rankOf(avgDone());
-function badge(i){const c=RANKS[i][2];let m;
-  if(i<4)m=Array.from({length:i+1},(_,k)=>`<path d="M${50+(k-i/2)*16} 38l4 9h9l-7 6 3 10-9-6-9 6 3-10-7-6h9z" fill="#fff"/>`).join('');
-  else if(i===4)m='<path d="M30 42h40L50 74zM30 42l10-12h20l10 12" fill="#fff" stroke="#0004" stroke-width="2"/>';
-  else if(i===5)m='<path d="M28 68V38l14 14 8-18 8 18 14-14v30z" fill="#fff"/>';
-  else if(i===9)m='<path d="M26 64V36l14 13 10-17 10 17 14-13v28z" fill="#fff"/><circle cx="50" cy="72" r="5" fill="#fff"/>';
-  else m=`<text x="50" y="66" text-anchor="middle" font-size="${i===6?42:28}" font-weight="900" fill="#fff" font-family="system-ui">${['A','AM','AD'][i-6]}</text>`;
-  return `${i>6?`<path d="M12 36 0 22l3 32zM88 36l12-14-3 32z" fill="${c}"/>`:''}<path d="M50 6l40 14v30c0 24-16 38-40 46C26 88 10 74 10 50V20z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M50 6 10 20v30c0 24 16 38 40 46z" fill="#fff3"/>${m}`}
+let badgeN=0;
+function badge(i){ // original metallic emblem; gets richer with each tier
+  const P=[['#ffd0a0','#c9742f','#5c2a0c'],['#ffffff','#aab6cc','#465069'],['#fff3a6','#f2ac0c','#7a4700'],['#d6fffb','#2fc4c0','#0a5560'],['#d4ecff','#3b8cff','#102f8a'],['#ffe0b0','#ff6f1f','#7d1d00'],['#ffc4de','#f0246f','#6b0030'],['#ecc9ff','#9b2cf5','#35006b'],['#ffc2b8','#e8150f','#5a0000'],['#fff6b0','#ffb300','#8a2b00']][i],u='rk'+(++badgeN),[hi,mid,lo]=P;
+  const star=(x,y,r,f)=>`<path d="M${Array.from({length:10},(_,k)=>{const a=Math.PI*(k/5-.5),d=k%2?r*.45:r;return (x+d*Math.cos(a)).toFixed(1)+' '+(y+d*Math.sin(a)).toFixed(1)}).join('L')}z" fill="${f}"/>`;
+  const G=`url(#${u}m)`,W=`url(#${u}w)`;
+  let wings='';
+  if(i>=3){const n=i>=7?4:i>=5?3:2;for(let k=n-1;k>=0;k--){const y=24+k*11,x=1+k*4;wings+=`<path d="M30 ${y+10}L${x} ${y-8+k*2}Q${x+4} ${y+14} 30 ${y+24}z" fill="${G}" stroke="${lo}" stroke-width="1.2" stroke-linejoin="round"/>`}
+    wings+=`<g transform="matrix(-1 0 0 1 100 0)">${wings}</g>`}
+  const core=[
+    ()=>star(50,47,17,W),
+    ()=>star(39,48,12,W)+star(62,48,12,W),
+    ()=>star(50,38,12,W)+star(38,57,11,W)+star(62,57,11,W),
+    ()=>`<path d="M50 27L68 47L50 69L32 47z" fill="${W}"/>`+star(50,47,10,mid),
+    ()=>`<path d="M32 40l9-11h18l9 11-18 29z" fill="${W}"/><path d="M32 40h36M41 29l-1 11 10 29 10-29-1-11M40 40l10-11 10 11" fill="none" stroke="${mid}" stroke-width="1.8"/>`,
+    ()=>`<path d="M30 62V36l12 12 8-19 8 19 12-12v26z" fill="${W}"/><path d="M31 67h38" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`,
+    ()=>`<path d="M50 26L68 68H58L50 48 42 68H32z" fill="${W}"/>`+star(50,62,7,W),
+    ()=>`<path d="M27 66l12-37 11 21 11-21 12 37h-9l-4-15-10 17-10-17-4 15z" fill="${W}"/>`,
+    ()=>`<path d="M50 24l7 30 13-12-6 22-14 10-14-10-6-22 13 12z" fill="${W}"/>`+star(50,58,7,mid),
+    ()=>`<path d="M29 58V35l12 11 9-20 9 20 12-11v23z" fill="${W}"/>`+star(50,68,9,W)][i]();
+  return `<defs><linearGradient id="${u}m" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient><radialGradient id="${u}c" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></radialGradient><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${hi}"/></linearGradient></defs>
+  ${wings}<path d="M50 5L81 19V55Q78 78 50 96Q22 78 19 55V19z" fill="${G}" stroke="${lo}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 13L74 24V54Q71 72 50 86Q29 72 26 54V24z" fill="url(#${u}c)" stroke="${hi}" stroke-width="1.6"/>
+  <path d="M50 13L26 24V46Q48 40 74 24z" fill="#fff" opacity=".18"/>${core}
+  ${i===9?`<path d="M36 13L33 0l10 7 7-9 7 9 10-7-3 13z" fill="${G}" stroke="${lo}" stroke-width="1.2"/>`:i>=6?star(50,11,8,W):''}`}
 const ladder=()=>'<div class="panel"><h3>Ranks</h3><p style="margin-bottom:4px">Each game has its own rank by levels completed. Overall rank uses the average of all 3 games.</p>'+RANKS.map((r,i)=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><svg class="rk" viewBox="0 0 100 100">${badge(i)}</svg><span><b>${r[0]}</b><br><small>${r[1]?r[1]+'+ levels':'Start here'}</small></span></div>`).join('')+'</div>';
 
 /* ---------- home, levels ---------- */
@@ -1516,7 +1533,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v19', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v20', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
