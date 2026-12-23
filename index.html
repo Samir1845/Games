@@ -642,13 +642,16 @@ function drawGame(g){
 }
 
 /* ============ APK DOWNLOAD ============ */
-function dlBtn(g){return '<button type="button" class="btn dl" data-dl="'+esc(g.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Install app</button>'}
+function dlBtn(g){return '<a class="btn dl" rel="noopener" href="'+esc(g.apk)+'" data-dl="'+esc(g.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Install app</a>'}
 function gameById(id){return GAMES.filter(function(x){return x.id===id})[0]}
 /* Shared counter: stored on the server (_worker.js + D1), same number for every visitor.
    Every tap adds 1. To count only the final "Install" tap, set COUNT_OPEN_TAP to false. */
 var COUNT_OPEN_TAP=false,counts={},tapped={};
 try{counts=JSON.parse(localStorage.getItem('nx_counts'))||{}}catch(e){}
-function countText(id,suffix){return (counts[id]||0).toLocaleString('en-IN')+(suffix||'')}
+/* Play Store style: 6 shows as 5+, 189 as 100+. The exact number stays saved on the server. */
+var STEPS=[[1e7,'1Cr+'],[5e6,'50L+'],[1e6,'10L+'],[5e5,'5L+'],[1e5,'1L+'],[5e4,'50K+'],[1e4,'10K+'],[5e3,'5K+'],[1e3,'1K+'],[500,'500+'],[100,'100+'],[50,'50+'],[10,'10+'],[5,'5+'],[1,'1+']];
+function shortCount(n){for(var i=0;i<STEPS.length;i++)if(n>=STEPS[i][0])return STEPS[i][1];return '0'}
+function countText(id,suffix){return shortCount(counts[id]||0)+(suffix||'')}
 function paint(id){
   [].forEach.call(document.querySelectorAll('[data-dlstat="'+id+'"]'),function(e){e.textContent=countText(id)});
   [].forEach.call(document.querySelectorAll('[data-card="'+id+'"]'),function(e){e.textContent=countText(id,' downloads')});
@@ -686,7 +689,7 @@ function openSheet(g){
   $('dlIcon').src=g.icon;$('dlName').textContent=g.short;
   sheet.hidden=false;document.body.style.overflow='hidden';$('dlGo').focus();pushOverlay();
 }
-document.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(b){var g=gameById(b.getAttribute('data-dl'));if(g){if(COUNT_OPEN_TAP)addCount(g.id);openSheet(g)}}});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(!b)return;var g=gameById(b.getAttribute('data-dl'));if(!g)return;track('apk_download',{game:g.id});addCount(g.id);toast('Download started. Open the APK file to install.')});
 $('dlNo').onclick=function(){closeOverlay()};
 sheet.addEventListener('click',function(e){if(e.target===sheet)closeOverlay()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOverlay()});
