@@ -328,6 +328,28 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
 .card h3{font-size:.98rem}
 .card .cta{display:block}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* buttons: colours swap on hover and on tap */
+.btn.dl,.card .cta,.btn.go,.btn.no{border:2px solid transparent;transition:background .18s,color .18s,border-color .18s,transform .12s,box-shadow .18s;touch-action:manipulation}
+.card .cta{background:linear-gradient(135deg,#4f46e5,#9333ea);color:#fff}
+.card .cta:active{background:#fff;color:#4f46e5;border-color:#4f46e5;transform:scale(.95)}
+.btn.dl:active{background:#fff;color:#067647;border-color:#22c55e;transform:scale(.96)}
+.btn.go{background:linear-gradient(135deg,#fbd77a,#e0a526);color:#1a1204;box-shadow:0 10px 24px #e0a52655}
+.btn.go:active{background:#16a34a;color:#fff;transform:scale(.95)}
+.btn.no{background:#ffffff0f;color:#fff;border-color:#ffffff38}
+.btn.no:active{background:#fff;color:#16161a;transform:scale(.95)}
+@media(hover:hover){
+.card .cta:hover{background:#fff;color:#4f46e5;border-color:#4f46e5;box-shadow:0 10px 22px #4f46e540}
+.btn.dl:hover{background:#fff;color:#067647;border-color:#22c55e;opacity:1}
+.btn.go:hover{background:#16a34a;color:#fff;opacity:1}
+.btn.no:hover{background:#fff;color:#16161a;opacity:1}
+}
+#dlSheet{background:#070616cc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dlbox{border:1px solid #ffffff26;border-radius:30px;padding:28px 22px 22px;background:radial-gradient(circle at 50% -10%,#7c3aedcc,transparent 55%),linear-gradient(170deg,#1b1745,#0c0a22);box-shadow:0 30px 70px #000a}
+.dlbox img{width:96px;height:96px;border-radius:26px;border:3px solid #fbd77a;box-shadow:0 14px 30px #0008}
+.dlbox h2{font-weight:900;margin-top:14px}
+.dlbox ol{background:#ffffff12;border:1px solid #ffffff1a;border-radius:18px;line-height:1.9}
+.dlrow{grid-template-columns:1fr 1.5fr}.dlrow .btn{min-height:52px}
 </style>
 </head>
 <body>
@@ -376,7 +398,7 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
   <div class="layout">
     <div class="main">
       <div class="head"><h2 id="gh">All games</h2><span id="gc"></span></div>
-      <div class="grid" id="grid"><a class="card" href="/games/master-puzzle/files/puzmaster"><img src="/img/puzzle-master.webp?v=1" alt="Puzzle Master icon" width="400" height="400" decoding="async" fetchpriority="high"><div class="meta"><h3>Puzzle Master</h3><p>Puzzle game</p><span class="cnt" data-card="puzzle-master"></span><span class="cta">Get app</span></div></a><a class="card" href="/games/pipe-connect/pipe"><img src="/img/pipe-master.webp?v=1" alt="Pipe Master icon" width="400" height="400" decoding="async" fetchpriority="high"><div class="meta"><h3>Pipe Master</h3><p>Puzzle game</p><span class="cnt" data-card="pipe-master"></span><span class="cta">Get app</span></div></a></div>
+      <div class="grid" id="grid"><a class="card" href="/games/master-puzzle/files/puzmaster"><img src="/img/puzzle-master.webp?v=1" alt="Puzzle Master icon" width="400" height="400" decoding="async" fetchpriority="high"><div class="meta"><h3>Puzzle Master</h3><p>Puzzle game</p><span class="cnt" data-card="puzzle-master"></span><span class="cta" data-dl="puzzle-master">Get app</span></div></a><a class="card" href="/games/pipe-connect/pipe"><img src="/img/pipe-master.webp?v=1" alt="Pipe Master icon" width="400" height="400" decoding="async" fetchpriority="high"><div class="meta"><h3>Pipe Master</h3><p>Puzzle game</p><span class="cnt" data-card="pipe-master"></span><span class="cta" data-dl="pipe-master">Get app</span></div></a></div>
       <noscript><p>Online puzzle games: <a href="/games/master-puzzle/files/puzzle-master">Puzzle Master: Mind Games</a> and <a href="/games/pipe-connect/pipe_connect">Pipe Master: Water Flow Puzzle</a>.</p></noscript>
       <div class="none" id="none" hidden><b>No game found</b><span>Try another word or category.</span><br><button id="reset" type="button">Show all games</button></div>
     </div>
@@ -390,7 +412,7 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
 </section>
 
 <!-- GAME PAGE (filled by script) -->
-<section data-view="game"><div class="wrap" id="gamePage"><div class="crumb"><a href="#home">← All games</a></div><div class="ghead"><img src="/img/puzzle-master.webp?v=1" alt="Puzzle Master icon" width="156" height="156"><div><h1>Puzzle Master: Mind Games</h1><div class="gtags"><span class="tag">Puzzle</span><span class="tag">Android</span></div><div class="gcta"><a class="btn dl" rel="noopener" href="https://github.com/Samir1845/Puzzle-Master/releases/download/v1.0.0/Puzzle.Master.apk" data-dl="puzzle-master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"></path></svg>Install app</a></div><p class="small">Download the Android app (APK) and install it on your phone.</p></div></div><div class="stats"><div><b>3</b><span>Games in one</span></div><div><b>1,500</b><span>Levels</span></div><div><b>10</b><span>Ranks</span></div><div><b data-dlstat="puzzle-master">0</b><span>Downloads</span></div></div><div class="pgb"><small>Advertisement</small><div id="pgbg1"></div></div><section class="sect"><h2>Description</h2><p style="margin-top:6px">Puzzle Master: Mind Games brings three popular brain puzzles together in one game, so you never run out of something new to try. Rotate wires to light every bulb in Power Connect, pour colors until each tube holds a single color in Color Pour, and swipe across the letter wheel to find hidden words in Word Swipe.</p><p style="margin-top:6px">Every puzzle has 500 levels in five chapters, which makes 1,500 levels in total. Early levels are gentle and relaxing, while later ones get bigger, faster and trickier. Earn stars on each level, climb ten ranks from Bronze all the way to Conqueror, and use your daily hints when you get stuck.</p><p style="margin-top:6px">It is made for phones first, loads quickly and works well on tablets and computers too. There is no sign-up. Type a name, tap play and start solving.</p></section><section class="sect"><h2>How to play</h2><div class="how"><article><h3><i>1</i>Power Connect</h3><ol><li>Tap a tile to rotate its wire.</li><li>Connect wires from the power source to every bulb.</li><li>When all bulbs glow, the level is won.</li><li>Fewer moves and more time left give more stars.</li></ol></article><article><h3><i>2</i>Color Pour</h3><ol><li>Tap a tube to pick it up.</li><li>Tap another tube to pour the water into it.</li><li>Each tube holds 4 parts and a full tube cannot take more.</li><li>Finish when every tube has only one color. Use Undo if you slip.</li></ol></article><article><h3><i>3</i>Word Swipe</h3><ol><li>Drag across the letters on the wheel to spell a word.</li><li>Lift your finger to submit it.</li><li>Fill every empty word slot before time runs out.</li><li>Extra valid words count as bonus words.</li></ol></article></div></section><section class="sect"><h2>Good to know</h2><ul><li>Stars depend on how fast and clean you solve a level.</li><li>Hints are shared by all three games: 3 hints a day, back after 24 hours.</li><li>Progress is saved on your own device. A backup code in your profile can move it to a new phone.</li><li>Finishing a chapter unlocks the next one.</li><li>Take your time. There is no penalty for thinking, and every level can be replayed for more stars.</li></ul></section><div class="pgb"><small>Advertisement</small><div id="pgbg2"></div></div><section class="sect"><h2>Questions</h2><details class="faq"><summary>Does it show ads?</summary><p>The game may show ads from third-party networks.</p></details><details class="faq"><summary>Do I need to create an account?</summary><p>No. Just type a name inside the game and play.</p></details><details class="faq"><summary>How do I play it?</summary><p>Tap Install app to download the Android APK, then open it to install the game on your phone.</p></details><details class="faq"><summary>Will it work on my phone?</summary><p>Yes. It is made for phones first and also works well on tablets and computers.</p></details><details class="faq"><summary>Where is my progress saved?</summary><p>In your own browser. Clearing browser data erases it, so create a backup code in the game profile.</p></details></section><div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn dl" rel="noopener" href="https://github.com/Samir1845/Puzzle-Master/releases/download/v1.0.0/Puzzle.Master.apk" data-dl="puzzle-master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"></path></svg>Install app</a></div></div></section>
+<section data-view="game"><div class="wrap" id="gamePage"><div class="crumb"><a href="#home">← All games</a></div><div class="ghead"><img src="/img/puzzle-master.webp?v=1" alt="Puzzle Master icon" width="156" height="156"><div><h1>Puzzle Master: Mind Games</h1><div class="gtags"><span class="tag">Puzzle</span><span class="tag">Android</span></div><div class="gcta"><button type="button" class="btn dl" data-dl="puzzle-master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"></path></svg>Install app</button></div><p class="small">Download the Android app (APK) and install it on your phone.</p></div></div><div class="stats"><div><b>3</b><span>Games in one</span></div><div><b>1,500</b><span>Levels</span></div><div><b>10</b><span>Ranks</span></div><div><b data-dlstat="puzzle-master">0</b><span>Downloads</span></div></div><div class="pgb"><small>Advertisement</small><div id="pgbg1"></div></div><section class="sect"><h2>Description</h2><p style="margin-top:6px">Puzzle Master: Mind Games brings three popular brain puzzles together in one game, so you never run out of something new to try. Rotate wires to light every bulb in Power Connect, pour colors until each tube holds a single color in Color Pour, and swipe across the letter wheel to find hidden words in Word Swipe.</p><p style="margin-top:6px">Every puzzle has 500 levels in five chapters, which makes 1,500 levels in total. Early levels are gentle and relaxing, while later ones get bigger, faster and trickier. Earn stars on each level, climb ten ranks from Bronze all the way to Conqueror, and use your daily hints when you get stuck.</p><p style="margin-top:6px">It is made for phones first, loads quickly and works well on tablets and computers too. There is no sign-up. Type a name, tap play and start solving.</p></section><section class="sect"><h2>How to play</h2><div class="how"><article><h3><i>1</i>Power Connect</h3><ol><li>Tap a tile to rotate its wire.</li><li>Connect wires from the power source to every bulb.</li><li>When all bulbs glow, the level is won.</li><li>Fewer moves and more time left give more stars.</li></ol></article><article><h3><i>2</i>Color Pour</h3><ol><li>Tap a tube to pick it up.</li><li>Tap another tube to pour the water into it.</li><li>Each tube holds 4 parts and a full tube cannot take more.</li><li>Finish when every tube has only one color. Use Undo if you slip.</li></ol></article><article><h3><i>3</i>Word Swipe</h3><ol><li>Drag across the letters on the wheel to spell a word.</li><li>Lift your finger to submit it.</li><li>Fill every empty word slot before time runs out.</li><li>Extra valid words count as bonus words.</li></ol></article></div></section><section class="sect"><h2>Good to know</h2><ul><li>Stars depend on how fast and clean you solve a level.</li><li>Hints are shared by all three games: 3 hints a day, back after 24 hours.</li><li>Progress is saved on your own device. A backup code in your profile can move it to a new phone.</li><li>Finishing a chapter unlocks the next one.</li><li>Take your time. There is no penalty for thinking, and every level can be replayed for more stars.</li></ul></section><div class="pgb"><small>Advertisement</small><div id="pgbg2"></div></div><section class="sect"><h2>Questions</h2><details class="faq"><summary>Does it show ads?</summary><p>The game may show ads from third-party networks.</p></details><details class="faq"><summary>Do I need to create an account?</summary><p>No. Just type a name inside the game and play.</p></details><details class="faq"><summary>How do I play it?</summary><p>Tap Install app to download the Android APK, then open it to install the game on your phone.</p></details><details class="faq"><summary>Will it work on my phone?</summary><p>Yes. It is made for phones first and also works well on tablets and computers.</p></details><details class="faq"><summary>Where is my progress saved?</summary><p>In your own browser. Clearing browser data erases it, so create a backup code in the game profile.</p></details></section><div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn dl" data-dl="puzzle-master"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"></path></svg>Install app</button></div></div></section>
 
 <!-- ABOUT -->
 <section data-view="about" hidden><div class="wrap"><div class="page">
@@ -449,7 +471,7 @@ header{background:#0f0d2bf2;border-bottom:0;box-shadow:0 8px 24px #0b094040}
   <div class="blk"><h3>Game progress</h3><p>Games save your name, levels, stars and settings in your own browser (local storage) on your own device. We do not receive or store this on a server. Clearing your browser data removes it.</p></div>
   <div class="blk"><h3>Contacting us</h3><p>If you message us, WhatsApp or your email app opens with a prefilled note. The message goes through those services and is covered by their own privacy rules. We use what you send only to reply to you.</p></div>
   <div class="blk"><h3>Ads and cookies</h3><p>Our games may show ads from third-party ad networks. These partners may use cookies or device identifiers to show and measure ads under their own privacy policies. You can manage ad personalization in your browser and device settings.</p></div>
-  <div class="blk"><h3>Downloads</h3><p>We keep an anonymous total of taps on the download buttons for each game. When you download a game file, it is saved on your device. We do not track what you do with it afterwards.</p></div>
+  <div class="blk"><h3>Downloads</h3><p>We keep a total of installs for each game. To count each visitor only once, a random anonymous ID is saved in your browser (local storage and a cookie) and on our server. When you download a game file, it is saved on your device. We do not track what you do with it afterwards.</p></div>
   <div class="blk"><h3>Children</h3><p>We do not knowingly collect personal information from children. If you believe a child has sent us personal details, contact us and we will delete them.</p></div>
   <div class="blk"><h3>Your choices</h3><p>You can clear your browser's site data at any time. This also resets saved game progress, so make a backup code in the game first if you want to keep it.</p></div>
   <div class="blk"><h3>Changes and questions</h3><p>We may update this policy and will change the date above. For any question, use the <a href="#contact">Contact Us</a> page.</p></div>
@@ -596,7 +618,7 @@ function drawCats(){
 function drawGrid(){
   var list=GAMES.filter(matches);
   $('grid').innerHTML=list.map(function(g,i){
-    return '<a class="card" href="'+g.path+'"><img src="'+esc(g.icon)+'" alt="'+esc(g.short)+' icon" width="400" height="400" decoding="async"'+(i<2?' fetchpriority="high"':' loading="lazy"')+'><div class="meta"><h3>'+esc(g.short)+'</h3><p>'+esc(g.cats[0])+' game</p><span class="cnt" data-card="'+g.id+'">'+countText(g.id,' downloads')+'</span><span class="cta">Get app</span></div></a>';
+    return '<a class="card" href="'+g.path+'"><img src="'+esc(g.icon)+'" alt="'+esc(g.short)+' icon" width="400" height="400" decoding="async"'+(i<2?' fetchpriority="high"':' loading="lazy"')+'><div class="meta"><h3>'+esc(g.short)+'</h3><p>'+esc(g.cats[0])+' game</p><span class="cnt" data-card="'+g.id+'">'+countText(g.id,' downloads')+'</span><span class="cta" data-dl="'+g.id+'">Get app</span></div></a>';
   }).join('');
   $('none').hidden=list.length>0;
   $('grid').hidden=!list.length;
@@ -642,7 +664,7 @@ function drawGame(g){
 }
 
 /* ============ APK DOWNLOAD ============ */
-function dlBtn(g){return '<a class="btn dl" rel="noopener" href="'+esc(g.apk)+'" data-dl="'+esc(g.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Install app</a>'}
+function dlBtn(g){return '<button type="button" class="btn dl" data-dl="'+esc(g.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Install app</button>'}
 function gameById(id){return GAMES.filter(function(x){return x.id===id})[0]}
 /* Shared counter: stored on the server (_worker.js + D1), same number for every visitor.
    Every tap adds 1. To count only the final "Install" tap, set COUNT_OPEN_TAP to false. */
@@ -664,9 +686,15 @@ function loadCounts(){
     GAMES.forEach(function(g){setCount(g.id,d[g.id]||0)});
   }).catch(function(){});
 }
+function userId(){
+  var u='';try{u=localStorage.getItem('nx_uid')||''}catch(e){}
+  if(!u){u=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('nx_uid',u)}catch(e){}}
+  return u;
+}
 function addCount(id){
-  tapped[id]=1;counts[id]=(counts[id]||0)+1;saveCounts();paint(id);
-  fetch('/api/count?g='+encodeURIComponent(id),{method:'POST',keepalive:true}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){setCount(id,d.n)}).catch(function(){});
+  var done=false;try{done=!!localStorage.getItem('nx_done_'+id);localStorage.setItem('nx_done_'+id,'1')}catch(e){}
+  if(!done){tapped[id]=1;counts[id]=(counts[id]||0)+1;saveCounts();paint(id)}
+  fetch('/api/count?g='+encodeURIComponent(id)+'&u='+userId(),{method:'POST',keepalive:true}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){counts[id]=d.n;saveCounts();paint(id)}).catch(function(){});
 }
 var sheet=$('dlSheet'),drawer=$('drawer'),pick=null,lastFocus=null,pending=null,shown=null,stale=false;
 function overlayOpen(){return !sheet.hidden||drawer.classList.contains('open')}
@@ -689,7 +717,7 @@ function openSheet(g){
   $('dlIcon').src=g.icon;$('dlName').textContent=g.short;
   sheet.hidden=false;document.body.style.overflow='hidden';$('dlGo').focus();pushOverlay();
 }
-document.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(!b)return;var g=gameById(b.getAttribute('data-dl'));if(!g)return;track('apk_download',{game:g.id});addCount(g.id);toast('Download started. Open the APK file to install.')});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(b){var g=gameById(b.getAttribute('data-dl'));if(g){e.preventDefault();openSheet(g)}}});
 $('dlNo').onclick=function(){closeOverlay()};
 sheet.addEventListener('click',function(e){if(e.target===sheet)closeOverlay()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOverlay()});
@@ -776,6 +804,7 @@ document.addEventListener('click',function(e){
   e.preventDefault();
   closeOverlay(function(){go(url)});
 });
+document.addEventListener('touchstart',function(){},{passive:true});
 window.addEventListener('popstate',function(){
   hideOverlays();
   if(stale){stale=false;history.back();return}
