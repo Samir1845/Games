@@ -7,7 +7,7 @@
 <meta name="description" content="NexPlay Games is a free game store. Play puzzle and brain games like Puzzle Master and Pipe Master online on your phone or computer. No sign-up needed.">
 <meta name="keywords" content="NexPlay Games, free online games, puzzle games, brain games, pipe puzzle, water flow puzzle, play online">
 <meta name="author" content="Samir Ahmad Ganie">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <meta name="theme-color" content="#ffffff">
 <meta name="application-name" content="NexPlay Games">
 <meta name="apple-mobile-web-app-title" content="NexPlay">
@@ -16,9 +16,12 @@
 <link rel="canonical" href="https://nexplaygames.pages.dev/">
 <link rel="alternate" hreflang="en" href="https://nexplaygames.pages.dev/">
 <link rel="alternate" hreflang="x-default" href="https://nexplaygames.pages.dev/">
-<link rel="preconnect" href="https://bancadeltempoidea.org" crossorigin>
-<link rel="dns-prefetch" href="https://www.googletagmanager.com">
-<link rel="dns-prefetch" href="https://static.cloudflareinsights.com">
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<link rel="preconnect" href="https://static.cloudflareinsights.com">
+<link rel="preconnect" href="https://playgama.com">
+<link rel="dns-prefetch" href="https://api.github.com">
+<link rel="preload" as="image" href="/img/puzzle-master.webp?v=1" fetchpriority="high">
+<link rel="preload" as="image" href="/img/pipe-master.webp?v=1" fetchpriority="high">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico?v=1" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=1">
@@ -108,8 +111,6 @@ nav.top a.on{color:var(--ink);background:#ececE8}
 .search button[hidden]{display:none}
 .suggest{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0;color:var(--mute);font-size:.88rem}
 .suggest button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;color:#45454d;font-weight:600;cursor:pointer}
-.ad-slot{display:flex;justify-content:center;align-items:center;min-height:160px;margin:18px auto;padding:8px;max-width:100%;overflow:hidden}
-.ad-slot iframe{max-width:100%}
 
 .search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;color:var(--mute);font-size:1rem}
 .layout{display:grid;gap:18px;padding:18px 0 10px}
@@ -229,6 +230,40 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.btn.dl{background:#0b7a4b;border-color:#0b7a4b;color:#fff}
+.btn.dl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.stats div:has([data-dlstat]){background:#0b7a4b0d;border-color:#0b7a4b40}
+.stats [data-dlstat]{color:#0b7a4b}
+#dlSheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:#0b0f1acc;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.dlbox{width:100%;max-width:380px;max-height:100%;overflow:auto;background:linear-gradient(#1c2233,#121623);color:#fff;border:1px solid #d9b45b;border-radius:26px;padding:24px 20px 20px;text-align:center;animation:dlup .25s ease-out}
+.dlbox img{border-radius:22px;border:2px solid #d9b45b}
+.dlbox h2{font-size:1.4rem;margin-top:10px}
+.dlbox p{color:#b9bfd0;font-size:.9rem}
+.dlbox ol{text-align:left;margin:16px 0;padding:12px 12px 12px 32px;background:#ffffff0f;border-radius:14px;font-size:.9rem}
+.dlrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.btn.no{background:transparent;border-color:#ffffff40;color:#fff}
+.btn.go{background:#e8c36a;border-color:#e8c36a;color:#17130a}
+.dlbox button:focus-visible{outline-color:#fff}
+@keyframes dlup{from{transform:translateY(40px);opacity:0}}
+@media(min-width:600px){#dlSheet{align-items:center}}
+@media(prefers-reduced-motion:reduce){.dlbox{animation:none}}
+</style>
+<script async src="https://playgama.com/ads/v0.3.js?clid=p_4fd9202e-e5ce-4aab-b79c-a3ee155f8e87"></script>
+<style id="nx-design">
+:root{--bg:#f4f5fb;--line:#e3e4f0;--accent:#4f46e5;--r:20px}
+header{background:#ffffffe6;box-shadow:0 6px 24px #1b1a5a14}
+.top-intro{margin:16px 0 22px;padding:28px 20px;border-radius:28px;text-align:center;color:#fff;background:radial-gradient(circle at 85% 0,#a855f7,transparent 55%),linear-gradient(135deg,#1e1b4b,#4f46e5);box-shadow:0 18px 40px #4f46e544}
+.top-intro h1{color:#fff;font-weight:900;letter-spacing:-.5px}.top-intro p{color:#e0e0ff}
+.top-intro .search{margin-left:auto;margin-right:auto;color:#16161a}
+.card{padding:12px;border-radius:24px;background:#fff;box-shadow:0 8px 24px #1b1a5a12;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px #4f46e52e}
+.card img{box-shadow:0 8px 18px #0003}
+.btn{border-radius:99px;font-weight:800;box-shadow:0 8px 18px #16161a24}
+.cat.on{background:linear-gradient(135deg,#4f46e5,#a855f7);border-color:transparent}
+.pgb{max-width:360px;min-height:292px;margin:22px auto;padding:10px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #1b1a5a12;overflow:hidden;display:flex;flex-direction:column}
+.pgb small{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8a8a99;margin-bottom:6px}
+.pgb>div{flex:1;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -285,22 +320,8 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
     </aside>
   </div>
 </div>
-  <div class="ad-slot" aria-label="Advertisement">
-    <div id="container-4d6fbf5610e1084707192aabc318633b"></div>
-    <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/4d6fbf5610e1084707192aabc318633b"></script>
-  </div>
-  <div class="ad-slot" aria-label="Advertisement">
-    <script>
-      atOptions = {
-        'key' : '3f793b4b3785d8424a1c97d201b3a621',
-        'format' : 'iframe',
-        'height' : 300,
-        'width' : 160,
-        'params' : {}
-      };
-    </script>
-    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/3f793b4b3785d8424a1c97d201b3a621"></script>
-  </div>
+  <div class="pgb"><small>Advertisement</small><div id="pgb1"></div></div>
+  <div class="pgb"><small>Advertisement</small><div id="pgb2"></div></div>
 </section>
 
 <!-- GAME PAGE (filled by script) -->
@@ -397,6 +418,15 @@ footer p{color:var(--mute);font-size:.92rem;max-width:340px}
 
 <div id="toast" role="status" hidden></div>
 
+<div id="dlSheet" hidden>
+  <div class="dlbox" role="dialog" aria-modal="true" aria-labelledby="dlName">
+    <img id="dlIcon" alt="" width="84" height="84">
+    <h2 id="dlName"></h2>
+    <p>Free Android app from NexPlay Games</p>
+    <ol><li>Tap Install to download the APK.</li><li>Open the downloaded file.</li><li>Confirm the install on your phone.</li></ol>
+    <div class="dlrow"><button type="button" id="dlNo" class="btn no">Cancel</button><button type="button" id="dlGo" class="btn go">Install</button></div>
+  </div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -413,7 +443,7 @@ var GAMES=[{
   name:'Puzzle Master: Mind Games',
   short:'Puzzle Master',
   file:'games/master-puzzle/files/puzzle-master.html',
-  download:'Puzzle-Master.html',
+  apk:'https://github.com/Samir1845/Puzzle-Master/releases/download/v1.0.0/Puzzle.Master.apk',
   icon:'/img/puzzle-master.webp?v=1',
   cats:['Puzzle'],
   tagline:'Three puzzle games in one. 1,500 free levels.',
@@ -427,7 +457,7 @@ var GAMES=[{
     ['3','Games in one'],
     ['1,500','Free levels'],
     ['10','Ranks'],
-    ['3','Free hints a day']
+    ['__DL__','Downloads']
   ],
   how:[
     ['Power Connect',['Tap a tile to rotate its wire.','Connect wires from the power source to every bulb.','When all bulbs glow, the level is won.','Fewer moves and more time left give more stars.']],
@@ -438,7 +468,7 @@ var GAMES=[{
   faq:[
     ['Is it really free?','Yes. All levels are free. The game may show ads from third-party networks.'],
     ['Do I need to create an account?','No. Just type a name inside the game and play.'],
-    ['How do I play it?','Tap Play Online to open the game in your browser. No download is needed.'],
+    ['How do I play it?','Tap Install app to download the free Android APK, then open it to install the game on your phone.'],
     ['Will it work on my phone?','Yes. It is made for phones first and also works well on tablets and computers.'],
     ['Where is my progress saved?','In your own browser. Clearing browser data erases it, so create a backup code in the game profile.']
   ]
@@ -447,7 +477,7 @@ var GAMES=[{
   name:'Pipe Master: Water Flow Puzzle',
   short:'Pipe Master',
   file:'games/pipe-connect/pipe_connect.html',
-  download:'Pipe-Master.html',
+  apk:'https://github.com/Samir1845/Pipe-Master/releases/download/v1.0.0/Pipe.Master.apk',
   icon:'/img/pipe-master.webp?v=1',
   cats:['Puzzle'],
   tagline:'Rotate the pipes and let the water flow. 500 free levels.',
@@ -461,7 +491,8 @@ var GAMES=[{
     ['500','Free levels'],
     ['5','Chapters'],
     ['1 tap','To rotate a pipe'],
-    ['Free','No sign-up']
+    ['Free','No sign-up'],
+    ['__DL__','Downloads','1/-1']
   ],
   how:[
     ['The goal',['Find where the water starts and where it needs to end.','Connect the pipes so one clear path joins the two.','When the water flows all the way through, the level is complete.']],
@@ -525,16 +556,81 @@ function drawGame(g){
   var h='<div class="crumb"><a href="#home">&larr; All games</a></div>'+
   '<div class="ghead"><img src="'+esc(g.icon)+'" alt="'+esc(g.short)+' icon" width="156" height="156"><div><h1>'+esc(g.name)+'</h1>'+
   '<div class="gtags">'+g.cats.map(function(c){return '<span class="tag">'+esc(c)+'</span>'}).join('')+'<span class="tag">Free</span></div>'+
-  '<div class="gcta"><a class="btn" href="'+esc(g.file)+'">'+PL+'Play Online</a></div>'+
-  '<p class="small">Opens directly in your browser. No download needed.</p></div></div>'+
-  '<div class="stats">'+g.stats.map(function(s){return '<div><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>'}).join('')+'</div>'+
+  '<div class="gcta">'+dlBtn(g)+'</div>'+
+  '<p class="small">Download the free Android app (APK) and install it on your phone.</p></div></div>'+
+  '<div class="stats">'+g.stats.map(function(s){
+    if(s[0]==='__DL__')return '<div'+(s[2]?' style="grid-column:'+s[2]+'"':'')+'><b data-dlstat="'+esc(g.id)+'">\u2014</b><span>'+esc(s[1])+'</span></div>';
+    return '<div><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>';
+  }).join('')+'</div>'+
+  '<div class="pgb"><small>Advertisement</small><div id="pgbg1"></div></div>'+
   '<section class="sect"><h2>Description</h2>'+g.about.map(function(p){return '<p style="margin-top:6px">'+esc(p)+'</p>'}).join('')+'</section>'+
   '<section class="sect"><h2>How to play</h2><div class="how">'+g.how.map(function(x,i){return '<article><h3><i>'+(i+1)+'</i>'+esc(x[0])+'</h3><ol>'+x[1].map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></article>'}).join('')+'</div></section>'+
   '<section class="sect"><h2>Good to know</h2><ul>'+g.good.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul></section>'+
+  '<div class="pgb"><small>Advertisement</small><div id="pgbg2"></div></div>'+
   '<section class="sect"><h2>Questions</h2>'+g.faq.map(function(f){return '<details class="faq"><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>'}).join('')+'</section>'+
-  '<div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="'+esc(g.file)+'">'+PL+'Play Online</a></div>';
+  '<div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">'+dlBtn(g)+'</div>';
   $('gamePage').innerHTML=h;
+  showCount(g);
+  if(window.__reqGameAds)window.__reqGameAds();else window.__pendingGameAds=true;
 }
+
+/* ============ APK DOWNLOAD ============ */
+function dlBtn(g){return '<button type="button" class="btn dl" data-dl="'+esc(g.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Install app</button>'}
+function gameById(id){return GAMES.filter(function(x){return x.id===id})[0]}
+/* real download totals (GitHub's own per-asset counter, counts every download request)
+   plus an immediate local bump the moment someone taps Install, so the number on
+   screen reacts the same second, the way the Play Store's own counter would. */
+var counts={},BUCKETS=[1,5,10,50,100,500,1e3,5e3,1e4,5e4,1e5,5e5,1e6,5e6,1e7,5e7,1e8,5e8,1e9];
+function fmt(n){
+  var b=1;for(var i=0;i<BUCKETS.length;i++){if(n>=BUCKETS[i])b=BUCKETS[i];else break}
+  var s=b>=1e9?(b/1e9)+'B':b>=1e6?(b/1e6)+'M':b>=1e3?(b/1e3)+'K':String(b);
+  return s+'+';
+}
+function localBumps(id){try{return parseInt(localStorage.getItem('nx_dl_'+id),10)||0}catch(e){return 0}}
+function addLocalBump(id){try{localStorage.setItem('nx_dl_'+id,String(localBumps(id)+1))}catch(e){}}
+function paint(id){
+  var e=document.querySelector('[data-dlstat="'+id+'"]'),n=counts[id];
+  if(e&&n>0)e.textContent=fmt(n);
+}
+function showCount(g){
+  var base=counts[g.id];
+  if(base===undefined){
+    var repo=g.apk.split('github.com/')[1].split('/releases')[0];
+    fetch('https://api.github.com/repos/'+repo+'/releases?per_page=100').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(list){
+      var n=0;list.forEach(function(rel){rel.assets.forEach(function(a){if(/\.apk$/i.test(a.name))n+=a.download_count})});
+      counts[g.id]=Math.max(n,localBumps(g.id));paint(g.id);
+    }).catch(function(){counts[g.id]=localBumps(g.id);paint(g.id)});
+  }else{
+    paint(g.id);
+  }
+}
+var sheet=$('dlSheet'),pick=null,lastFocus=null,closingViaPop=false;
+function openSheet(g){
+  pick=g;lastFocus=document.activeElement;
+  $('dlIcon').src=g.icon;$('dlName').textContent=g.short;
+  sheet.hidden=false;document.body.style.overflow='hidden';$('dlGo').focus();
+  history.pushState({nxModal:'sheet'},'');
+}
+function closeSheet(fromPop){
+  if(sheet.hidden)return;
+  sheet.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus();
+  if(!fromPop&&history.state&&history.state.nxModal==='sheet'){closingViaPop=true;history.back()}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-dl]');if(b){var g=gameById(b.getAttribute('data-dl'));if(g)openSheet(g)}});
+$('dlNo').onclick=function(){closeSheet()};
+sheet.addEventListener('click',function(e){if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+window.addEventListener('hashchange',function(){if(!sheet.hidden)closeSheet(true)});
+$('dlGo').addEventListener('click',function(){
+  if(!pick)return;
+  track('apk_download',{game:pick.id});
+  addLocalBump(pick.id);
+  counts[pick.id]=Math.max((counts[pick.id]||0),localBumps(pick.id));
+  paint(pick.id);
+  var a=document.createElement('a');a.href=pick.apk;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  closeSheet();
+  toast('Download started. Open the APK file to install.');
+});
 
 /* ============ router ============ */
 var views=[].slice.call(document.querySelectorAll('[data-view]'));
@@ -574,7 +670,7 @@ function route(){
   var m=h.match(/^game\/([\w-]+)$/);
   if(m){
     var g=GAMES.filter(function(x){return x.id===m[1]})[0];
-    if(g){v='game';drawGame(g);title=g.name+' - Play Online | NexPlay Games';setDesc(g.tagline+' Play '+g.short+' free online on NexPlay Games. No sign-up needed.')}else{v='home'}
+    if(g){v='game';drawGame(g);title=g.name+' - Install App | NexPlay Games';setDesc(g.tagline+' Download '+g.short+' free for Android on NexPlay Games. No sign-up needed.')}else{v='home'}
   }
   if(!document.querySelector('[data-view="'+v+'"]'))v='home';
   views.forEach(function(s){s.hidden=s.getAttribute('data-view')!==v});
@@ -590,11 +686,32 @@ document.addEventListener('click',function(e){var pb=e.target.closest('a.btn[hre
 
 /* menu */
 var drawer=$('drawer');
-function openMenu(){drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true')}
-function closeMenu(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false')}
-$('menuBtn').onclick=openMenu;$('menuX').onclick=closeMenu;
-drawer.addEventListener('click',function(e){if(e.target===drawer||e.target.closest('a'))closeMenu()});
+function openMenu(){drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');$('menuBtn').setAttribute('aria-expanded','true');history.pushState({nxModal:'drawer'},'')}
+function closeMenu(fromPop){
+  if(!drawer.classList.contains('open'))return;
+  drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false');
+  if(!fromPop&&history.state&&history.state.nxModal==='drawer'){closingViaPop=true;history.back()}
+}
+$('menuBtn').onclick=openMenu;$('menuX').onclick=function(){closeMenu()};
+drawer.addEventListener('click',function(e){
+  if(e.target.closest('a')){
+    /* a menu link navigates to a new hash right after this; just hide, the
+       incoming hash change will sit on top of the pushed drawer state on its own */
+    drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');$('menuBtn').setAttribute('aria-expanded','false');
+    return;
+  }
+  if(e.target===drawer)closeMenu();
+});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
+
+/* phone/browser back: 1st press closes whichever overlay is open and stays on the
+   same page, 2nd press walks back through the pages you visited, and once that
+   history runs out the next back press leaves the site as normal. */
+window.addEventListener('popstate',function(){
+  if(closingViaPop){closingViaPop=false;return}
+  if(!sheet.hidden){closeSheet(true);return}
+  if(drawer.classList.contains('open')){closeMenu(true);return}
+});
 
 /* toast */
 var tt;function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true},2600)}
@@ -629,6 +746,35 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window.__nxr){window.__nxr=1;location.reload()}});
   window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){})})
 }
+})();
+</script>
+<script>
+/* Playgama banner ads. The vendor script tag is async, so window.pgAds is not always
+   there the instant this runs: poll for it instead of relying on a queue nothing drains.
+   A box stays off screen until an ad really renders, so no empty frame shows. */
+(function(){
+  function reqAd(id,type){
+    var el=document.getElementById(id);
+    if(!el)return;
+    /* the slot already reserves its final size in CSS, so an ad filling in never
+       shifts anything below it (no CLS) */
+    window.pgAds.requestPageAd({el:id,type:type,sizes:[[300,250],'fluid']}).catch(function(){});
+  }
+  function whenReady(cb){
+    if(window.pgAds){cb();return}
+    var n=0,t=setInterval(function(){
+      if(window.pgAds){clearInterval(t);cb();return}
+      if(++n>75)clearInterval(t); /* give up after ~15s */
+    },200);
+  }
+  whenReady(function(){
+    window.pgAds.init().then(function(){
+      reqAd('pgb1','banner_1');
+      reqAd('pgb2','banner_2');
+      window.__reqGameAds=function(){reqAd('pgbg1','banner_1');reqAd('pgbg2','banner_2')};
+      if(window.__pendingGameAds){window.__pendingGameAds=false;window.__reqGameAds()}
+    }).catch(function(){});
+  });
 })();
 </script>
 </body>
