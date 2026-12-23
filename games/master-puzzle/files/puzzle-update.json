@@ -1,8 +1,8 @@
 {
- "version": "pm-v14",
- "name": "New update",
+ "version": "pm-v16",
+ "name": "Test update",
  "file": "puzzle-master.html",
- "sha256": "c820dd062ec9a061590c4cbaf4129f0804ab35615b20fb984beac33aac453fde",
- "size": 422741,
- "cache": "puzzle-master-pm-v14"
+ "sha256": "ec9776f470560e118b0c94a95437abc22d1fe4109cc441e4d1b3375acaf9eb5e",
+ "size": 423064,
+ "cache": "puzzle-master-pm-v16"
 }

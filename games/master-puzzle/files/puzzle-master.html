@@ -325,6 +325,7 @@ button.icon.goHome::before{content:"\2039";display:grid;place-items:center;width
 #drawer #menuX svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 button.icon.goHome:active,#drawer #menuX:active{transform:scale(.94)}
 </style>
+<style id="pm-v15">.tools .small{white-space:nowrap}#adHint{background:linear-gradient(90deg,#16a34a,#0d9488);color:#fff}#hint.empty{background:#4b4863;color:#cfcbe6;box-shadow:inset 0 0 0 2px #ff6b81}</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -361,7 +362,7 @@ button.icon.goHome:active,#drawer #menuX:active{transform:scale(.94)}
   <div class="stats"><div>Level<b id="lv"></b></div><div id="tBox">Time<b id="tm"></b></div><div id="midBox"><span id="midLabel"></span><b id="mid"></b></div><div><span id="rightLabel"></span><b id="right"></b></div></div>
   <div id="board"></div>
   <div class="tools"><button class="small" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="small" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Restart</button></div>
-  <div class="tools"><button class="small hint" id="hint"></button></div>
+  <div class="tools"><button class="small" id="adHint">&#9654; Ad +1 Hint</button><button class="small hint" id="hint"></button></div>
 </section>
 <section id="page" hidden>
   <div class="top"><button class="icon goHome">Back</button></div>
@@ -463,7 +464,7 @@ try{
   else if(d)data.name=d.name||''; // hand-edited save: progress is reset
   else{const o=JSON.parse(localStorage.getItem('puzzleTrio_v1'));if(o){data.name=o.name||'';for(const id in data.g)if(o.g&&o.g[id])data.g[id]=o.g[id]}}
   for(const id in data.g){const g=data.g[id];g.done=Math.min(TOTAL,Math.max(0,g.done|0))}
-  data.hint.left=Math.min(3,Math.max(0,data.hint.left|0));
+  data.hint.left=Math.min(99,Math.max(0,data.hint.left|0));
   data.hint.resetAt=Math.max(0,+data.hint.resetAt||0);if(data.hint.resetAt>Date.now()+DAY){data.hint.resetAt=Date.now()+DAY;healedHint=true} // never more than 24 h away
 }catch{}
 const newUid=()=>{try{const u=new Uint8Array(16);crypto.getRandomValues(u);return Array.from(u,b=>b.toString(16).padStart(2,'0')).join('')}catch{let x='';for(let i=0;i<32;i++)x+=Math.floor(Math.random()*16).toString(16);return x}};
@@ -651,8 +652,8 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
 const now=()=>{const r=Date.now();let sn=data.seen||0;if(sn>r+2*DAY)sn=r; // clock was once set far ahead: heal it so hints and other timers never stay stuck
   const n=Math.max(r,sn);data.seen=n;return n};
 const hLeft=()=>{const t=Math.max(0,Math.ceil((data.hint.resetAt-now())/1000));return Math.floor(t/3600)+'h '+(Math.floor(t/60)%60)+'m'};
-function refreshHints(){const h=data.hint;if(h.resetAt&&now()>=h.resetAt){h.left=3;h.resetAt=0;save()}}
-function hintLabel(){refreshHints();$('hint').textContent=data.hint.left<=0?'▶ Hint · Watch ad':`💡 Hint ${data.hint.left}/3`}
+function refreshHints(){const h=data.hint;if(h.resetAt&&now()>=h.resetAt){h.left=Math.max(3,h.left);h.resetAt=0;save()}}
+function hintLabel(){refreshHints();const n=data.hint.left;$('hint').textContent=`💡 Hint ${n}`;$('hint').classList.toggle('empty',n<=0)}
 let pausedAt=0;
 /* REWARDED HOOK: show a rewarded ad button inside the Premium popup; when the ad is completed run: data.hint.left=1;save();hintLabel();closePrem(); */
 function premium(){
@@ -670,9 +671,7 @@ function countdown(){
 function resume(){if(pausedAt){end+=Date.now()-pausedAt;pausedAt=0;if(!$('game').hidden&&!done){timer=setInterval(tick,250)}}}
 async function useHint(){
   if(done||adBusy)return;refreshHints();track('hint_use',{game_id:gid,level:level});
-  if(data.hint.left<=0){
-    return hintViaAd(); // out of free hints: pop-under right away, hint follows (no popup)
-  }
+  if(data.hint.left<=0){hintLabel();toast('You have no hint left');return}
   if(!GAMES[gid].hint())return; // nothing to reveal, so nothing is charged
   data.hint.left--;used++;
   if(!data.hint.resetAt)data.hint.resetAt=now()+DAY;
@@ -1123,7 +1122,7 @@ const PAGES={
     `<div class="rankhero"><svg class="rkbig" viewBox="0 0 100 100">${badge(o)}</svg><div><small>Overall rank</small><b style="color:${RANKS[o][2]}">${RANKS[o][0]}</b><span>${starSvg(1,16)} ${tot} stars</span><em>${nx?`Average ${av} levels · next: ${nx[0]} at ${nx[1]}`:`Average ${av} levels · top rank`}</em></div></div>`+
     `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button></div>`+
     all.map(({g,p,s})=>`<div class="panel"><h3>${g.title}</h3><p>${p.done>=TOTAL?'All levels complete':'Current level: '+(p.done+1)+' · Chapter '+chOf(Math.min(p.done+1,TOTAL))}<br>Completed: ${p.done} / ${TOTAL}<br><span class="starline">${starSvg(1,16)} ${s} stars</span> · Rank: <b style="color:${RANKS[rankOf(p.done)][2]}">${RANKS[rankOf(p.done)][0]}</b></p><div class="progress"><i style="width:${p.done/TOTAL*100}%"></i></div></div>`).join('')+
-    (refreshHints(),panel('Hints left today',`${data.hint.left} of 3`+(data.hint.left<3&&data.hint.resetAt?` &middot; 3 hints back in ${hLeft()}`:'')))+backupPanel()+ladder()+'<button class="btn" id="rename">&#9998; Change name</button>'}],
+    (refreshHints(),panel('Hints left today',`${data.hint.left} hints`+(data.hint.left<3&&data.hint.resetAt?` &middot; 3 hints back in ${hLeft()}`:'')))+backupPanel()+ladder()+'<button class="btn" id="rename">&#9998; Change name</button>'}],
   about:['About Us',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><small>Our story</small><p>A friendly puzzle home made by one person who loves clever little games.</p><em>Last updated: December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>Hello, and welcome</h3><p>Puzzle Master: Mind Games started as a simple idea: a small, friendly place where anyone can sit down for five minutes, solve a few puzzles and feel a little sharper afterwards. It is made by one person, <b>Samir Ahmad Ganie</b>, and it is built to feel calm, colorful and fair.</p></div></div><div class="sec"><span class="num">2</span><div><h3>Three games, one home</h3><p>We bundled three very different brain games so you never get bored.</p><ul><li><b>Power Connect</b>: rotate wires until every bulb lights up. It trains planning and spatial thinking.</li><li><b>Color Pour</b>: pour water between tubes until every tube holds a single color. It rewards patience and foresight.</li><li><b>Word Swipe</b>: slide across the letter wheel to build words. It stretches vocabulary and quick pattern spotting.</li></ul></div></div><div class="sec"><span class="num">3</span><div><h3>500 levels each, 1,500 in total</h3><p>Every game has 500 levels split into five chapters of 100. Chapter 1 is open from the start, and finishing a chapter unlocks the next one. Early levels are gentle so you can learn the rules. Later grids get bigger, colors multiply and words get longer.</p></div></div><div class="sec"><span class="num">4</span><div><h3>Stars, ranks and progress</h3><p>Each level gives you up to three stars, depending on how cleanly you solve it. As you finish more levels you climb a rank ladder, from Bronze and Silver up to Gold, Platinum, Diamond and beyond. Your profile shows exactly where you stand in each game.</p></div></div><div class="sec"><span class="num">5</span><div><h3>Daily hints, shared fairly</h3><p>Everyone gets 3 free hints. They are shared across all three games, and they refill 24 hours after you use your first one. Hints are there to unstick you, not to play the game for you, so using one lowers your star score a little.</p></div></div><div class="sec"><span class="num">6</span><div><h3>Design that respects you</h3><p>We chose bright colors, big tap targets and short loading times. There is no account to create and no password to remember. Just type your name and play. The game works on phones, tablets and computers, straight from the browser.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Our promise</h3><p>We will keep Puzzle Master: Mind Games free to play, keep the puzzles fair, and keep improving it with new ideas from players like you. Honest feedback is the best gift you can give us.</p></div></div><div class="sec"><span class="num">8</span><div><h3>Say hello</h3><p>Found a bug? Have a level idea or a word we missed? Open the Contact Us page and send a message by email or WhatsApp. A real person reads every one.</p></div></div>`],
   contact:['Contact Us',()=>`<p>Questions, ideas or problems? Send a message.</p>
     <a class="contact" id="mailBtn" href="${mailHref()}" style="background:linear-gradient(120deg,#ea4335,#b4236a)"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="6" fill="#fff"/><path d="M8 15l16 12 16-12" fill="none" stroke="#ea4335" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Email<small>Tap to write to us</small></span></a>
@@ -1160,7 +1159,7 @@ const NOAD='Ad is not available right now. Try again in a moment.';
 function hintViaAd(){
   if(adBusy||done)return;if(timer){pausedAt=Date.now();stop()}
   showAd('rewarded',ok=>{if(!$('premium').hidden)closePrem();resume();
-    if(ok){data.hint.left=1;save();hintLabel();useHint()}else toast(NOAD)})}
+    if(ok){data.hint.left=Math.min(99,data.hint.left+1);save();hintLabel();toast('+1 hint added')}else toast(NOAD)})}
 function timeAd(){
   if(adBusy||$('lose').hidden)return;
   showAd('rewarded',ok=>{if(!ok)return toast(NOAD);$('lose').hidden=true;done=false;left=15;showTime();runClock();toast('+15 seconds added')})}
@@ -1195,7 +1194,7 @@ $$('.goHome').forEach(b=>b.onclick=backNav);
 
 $('back').onclick=backNav;$('loseBack').onclick=()=>{if(!adBusy)toLevels()};
 $('splash').onclick=begin;$('splash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}};
-$('hint').onclick=useHint;const closePrem=()=>{$('premium').hidden=true;resume()};$('premX').onclick=closePrem;$('premium').onclick=e=>{if(e.target===$('premium'))closePrem()};
+$('hint').onclick=useHint;$('adHint').onclick=hintViaAd;const closePrem=()=>{$('premium').hidden=true;resume()};$('premX').onclick=closePrem;$('premium').onclick=e=>{if(e.target===$('premium'))closePrem()};
 $('undo').onclick=()=>{if(!done&&hist.length){tubes=hist.pop();sel=null;moves++;waterDraw()}};
 $('restart').onclick=()=>{ // reopens the SAME level; every 3rd restart opens a pop-under
   if(done||adBusy||$('game').hidden)return;
@@ -1515,7 +1514,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v14', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v16', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
