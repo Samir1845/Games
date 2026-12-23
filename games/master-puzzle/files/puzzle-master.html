@@ -375,7 +375,7 @@ nav button{flex:none}.mfoot small{display:block;font-size:.66rem;opacity:.8;marg
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2026 · Samir Ahmad Ganie<small>Version 10.0</small></div>
+  <div class="mfoot">© 2026 · Samir Ahmad Ganie<small>Version 11.0</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1506,7 +1506,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v10', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v11', manifestUrl='puzzle-update.json';
   var modal=document.getElementById('pmUpdateModal');
   if(!modal || !('fetch' in window)) return;
   var bar=document.getElementById('pmuBar'), pct=document.getElementById('pmuPct');
@@ -1577,6 +1577,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
     start.disabled=true;location.reload();});
   setInterval(function(){if(!document.hidden)check();},30000);
   window.addEventListener('online',check);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&modal.hidden)check();});
 })();

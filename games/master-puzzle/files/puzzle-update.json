@@ -1,8 +1,8 @@
 {
- "version": "pm-v10",
- "name": "Top button + Easy Update",
+ "version": "pm-v11",
+ "name": "Update system fix",
  "file": "puzzle-master.html",
- "sha256": "a490a05d051a430e757e0ef1a1cc2cc0c122b0e517ee2fdd0fbf99a98baf0efc",
- "size": 420895,
- "cache": "puzzle-master-pm-v10"
+ "sha256": "7d9c0f9a5ba67b30c9a816986c8a4989dc69f8791ff95638e87c37bc9f1e04d9",
+ "size": 421016,
+ "cache": "puzzle-master-pm-v11"
 }
