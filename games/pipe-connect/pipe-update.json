@@ -1,8 +1,8 @@
 {
- "version": "pm-v2",
- "name": "Premium design update",
+ "version": "pm-v3",
+ "name": "New settings button",
  "file": "pipe_connect.html",
- "sha256": "b887659e7adf3b405537f87e0763307b6228eb71b9217be2b004143ba9522105",
- "size": 148577,
- "cache": "pipe-master-pm-v2"
+ "sha256": "bf16c51dd4a34bff6320aab7dfdb3397772a3fdc127a09cf1518783dabf4eabd",
+ "size": 149654,
+ "cache": "pipe-master-pm-v3"
 }

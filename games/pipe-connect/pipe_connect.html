@@ -376,7 +376,7 @@ canvas{margin:4px 0;border-radius:12px}
 <div id="sp"><svg class="drip" width="96" height="96" viewBox="0 0 64 64"><path d="M32 6C22 22 14 30 14 42a18 18 0 0036 0C50 30 42 22 32 6z" fill="#2fd9ff"/></svg><div class="logo">PIPE MASTER</div><p style="color:var(--m)">Loading...</p></div>
 <div id="ob"><div class="logo">PIPE MASTER</div><h1>Enter your name</h1><input id="nm" maxlength="16" placeholder="Your name" autocomplete="off"><button class="b" onclick="ob()">Next</button></div>
 <div id="home" class="s"><div class="mn">
-<div class="homeTop"><div class="brandStack"><div class="brandMark"><img class="appic" alt="Pipe Master game icon"></div></div><button class="settingsBtn" onclick="openSettings()" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.7 7.7 0 0 1-1.7 1l-.2 1.5h-3.2l-.3-1.5a7.7 7.7 0 0 1-1.7-1l-1.4.5-1.6-2.8 1.1-.9a7 7 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.7 7.7 0 0 1 1.7-1l.3-1.5h3.2l.2 1.5a7.7 7.7 0 0 1 1.7 1l1.4-.5 1.6 2.8-1.1.9a7 7 0 0 1 0 2Z"/></svg></button></div>
+<div class="homeTop"><div class="brandStack"><div class="brandMark"><img class="appic" alt="Pipe Master game icon"></div></div><button class="settingsBtn" onclick="openSettings()" aria-label="Settings"><svg class="gx" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffc53d"/><stop offset="1" stop-color="#c97a00"/></linearGradient></defs><path d="M83.1 42.1L93.7 44.5L93.7 55.5L83.1 57.9L79.0 67.8L84.8 77.0L77.0 84.8L67.8 79.0L57.9 83.1L55.5 93.7L44.5 93.7L42.1 83.1L32.2 79.0L23.0 84.8L15.2 77.0L21.0 67.8L16.9 57.9L6.3 55.5L6.3 44.5L16.9 42.1L21.0 32.2L15.2 23.0L23.0 15.2L32.2 21.0L42.1 16.9L44.5 6.3L55.5 6.3L57.9 16.9L67.8 21.0L77.0 15.2L84.8 23.0L79.0 32.2z" fill="url(#gxg)" stroke="#6b3d00" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="19" fill="#0d2158" stroke="#fff0a8" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#6fe0ff"/></svg></button></div>
 <div class="homeHero"><div class="logo">PIPE MASTER</div><p>Connect every pipe. Bring the water home.</p></div>
 <button class="homePlay" onclick="go('levels')">Play Game <span aria-hidden="true">→</span></button>
 <div class="homeStats"><span><b>500</b>Levels</span><span><b>5</b>Chapters</span><span><b>★ 3</b>Stars</span></div>
@@ -736,6 +736,11 @@ body{background:radial-gradient(circle at 50% -10%,#1f4fb0,#0a1846 45%,#050b22)!
 #home .homeStats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.homeStats span{display:flex;flex-direction:column;align-items:center;padding:12px 4px!important}
 #home .brandMark{width:104px!important;height:104px!important;overflow:visible!important;padding:0!important}#home .brandMark img{object-fit:contain}
 </style>
+<style id="v3">
+#home .settingsBtn{position:fixed!important;top:calc(16px + env(safe-area-inset-top,0px));right:14px;width:56px!important;height:56px!important;min-width:0!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:2px solid #ffd45a!important;background:radial-gradient(circle at 50% 25%,#3f7be0,#0b1b4a 75%)!important;box-shadow:inset 0 2px 0 #fff6,0 0 0 4px #ffd45a2e,0 5px 0 #06102e,0 12px 22px #000a!important}
+#home .settingsBtn .gx{width:36px;height:36px;transition:transform .35s}#home .settingsBtn:active .gx{transform:rotate(60deg)}
+#home .homeTop{padding-top:18px!important}
+</style>
 <div class="modal cen" id="pmUpdateModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmuTitle">
   <div class="card pmu-card">
     <div class="pmu-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div>
@@ -755,7 +760,7 @@ body{background:radial-gradient(circle at 50% -10%,#1f4fb0,#0a1846 45%,#050b22)!
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v2', manifestUrl='pipe-update.json';
+  var CURRENT='pm-v3', manifestUrl='pipe-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+v.slice(4);}
   var foot=document.querySelector('#pver');if(foot)foot.textContent=appName(CURRENT);
