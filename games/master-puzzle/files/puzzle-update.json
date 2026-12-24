@@ -1,13 +1,12 @@
 {
- "version": "pm-v34",
- "name": "Timer, Ad & Loading Fix",
+ "version": "pm-v35",
+ "name": "Rank Popup & Loading Update",
  "file": "puzzle-master.html",
- "sha256": "08ab779453ef68a348f00ac23b227334455f727abff085fef2d96022dfc30fdd",
- "size": 606672,
- "cache": "puzzle-master-pm-v34",
+ "sha256": "d47f2177de57a2b379cc65725d8f08a620a68c7667ec8375cadd4eaa2d76d8d0",
+ "size": 607859,
+ "cache": "puzzle-master-pm-v35",
  "notes": [
-  "Level timer pauses while you are offline",
-  "Ads closed from recent apps no longer let you continue",
-  "New loading bar; levels start automatically"
+  "New rank popup with rank icon for the game you ranked up in",
+  "4-second premium loading screen between levels"
  ]
 }

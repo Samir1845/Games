@@ -1,5 +1,10 @@
 Puzzle Master: Mind Games - Update History
 
+PM-1.0.0.22 - Rank Popup & Loading Update
+• Redesigned the rank popup; it shows only that game and its rank icon.
+• Removed the share button from the popup.
+• 4-second loading screen with a new design.
+
 PM-1.0.0.21 - Timer, Ad & Loading Fix
 • The level timer pauses while you are offline.
 • An interrupted video ad no longer lets you continue.

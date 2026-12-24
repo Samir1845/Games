@@ -681,6 +681,22 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #splash .load i{animation:none!important;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7,#ffce3c)!important;box-shadow:0 0 14px #ffce3caa}
 #splash #spPct{font-weight:900;color:#ffd75e;font-size:1.1rem}
 </style>
+<style id="game-ui-v35">
+#cheer{background:radial-gradient(circle at 50% 35%,#3b1690,#07031f 72%)!important}
+#cheer .cc{background:linear-gradient(170deg,#4a1cb0,#1a0858 70%)!important;border:3px solid #ffce3c!important;padding:22px 18px!important}
+#cheer .cc>small{letter-spacing:.3em;font-weight:900;color:#7ff3ff}
+#cheer h3{margin:0;color:#fff;font-size:1.15rem}
+#cheer .ic{animation:pop .7s .15s cubic-bezier(.2,1.6,.4,1) both}
+#cheer .ic svg{width:160px;height:160px}
+#cheer .rn{font-size:2rem;font-weight:900;color:#fff;text-shadow:0 0 20px #ffce3c}
+#cheer .st{padding:9px;border-radius:14px;background:#ffffff14}#cheer .st b{color:#ffd75e;font-size:1.3rem}
+#cheer .nx{padding:9px 12px;border-radius:16px;border:1px solid #ffffff2e;background:#0004}
+#cheer #cGo{border-radius:99px!important;box-shadow:0 5px 0 #a85f00;font-weight:900}
+#splash{background:radial-gradient(circle at 50% 40%,#43189f,#0b0430 75%)!important}
+#splash>*{position:relative}
+#splash:not([hidden])::before{content:"";position:absolute;width:300px;height:300px;top:50%;left:50%;margin:-150px;border-radius:50%;background:radial-gradient(circle,#a855f755,transparent 70%);pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -1053,7 +1069,7 @@ function play(l,skip){if(!(l>=1&&l<=TOTAL&&l<=data.g[gid].done+1))return;
   left=Math.round(left*(1-Math.min(.2,Math.max(0,rankOf(data.g[gid].done)-1)*.02)));showTime();
   $('spIcon').innerHTML=g.icon;$('spStage').textContent=`${g.title} · Chapter ${chOf(l)}`;
   $('spLevel').textContent='Level '+l;$('spName').textContent=levelName(l);$('spInfo').textContent=diff(l)+' · '+g.info().replace(/Time .*/,'Time '+mmss(left));
-  if(skip){$('splash').hidden=true;done=false;runClock()}else{$('splash').hidden=false;try{$('splash').focus({preventScroll:true})}catch{}loader($('spBar'),$('spPct'),1300,begin)}
+  if(skip){$('splash').hidden=true;done=false;runClock()}else{$('splash').hidden=false;try{$('splash').focus({preventScroll:true})}catch{}loader($('spBar'),$('spPct'),4000,begin)}
 }
 function loader(bar,pct,ms,cb,onp){const t0=performance.now();(function f(){const p=Math.min(100,Math.round((performance.now()-t0)/ms*100));bar.style.width=p+'%';pct.textContent=p+'%';if(onp)onp(p);if(p<100)requestAnimationFrame(f);else if(cb)cb()})()}
 function begin(){
@@ -1079,9 +1095,9 @@ function celebrate(o){
   const icon=pr>=0?premiumBadge(pr):o.rank>=0?badge(o.rank):'';
   const nx=o.rank>=0?o.rank+1:rankOf(data.g[gid].done)+1;
   const m=document.createElement('div');m.id='cheer';
-  m.innerHTML=`<div class="cc"><h2>Congratulations!</h2>${o.chapter?`<p>Chapter ${o.chapter}: ${CHAPTERS[o.chapter-1]} complete</p>${o.chapter<5?`<p>Next chapter: <b>${CHAPTERS[o.chapter]}</b></p>`:''}`:''}${cur?`<div class="ic">${icon}</div><p>New rank: <b>${cur}</b></p>`:''}${RANKS[nx]?`<div class="nx">${badge(nx)}<span>Next rank: <b>${RANKS[nx][0]}</b> at ${RANKS[nx][1]} ${GAMES[gid].title} levels</span></div>`:''}<ul>${['bulb','water','word'].map(id=>`<li>${GAMES[id].title}<b>${data.g[id].done}</b></li>`).join('')}</ul>${cur?'<button class="btn" id="cShare">Share my rank</button>':''}<button class="btn main" id="cGo">Tap to continue</button></div>`;
+  const svg=x=>`<svg viewBox="0 0 100 100">${badge(x)}</svg>`,pic=pr>=0?icon:o.rank>=0?svg(o.rank):'';
+  m.innerHTML=`<div class="cc"><small>${o.rank>=0?'RANK UP':'CHAPTER COMPLETE'}</small><h2>Congratulations!</h2><h3>${GAMES[gid].title}</h3>${pic?`<div class="ic">${pic}</div><div class="rn">${cur}</div>`:''}${o.chapter?`<p>Chapter ${o.chapter}: ${CHAPTERS[o.chapter-1]} complete${o.chapter<5?`<br>Next: <b>${CHAPTERS[o.chapter]}</b>`:''}</p>`:''}<div class="st"><b>${data.g[gid].done}</b> levels completed</div>${RANKS[nx]?`<div class="nx">${svg(nx)}<span>Next rank: <b>${RANKS[nx][0]}</b><br>${data.g[gid].done} / ${RANKS[nx][1]} levels</span></div>`:''}<button class="btn main" id="cGo">Tap to continue</button></div>`;
   document.body.appendChild(m);m.querySelector('#cGo').onclick=()=>m.remove();
-  const sh=m.querySelector('#cShare');if(sh)sh.onclick=()=>shareRank(cur,m.querySelector('.ic svg'));
 }
 function shareRank(name,svg){
   const text=`${data.name} reached ${name} in Puzzle Master! ${GAME_URL}`,x=svg.cloneNode(true);x.setAttribute('xmlns','http://www.w3.org/2000/svg');x.setAttribute('width','520');x.setAttribute('height','520');
@@ -2038,7 +2054,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v34', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v35', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
