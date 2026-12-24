@@ -1,10 +1,10 @@
 {
- "version": "pm-v37",
+ "version": "pm-v38",
  "name": "Ad & Resume Fix",
  "file": "puzzle-master.html",
  "sha256": "5610d736df07460c1b037b88f99847cd1f6a27f2a602ffaf7fa65d595b7cdf78",
  "size": 612480,
- "cache": "puzzle-master-pm-v37",
+ "cache": "puzzle-master-pm-v38",
  "notes": [
   "Your level stays as it was after an ad or Recent apps",
   "Hint is given only after the full reward ad",
