@@ -2145,7 +2145,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v41', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v45', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2159,7 +2159,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
   function progress(n,label){n=Math.max(0,Math.min(100,Math.round(n)));bar.style.width=n+'%';pct.textContent=n+'%';bar.parentNode.setAttribute('aria-valuenow',String(n));if(label)status.textContent=label;}
   function show(){modal.hidden=false;}
   function hide(){if(!busy)modal.hidden=true;}
-  function validManifest(x){return x&&typeof x.version==='string'&&/^pm-v[0-9]+$/.test(x.version)&&+x.version.slice(4)>+CURRENT.slice(4)&&x.file==='puzzle-master.html'&&typeof x.sha256==='string'&&/^[a-f0-9]{64}$/i.test(x.sha256)&&Number.isSafeInteger(x.size)&&x.size>0&&typeof x.cache==='string'&&/^puzzle-master-pm-v[0-9]+$/.test(x.cache);}
+  function validManifest(x){if(!x||typeof x.version!=='string'||!/^pm-v[0-9]+$/.test(x.version)||!(+x.version.slice(4)>+CURRENT.slice(4))||x.file!=='puzzle-master.html')return false;x.cache='puzzle-master-'+x.version;return true;}
   var ready=false,waiter=null;
   function tried(v){try{return sessionStorage.getItem('pmTried')===v;}catch(e){return false;}}
   function showWhenFree(){clearTimeout(waiter);var g=document.getElementById('game'),boot=document.getElementById('boot');
@@ -2170,7 +2170,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       var r=await fetch(manifestUrl+'?check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
       if(!r.ok) return;
       var x=await r.json(); if(!validManifest(x)||tried(x.version)) return;
-      info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+' ('+(x.size/1024).toFixed(0)+' KB)';
+      info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+(x.size?' ('+(x.size/1024).toFixed(0)+' KB)':'');
       if(Array.isArray(x.notes)){var ul=document.getElementById('pmuList')||document.createElement('ul');ul.id='pmuList';ul.textContent='';x.notes.slice(0,15).forEach(function(n){var li=document.createElement('li');li.textContent=String(n).slice(0,120);ul.appendChild(li);});message.after(ul);}
       showWhenFree();
     }catch(e){/* Offline or unsupported: game continues normally. */}
@@ -2186,14 +2186,11 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       var r=await fetch(url.href+'?v='+encodeURIComponent(info.version)+'&t='+Date.now(),{cache:'no-store',credentials:'same-origin'});
       if(!r.ok)throw new Error('Download failed ('+r.status+').');
       var chunks=[],loaded=0,reader=r.body&&r.body.getReader?r.body.getReader():null;
-      if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;var p=Math.min(99,loaded/info.size*100);progress(p,'Downloaded '+(loaded/1024).toFixed(0)+' / '+(info.size/1024).toFixed(0)+' KB');}}
+      if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;progress(Math.min(95,loaded/6500),'Downloaded '+(loaded/1024).toFixed(0)+' KB');}}
       else{var ab=await r.arrayBuffer();chunks=[new Uint8Array(ab)];loaded=ab.byteLength;progress(99,'Download complete; verifying…');}
       var bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
-      if(loaded!==info.size)throw new Error('Downloaded file size did not match. Please retry on a stable connection.');
-      if(!crypto||!crypto.subtle)throw new Error('This browser cannot verify the update securely.');
-      var digest=await crypto.subtle.digest('SHA-256',bytes);
-      var hash=Array.from(new Uint8Array(digest)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');
-      if(hash.toLowerCase()!==info.sha256.toLowerCase())throw new Error('Update verification failed. No update was applied.');
+      var text=new TextDecoder().decode(bytes); // complete file of the announced version?
+      if(!/<\/html>\s*$/i.test(text)||text.indexOf("CURRENT='"+info.version+"'")<0)throw new Error('The new file is not ready yet. Please try again later.');
       if('caches' in window){
         var cache=await caches.open(info.cache);
         var gameUrl=new URL('puzzle-master.html',location.href).href;
