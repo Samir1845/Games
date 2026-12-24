@@ -1,8 +1,8 @@
 {
- "version": "pm-v28",
- "name": "Premium Splash Update",
+ "version": "pm-v29",
+ "name": "Hint Flow Update",
  "file": "puzzle-master.html",
- "sha256": "eaa8764022486ecf23196aa1c174e44a3ae03eea84d028fce724f88022fae683",
- "size": 602552,
- "cache": "puzzle-master-pm-v28"
+ "sha256": "fb364486e4d1268f7f5a7cde019f647ab540680e6a4354232f2d04860c94a6f2",
+ "size": 602507,
+ "cache": "puzzle-master-pm-v29"
 }
