@@ -1,11 +1,11 @@
 {
- "version": "pm-v47",
- "name": "Latest",
+ "version": "pm-v48",
+ "name": "Larest",
  "file": "puzzle-master.html",
- "sha256": "8924f548c65a1d923973f5ce684573ad6294875e071cbcab6345a36f8e36ef53",
- "size": 617829,
- "cache": "puzzle-master-pm-v47",
+ "sha256": "238390172ac34b416c2a06bddc3babcbad775b98c91ae358c30e6b543db3bda3",
+ "size": 626178,
+ "cache": "puzzle-master-pm-v48",
  "notes": [
-  "Abc"
+  "✋"
  ]
 }
