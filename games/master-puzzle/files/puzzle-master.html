@@ -675,6 +675,12 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #pmuList{max-height:28vh;overflow:auto;text-align:left;font-size:.82rem;line-height:1.35;margin:6px 0;padding-left:20px;touch-action:pan-y}
 #pmUpdateModal .done #pmuList{display:none}
 </style>
+<style id="loader-v34">
+#splash{cursor:default!important}
+#splash .load{width:min(78vw,300px)!important;height:16px!important;padding:3px;border-radius:99px!important;background:#ffffff1a!important;border:1px solid #ffffff40;box-shadow:inset 0 2px 6px #0008,0 0 22px #a855f766}
+#splash .load i{animation:none!important;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a855f7,#ffce3c)!important;box-shadow:0 0 14px #ffce3caa}
+#splash #spPct{font-weight:900;color:#ffd75e;font-size:1.1rem}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -741,7 +747,7 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
   <p id="spStage"></p><h2 id="spLevel"></h2><h3 id="spName"></h3><p id="spInfo"></p>
-  <div class="load"><i id="spBar"></i></div><p id="spPct">0%</p><p>Tap to start</p></div></div>
+  <div class="load"><i id="spBar"></i></div><p id="spPct">0%</p></div></div>
 <div class="modal" id="win" hidden><div class="card">
   <h2>Level complete!</h2><div id="stars"></div><p id="sum"></p>
   <button class="btn main" id="next">Next level</button><button class="btn" id="winBack">All levels</button></div></div>
@@ -1047,7 +1053,7 @@ function play(l,skip){if(!(l>=1&&l<=TOTAL&&l<=data.g[gid].done+1))return;
   left=Math.round(left*(1-Math.min(.2,Math.max(0,rankOf(data.g[gid].done)-1)*.02)));showTime();
   $('spIcon').innerHTML=g.icon;$('spStage').textContent=`${g.title} · Chapter ${chOf(l)}`;
   $('spLevel').textContent='Level '+l;$('spName').textContent=levelName(l);$('spInfo').textContent=diff(l)+' · '+g.info().replace(/Time .*/,'Time '+mmss(left));
-  if(skip){$('splash').hidden=true;done=false;runClock()}else{$('splash').hidden=false;try{$('splash').focus({preventScroll:true})}catch{}loader($('spBar'),$('spPct'),2200);splashT=setTimeout(begin,2250)}
+  if(skip){$('splash').hidden=true;done=false;runClock()}else{$('splash').hidden=false;try{$('splash').focus({preventScroll:true})}catch{}loader($('spBar'),$('spPct'),1300,begin)}
 }
 function loader(bar,pct,ms,cb,onp){const t0=performance.now();(function f(){const p=Math.min(100,Math.round((performance.now()-t0)/ms*100));bar.style.width=p+'%';pct.textContent=p+'%';if(onp)onp(p);if(p<100)requestAnimationFrame(f);else if(cb)cb()})()}
 function begin(){
@@ -1188,6 +1194,12 @@ function bulbHint(){
 }
 function showTime(){$('tm').textContent=mmss(left);$('tBox').classList.toggle('low',left<=10)}
 function runClock(){end=Date.now()+left*1000;timer=setInterval(tick,250)}
+let netAt=0;
+function netSync(){
+  if(navigator.onLine===false){if(timer&&!done){netAt=Date.now();stop()}}
+  else if(netAt){end+=Date.now()-netAt;netAt=0;if(!$('game').hidden&&!done&&!pausedAt&&!timer)timer=setInterval(tick,250)}
+}
+addEventListener('online',netSync);addEventListener('offline',netSync);setInterval(netSync,300);
 function tick(){
   if(done||pausedAt)return;
   const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;
@@ -1648,8 +1660,9 @@ window.pgAdsCallbacks=window.pgAdsCallbacks||[];
 window.pgAdsCallbacks.push(async()=>{try{await window.pgAds.init({gameId:'puzzle-master'});pgLoad('rewarded');pgLoad('interstitial');}catch{}});
 function pgLoad(type){if(!window.pgAds)return null;if(!pgCache[type]){pgCache[type]=window.pgAds.requestOutOfPageAd(type).catch(()=>null)}return pgCache[type]}
 async function showAd(type,done_){ // done_(rewarded, shown)
-  if(adBusy)return;adBusy=true;let ended=false,got=false,shown=false,t;
-  const end_=()=>{if(ended)return;ended=true;clearTimeout(t);adBusy=false;delete pgCache[type];try{if(ac&&sound)ac.resume()}catch{}done_(got,shown);setTimeout(()=>pgLoad(type),1500)};
+  if(adBusy)return;adBusy=true;let ended=false,got=false,shown=false,cut=false,t;
+  const away=()=>{if(document.hidden&&shown&&!got)cut=true};document.addEventListener('visibilitychange',away);
+  const end_=()=>{if(ended)return;ended=true;clearTimeout(t);adBusy=false;delete pgCache[type];try{if(ac&&sound)ac.resume()}catch{}document.removeEventListener('visibilitychange',away);done_(got,shown,cut);setTimeout(()=>pgLoad(type),1500)};
   const giveUp=()=>{if(document.hidden){t=setTimeout(giveUp,8000);return}end_()};t=setTimeout(giveUp,8000);toast('Loading ad…');
   try{const a=await pgLoad(type);if(ended)return;if(!a||a.state==='empty'||a.state==='closed')return end_();
     const go=()=>{if(ended||shown)return;if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}clearTimeout(t);shown=true;try{if(ac)ac.suspend()}catch{}try{a.show()}catch{shown=false;end_()}};
@@ -1667,7 +1680,7 @@ function timeAd(){
 function counted(key,go){ // every 3rd tap shows a video ad, then continues
   if(adBusy)return;adSt[key]=(adSt[key]||0)+1;
   if(adSt[key]>=3){saveAdSt();
-    showAd('interstitial',(r,shown)=>{if(shown)adSt[key]=0;saveAdSt();go()})}else{saveAdSt();go()}}
+    showAd('interstitial',(r,shown,cut)=>{if(cut){saveAdSt();return toast('Please watch the full ad to continue')}if(shown)adSt[key]=0;saveAdSt();go()})}else{saveAdSt();go()}}
 
 $('next').onclick=()=>counted('w',()=>play(level+1)); // every 3rd completed level: video ad
 $('retry').onclick=()=>counted('l',()=>play(level,true));
@@ -1699,7 +1712,6 @@ $$('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 $$('.goHome').forEach(b=>b.onclick=backNav);
 
 $('back').onclick=backNav;$('loseBack').onclick=()=>{if(!adBusy)toLevels()};
-$('splash').onclick=begin;$('splash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}};
 $('hint').onclick=useHint;$('adHint').onclick=hintViaAd;const closePrem=()=>{$('premium').hidden=true;resume()};$('premX').onclick=closePrem;$('premium').onclick=e=>{if(e.target===$('premium'))closePrem()};
 $('undo').onclick=()=>{if(!done&&hist.length){tubes=hist.pop();sel=null;moves++;waterDraw()}};
 $('restart').onclick=()=>{ // reopens the SAME level; every 3rd restart opens a pop-under
@@ -2026,7 +2038,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v33', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v34', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);

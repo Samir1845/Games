@@ -1,11 +1,13 @@
 {
- "version": "pm-v33",
- "name": "Offline Popup Update",
+ "version": "pm-v34",
+ "name": "Timer, Ad & Loading Fix",
  "file": "puzzle-master.html",
- "sha256": "f7545f0d260a2264f56df31e539c4c4bcf08e6163dc7267bbd75169feaa555d6",
- "size": 605729,
- "cache": "puzzle-master-pm-v33",
+ "sha256": "08ab779453ef68a348f00ac23b227334455f727abff085fef2d96022dfc30fdd",
+ "size": 606672,
+ "cache": "puzzle-master-pm-v34",
  "notes": [
-  "New No Internet popup in English"
+  "Level timer pauses while you are offline",
+  "Ads closed from recent apps no longer let you continue",
+  "New loading bar; levels start automatically"
  ]
 }

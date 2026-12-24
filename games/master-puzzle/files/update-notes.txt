@@ -1,5 +1,10 @@
 Puzzle Master: Mind Games - Update History
 
+PM-1.0.0.21 - Timer, Ad & Loading Fix
+• The level timer pauses while you are offline.
+• An interrupted video ad no longer lets you continue.
+• New loading bar; levels start automatically.
+
 PM-1.0.0.20 - Offline Popup Update
 • The No Internet popup is now in English.
 
