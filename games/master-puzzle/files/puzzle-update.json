@@ -1,8 +1,8 @@
 {
- "version": "pm-v29",
- "name": "Hint Flow Update",
+ "version": "pm-v30",
+ "name": "Clean Install Update",
  "file": "puzzle-master.html",
- "sha256": "fb364486e4d1268f7f5a7cde019f647ab540680e6a4354232f2d04860c94a6f2",
- "size": 602507,
- "cache": "puzzle-master-pm-v29"
+ "sha256": "671ee98e579702e01837258bfb5b1d2f7ef0069a6015b94a68cc9ff3a5eb0d45",
+ "size": 603253,
+ "cache": "puzzle-master-pm-v30"
 }

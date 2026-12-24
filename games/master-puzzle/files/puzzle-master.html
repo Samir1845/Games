@@ -663,6 +663,14 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #pmUpdateModal #pmuBar{background:linear-gradient(90deg,#22d3ee,#a855f7,#ffce3c)!important}
 #pmUpdateModal .btn{width:100%;border-radius:99px!important;background:linear-gradient(180deg,#ffdd55,#ffa600)!important;color:#2a1000!important;font-weight:900;box-shadow:0 5px 0 #a85f00!important}
 </style>
+<style id="update-done-v30">
+#pmUpdateModal .done :is(.pmu-track,.pmu-progress,.pmu-note){display:none!important}
+#pmUpdateModal .done #pmuStart[hidden]{display:none!important}
+#pmUpdateModal .done .pmu-mark{width:88px;height:88px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#34d399,#059669)!important;box-shadow:0 0 30px #34d399aa;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#pmUpdateModal .done .pmu-mark svg{display:none}
+#pmUpdateModal .done .pmu-mark::after{content:"✓";font-size:3rem;font-weight:900;color:#fff}
+#pmUpdateModal .done #pmuMessage{font-size:1.1rem;font-weight:800}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -2014,7 +2022,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v29', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v30', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2073,7 +2081,8 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       ready=true;busy=false;start.disabled=false;start.textContent='Restart';
       modal.querySelector('.pmu-card').classList.add('done');
       document.getElementById('pmuTitle').textContent='Update complete';
-      message.textContent='Tap Restart to open the new version.';status.textContent='Installed';
+      message.textContent='Installed';note.textContent='';
+      start.hidden=true;setTimeout(function(){message.textContent='Tap Restart to open the new version.';start.hidden=false;},1500);
     }catch(err){
       busy=false;start.disabled=false;
       document.getElementById('pmuTitle').textContent='Update not completed';
