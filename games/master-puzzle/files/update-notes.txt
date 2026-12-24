@@ -1,5 +1,9 @@
 Puzzle Master: Mind Games - Update History
 
+PM-1.0.0.23 - Pause & Ad Warning Update
+• The game timer pauses when you leave the app and resumes when you return.
+• A warning popup appears if you press Back or switch apps during an ad.
+
 PM-1.0.0.22 - Rank Popup & Loading Update
 • Redesigned the rank popup; it shows only that game and its rank icon.
 • Removed the share button from the popup.

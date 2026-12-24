@@ -1,12 +1,12 @@
 {
- "version": "pm-v35",
- "name": "Rank Popup & Loading Update",
+ "version": "pm-v36",
+ "name": "Pause & Ad Warning Update",
  "file": "puzzle-master.html",
- "sha256": "d47f2177de57a2b379cc65725d8f08a620a68c7667ec8375cadd4eaa2d76d8d0",
- "size": 607859,
- "cache": "puzzle-master-pm-v35",
+ "sha256": "da3e65cf9f9541873928b35777ee2bfa7c4132bbf41a6391143ea37c1958c1d0",
+ "size": 609375,
+ "cache": "puzzle-master-pm-v36",
  "notes": [
-  "New rank popup with rank icon for the game you ranked up in",
-  "4-second premium loading screen between levels"
+  "Game timer pauses when you leave the app",
+  "Warning popup if you press Back or switch apps during an ad"
  ]
 }
