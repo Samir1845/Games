@@ -1,5 +1,11 @@
 Puzzle Master: Mind Games - Update History
 
+PM-1.0.0.24 - Ad & Resume Fix
+• Fixed the level closing after a reward ad.
+• An unfinished level is restored if the app reloads.
+• A warning popup appears if the reward ad is not watched fully.
+• The timer pauses properly in Recent apps.
+
 PM-1.0.0.23 - Pause & Ad Warning Update
 • The game timer pauses when you leave the app and resumes when you return.
 • A warning popup appears if you press Back or switch apps during an ad.

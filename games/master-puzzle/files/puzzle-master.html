@@ -932,7 +932,7 @@ const FIRST=['Spark','Neon','Solar','Turbo','Cosmic','Electric','Golden','Thunde
 const PLACE=['Street','Garden','Bridge','Harbor','Tower','Valley','Market','Station','Palace','City'];
 const levelName=l=>FIRST[(l-1)%10]+' '+PLACE[(Math.floor((l-1)/10)+l-1)%10];
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,1800)}
-function stop(){clearInterval(timer);timer=null}
+function stop(){clearInterval(timer);timer=null;lastTick=0}
 let ign=false;const mark=()=>{};
 function guard(){try{if(!(history.state&&history.state.g))history.pushState({g:1},'')}catch{}}
 function ungard(){try{if(history.state&&history.state.g){ign=true;history.back();setTimeout(()=>ign=false,500)}}catch{}}
@@ -947,7 +947,9 @@ function backNav(){
   if(!$('game').hidden)return toLevels();
   if(!$('levels').hidden||!$('page').hidden)return home();
 }
-window.addEventListener('popstate',()=>{if(ign){ign=false;return}
+window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
+  if(adOn||adBusy)return;
+  if(ign){ign=false;return}
   const atHome=!$('home').hidden&&!$('drawer').classList.contains('open');
   if(!$('start').hidden||atHome)return;backNav();if($('home').hidden)guard()});
 function show(id){
@@ -1216,14 +1218,19 @@ function bulbHint(){
 }
 function showTime(){$('tm').textContent=mmss(left);$('tBox').classList.toggle('low',left<=10)}
 function runClock(){end=Date.now()+left*1000;timer=setInterval(tick,250)}
-let netAt=0;
+let netAt=0,away=false,lastTick=0;
+addEventListener('blur',()=>{if(!adBusy){away=true;netSync();saveRun()}});
+['focus','pageshow','pointerdown'].forEach(e=>addEventListener(e,()=>{if(away){away=false;netSync()}},true));
+addEventListener('pagehide',()=>{away=true;netSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)away=false},true);
 function netSync(){
-  if(navigator.onLine===false||document.hidden){if(timer&&!done){netAt=Date.now();stop()}}
+  if(navigator.onLine===false||document.hidden||away){if(timer&&!done){netAt=Date.now();stop()}}
   else if(netAt){end+=Date.now()-netAt;netAt=0;if(!$('game').hidden&&!done&&!pausedAt&&!timer)timer=setInterval(tick,250)}
 }
 document.addEventListener('visibilitychange',netSync);addEventListener('online',netSync);addEventListener('offline',netSync);setInterval(netSync,300);
 function tick(){
   if(done||pausedAt)return;
+  const t=Date.now();if(timer){if(lastTick&&t-lastTick>1500)end+=t-lastTick;lastTick=t} // phone froze the app: do not charge that time
   const n=Math.max(0,Math.ceil((end-Date.now())/1000));if(n===left)return;
   left=n;showTime();if(left<=10&&left>0)beep(700,.05);
   if(!left){done=true;stop();beep(160,.5);$('lose').hidden=false;adSt.l++;saveAdSt();}
@@ -1681,20 +1688,22 @@ let adBusy=false;const pgCache={};
 window.pgAdsCallbacks=window.pgAdsCallbacks||[];
 window.pgAdsCallbacks.push(async()=>{try{await window.pgAds.init({gameId:'puzzle-master'});pgLoad('rewarded');pgLoad('interstitial');}catch{}});
 function pgLoad(type){if(!window.pgAds)return null;if(!pgCache[type]){pgCache[type]=window.pgAds.requestOutOfPageAd(type).catch(()=>null)}return pgCache[type]}
-async function showAd(type,done_){ // done_(rewarded, shown)
+async function showAd(type,done_,onReward){ // done_(rewarded, shown)
   if(adBusy)return;adBusy=true;let ended=false,got=false,shown=false,cut=false,t;
+  if(!adPushed){history.pushState({ad:1},'');adPushed=true}
+  adReward=type==='rewarded';
   const away=()=>{if(document.hidden&&shown&&!got)cut=true};document.addEventListener('visibilitychange',away);
-  const end_=()=>{if(ended)return;ended=true;adGuard(false);if(cut&&!got)adWarn();clearTimeout(t);adBusy=false;delete pgCache[type];try{if(ac&&sound)ac.resume()}catch{}document.removeEventListener('visibilitychange',away);done_(got,shown,cut);setTimeout(()=>pgLoad(type),1500)};
+  const end_=()=>{if(ended)return;ended=true;adReward=false;adGuard(false);if(cut&&!got)adWarn();clearTimeout(t);adBusy=false;delete pgCache[type];try{if(ac&&sound)ac.resume()}catch{}document.removeEventListener('visibilitychange',away);done_(got,shown,cut);setTimeout(()=>pgLoad(type),1500)};
   const giveUp=()=>{if(document.hidden){t=setTimeout(giveUp,8000);return}end_()};t=setTimeout(giveUp,8000);toast('Loading ad…');
   try{const a=await pgLoad(type);if(ended)return;if(!a||a.state==='empty'||a.state==='closed')return end_();
     const go=()=>{if(ended||shown)return;if(document.hidden){document.addEventListener('visibilitychange',go,{once:true});return}clearTimeout(t);shown=true;adGuard(true);try{if(ac)ac.suspend()}catch{}try{a.show()}catch{shown=false;end_()}};
-    a.addEventListener('rewarded',()=>{got=true});a.addEventListener('closed',end_);a.addEventListener('empty',end_);
+    a.addEventListener('rewarded',()=>{if(got||ended)return;got=true;adReward=false;if(onReward)onReward();saveRun()});a.addEventListener('closed',end_);a.addEventListener('empty',end_);
     if(a.state==='ready')go();else a.addEventListener('ready',go)}catch{end_()}
 }
 let adOn=false,adPushed=false,skipPop=false;
 function adWarn(){
   let w=document.getElementById('adWarn');
-  if(!w){w=document.createElement('div');w.id='adWarn';w.innerHTML='<div><b>Ad in progress</b><p>Please don’t press Back or switch apps while an ad is playing.</p><button type="button">OK</button></div>';w.querySelector('button').onclick=()=>w.remove()}
+  if(!w){w=document.createElement('div');w.id='adWarn';w.innerHTML='<div><b>Watch the full ad</b><p>Please view the full reward ad. Don’t press Back or open Recent apps during the ad.</p><button type="button">OK</button></div>';w.querySelector('button').onclick=()=>w.remove()}
   document.documentElement.appendChild(w);
 }
 function adGuard(on){
@@ -1703,17 +1712,18 @@ function adGuard(on){
 }
 addEventListener('popstate',e=>{
   if(skipPop){skipPop=false;e.stopImmediatePropagation();return}
-  if(adOn){e.stopImmediatePropagation();history.pushState({ad:1},'');adWarn()}
+  if(adOn||adBusy){e.stopImmediatePropagation();history.pushState({ad:1},'');adWarn()}
 },true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&adOn)adWarn()});
 const NOAD='Ad is not available right now. Try again in a moment.';
 function hintViaAd(){
   if(adBusy||done)return;if(timer){pausedAt=Date.now();stop()}
-  showAd('rewarded',ok=>{if(!$('premium').hidden)closePrem();resume();
-    if(ok){data.hint.left=Math.min(99,data.hint.left+1);save();hintLabel();toast('+1 hint added')}else toast(NOAD)})}
+  let given=false;const give=()=>{if(given)return;given=true;data.hint.left=Math.min(99,data.hint.left+1);save();hintLabel()};
+  showAd('rewarded',(ok,shown)=>{if(!$('premium').hidden)closePrem();resume();
+    if(ok){give();toast('+1 hint added')}else if(shown)adWarn();else toast(NOAD);saveRun()},give);saveRun()}
 function timeAd(){
   if(adBusy||$('lose').hidden)return;
-  showAd('rewarded',ok=>{if(!ok)return toast(NOAD);$('lose').hidden=true;done=false;left=15;showTime();runClock();toast('+15 seconds added')})}
+  showAd('rewarded',(ok,shown)=>{bonusTime=false;if(!ok){if(shown)adWarn();else toast(NOAD);return}$('lose').hidden=true;done=false;left=15;showTime();runClock();saveRun();toast('+15 seconds added')},()=>{bonusTime=true});saveRun()}
 function counted(key,go){ // every 3rd tap shows a video ad, then continues
   if(adBusy)return;adSt[key]=(adSt[key]||0)+1;
   if(adSt[key]>=3){saveAdSt();
@@ -1769,9 +1779,50 @@ const BOOT_MSG=['Warming up the bulb\u2026','Connecting the wires\u2026','Mixing
 let bootLast=-1;
 function bootUi(p){const m=p>=100?4:Math.min(3,Math.floor(p/25));if(m!==bootLast){bootLast=m;$('bootMsg').textContent=BOOT_MSG[m]}const pb=$('boot').querySelector('.bbar');if(pb)pb.setAttribute('aria-valuenow',p)}
 bootUi(0);
-let bootFin=false;const bootFinish=()=>{if(bootFin)return;bootFin=true;const b=$('boot');if(!b){bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});return}b.classList.add('done');b.setAttribute('aria-busy','false');
+let bootFin=false;const bootFinish=()=>{if(bootFin)return;bootFin=true;setTimeout(resumeRun,0);const b=$('boot');if(!b){bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});return}b.classList.add('done');b.setAttribute('aria-busy','false');
   setTimeout(()=>{b.remove();bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});['keydown','keyup','keypress'].forEach(n=>document.removeEventListener(n,bootStop,true))},380)
   try{document.querySelector('main').focus({preventScroll:true})}catch{}};
+/* ===== running level survives a reload (ad, Recent apps, phone closing the page) ===== */
+const RUN='puzzleMaster_run';let adReward=false,bonusTime=false,runOn=false;
+function saveRun(){
+  if(!runOn)return;
+  try{
+    if($('game').hidden)return localStorage.removeItem(RUN);
+    const r={g:gid,l:level,t:Date.now()};
+    if(!$('win').hidden){if(!adBusy)return localStorage.removeItem(RUN);r.l=Math.min(level+1,TOTAL);r.fresh=1}
+    else if(!$('splash').hidden)r.fresh=1;
+    else{
+      const lost=!$('lose').hidden&&!bonusTime;
+      if(done&&!lost&&!bonusTime)return localStorage.removeItem(RUN);
+      Object.assign(r,{left:bonusTime?15:left,moves,used,lost,ad:adReward});
+      if(gid==='bulb')Object.assign(r,{cur,turns});
+      else if(gid==='water')Object.assign(r,{tubes,hist,lastHint});
+      else Object.assign(r,{letters,fill,found:[...found],extra:[...bonusFound],shown:Object.entries(shown).map(([k,v])=>[k,[...v]])});
+    }
+    localStorage.setItem(RUN,JSON.stringify(r));
+  }catch{}
+}
+function resumeRun(){
+  try{
+    const r=JSON.parse(localStorage.getItem(RUN));
+    if(r&&data.name&&GAMES[r.g]&&Date.now()-r.t<18e5&&r.l>=1&&r.l<=Math.min(TOTAL,data.g[r.g].done+1)){
+      gid=r.g;play(r.l,true);
+      if(!r.fresh){
+        moves=r.moves|0;used=r.used|0;
+        if(gid==='bulb'){r.turns.forEach((n,i)=>{turns[i]=n;cur[i]=r.cur[i];els[i].querySelector('.wire').style.transform=`rotate(${n*90}deg)`});bulbPaint()}
+        else if(gid==='water'){tubes=r.tubes;hist=r.hist;lastHint=r.lastHint;sel=null;waterDraw()}
+        else{letters=r.letters;fill=r.fill;found=new Set(r.found);bonusFound=new Set(r.extra);shown={};r.shown.forEach(([k,v])=>shown[k]=new Set(v));pick=[];wheel();slots()}
+        stop();left=r.left|0;showTime();
+        if(r.lost){done=true;$('lose').hidden=false}else runClock();
+        if(r.ad)adWarn();
+      }
+    }
+  }catch{try{localStorage.removeItem(RUN)}catch{}}
+  runOn=true;saveRun();
+}
+setInterval(saveRun,500);
+['pagehide','blur','freeze'].forEach(e=>addEventListener(e,saveRun));
+document.addEventListener('visibilitychange',saveRun);
 loader($('bootBar'),$('bootPct'),2400,bootFinish,p=>{bootUi(p)});setTimeout(bootFinish,5000); // timers still run if the browser pauses animation frames (background tab)
 /* ===== sound off whenever the app is in recents, minimised or the screen is off ===== */
 (function(){
@@ -2075,7 +2126,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v36', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v37', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);

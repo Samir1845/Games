@@ -1,12 +1,13 @@
 {
- "version": "pm-v36",
- "name": "Pause & Ad Warning Update",
+ "version": "pm-v37",
+ "name": "Ad & Resume Fix",
  "file": "puzzle-master.html",
- "sha256": "da3e65cf9f9541873928b35777ee2bfa7c4132bbf41a6391143ea37c1958c1d0",
- "size": 609375,
- "cache": "puzzle-master-pm-v36",
+ "sha256": "5610d736df07460c1b037b88f99847cd1f6a27f2a602ffaf7fa65d595b7cdf78",
+ "size": 612480,
+ "cache": "puzzle-master-pm-v37",
  "notes": [
-  "Game timer pauses when you leave the app",
-  "Warning popup if you press Back or switch apps during an ad"
+  "Your level stays as it was after an ad or Recent apps",
+  "Hint is given only after the full reward ad",
+  "Timer pauses properly in Recent apps"
  ]
 }
