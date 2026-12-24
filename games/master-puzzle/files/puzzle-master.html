@@ -2026,7 +2026,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v31', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v33', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2112,6 +2112,21 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
 document.addEventListener('click',function(e){if(!e.target.closest('#menuBtn'))return;
   var top=function(){var d=document.getElementById('drawer');[d].concat([].slice.call(d.querySelectorAll('*'))).forEach(function(n){if(n.scrollTop)n.scrollTop=0;});};
   top();requestAnimationFrame(top);setTimeout(top,120);},true);
+</script>
+<style>
+#netBlock{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;background:#07031fe0;backdrop-filter:blur(12px);touch-action:none}
+#netBlock[hidden]{display:none}
+#netBlock .nc{width:100%;max-width:330px;padding:28px 22px;text-align:center;border-radius:30px;background:linear-gradient(165deg,#3f179b,#150750);border:2px solid #ffffff33;box-shadow:0 24px 60px #000a,0 0 40px #a855f755;color:#fff}
+#netBlock .ni{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff7a59,#e83e8c);box-shadow:0 0 0 10px #e83e8c22}
+#netBlock h2{margin:0 0 8px;font-size:1.4rem}#netBlock p{margin:0 0 18px;line-height:1.5;color:#d9d2ff}
+#netBlock button{width:100%;border:0;border-radius:99px;padding:14px;font:900 1rem inherit;font-family:inherit;color:#2a1000;background:linear-gradient(180deg,#ffdd55,#ffa600);box-shadow:0 5px 0 #a85f00}
+html:has(#netBlock:not([hidden])),html:has(#netBlock:not([hidden])) :is(body,main){overflow:hidden!important}
+</style>
+<div id="netBlock" role="alertdialog" aria-modal="true" aria-labelledby="netTitle" hidden><div class="nc"><div class="ni"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 20h.01M3 3l18 18"/></svg></div><h2 id="netTitle">No Internet Connection</h2><p>You’re offline. Turn on mobile data or Wi-Fi and the game will return automatically.</p><button type="button" id="netRetry">Try again</button></div></div>
+<script>
+(function(){var b=document.getElementById('netBlock');function check(){b.hidden=navigator.onLine!==false;}
+addEventListener('online',check);addEventListener('offline',check);document.addEventListener('visibilitychange',check);setInterval(check,3000);
+document.getElementById('netRetry').onclick=check;check();})();
 </script>
 </body>
 </html>
