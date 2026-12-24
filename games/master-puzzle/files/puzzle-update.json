@@ -1,8 +1,8 @@
 {
- "version": "pm-v26",
- "name": "Premium Rank Update",
+ "version": "pm-v28",
+ "name": "Premium Splash Update",
  "file": "puzzle-master.html",
- "sha256": "5707bee2420aaffc823ab1508e40cff961e4c6914f5c2149e0f93f3f58b57cbc",
- "size": 598823,
- "cache": "puzzle-master-pm-v26"
+ "sha256": "eaa8764022486ecf23196aa1c174e44a3ae03eea84d028fce724f88022fae683",
+ "size": 602552,
+ "cache": "puzzle-master-pm-v28"
 }

@@ -634,6 +634,35 @@ html:not(.wide) #game #board.word #wheel{width:clamp(230px,calc(100dvh - 415px),
 #cheer .ic svg{width:150px;height:150px;filter:drop-shadow(0 0 16px #ffd75eaa)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
+<style id="compact-v27">
+#levels #gTitle{font-size:1.6rem!important;margin:0!important;line-height:1.2!important}
+#levels #count{font-size:.85rem!important;margin:2px 0 8px!important}
+#levels #chTabs{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px!important;margin:0!important;width:100%}
+#levels #chTabs .tab{min-width:0!important;padding:8px 0!important;font-size:.8rem!important;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:2px}
+#levels #chTabs .tab svg{width:11px;height:11px}
+#levels #chTitle{font-size:.9rem!important;margin:9px 0 6px!important;white-space:nowrap}
+#levels #pgTabs{margin:0 0 8px!important;gap:8px!important}
+#levels #pgTabs .tab{padding:6px 16px!important;font-size:.82rem!important}
+#home :has(>.lb-home-crown){margin-top:36px!important}
+#seo{margin-top:92px!important}
+</style>
+<style id="premium-v28">
+#psplash{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;text-align:center;background:radial-gradient(circle,#2d1470,#07031f 70%);touch-action:none}
+#psplash .rays{position:absolute;width:180vmax;height:180vmax;background:repeating-conic-gradient(var(--c) 0 6deg,transparent 6deg 20deg);opacity:.13;animation:spin 9s linear infinite}
+#psplash .lg,#psplash small,#psplash h2{position:relative}
+#psplash .lg{width:min(68vw,270px);filter:drop-shadow(0 0 28px var(--c));animation:zoom .9s cubic-bezier(.2,1.6,.4,1)}
+#psplash small{letter-spacing:.22em;color:#ffd75e;font-weight:800}
+#psplash h2{font-size:2rem;color:#fff;margin:0;text-shadow:0 0 22px var(--c);animation:rise .7s .5s both}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes zoom{from{transform:scale(0) rotate(-35deg);opacity:0}}@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.premiumrank{border-radius:20px!important;border:1.5px solid #ffffff33!important;background:linear-gradient(135deg,#35148299,#140a45cc)!important;box-shadow:0 6px 0 #0005!important}
+.premiumrank.unlocked{border-color:#ffd75e!important;box-shadow:0 0 18px #ffc93366,0 6px 0 #0005!important}
+html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash) :is(body,main){overflow:hidden!important;overscroll-behavior:none}
+#pmUpdateModal{touch-action:none;background:#07031fd9!important;backdrop-filter:blur(10px);align-items:center;justify-content:center}
+#pmUpdateModal .pmu-card{border-radius:28px!important;border:2px solid #ffce3c!important;background:linear-gradient(165deg,#3f179b,#150750)!important;box-shadow:0 0 50px #a855f788!important}
+#pmUpdateModal .pmu-track{height:12px;border-radius:99px;overflow:hidden;background:#ffffff22}
+#pmUpdateModal #pmuBar{background:linear-gradient(90deg,#22d3ee,#a855f7,#ffce3c)!important}
+#pmUpdateModal .btn{width:100%;border-radius:99px!important;background:linear-gradient(180deg,#ffdd55,#ffa600)!important;color:#2a1000!important;font-weight:900;box-shadow:0 5px 0 #a85f00!important}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -1021,7 +1050,13 @@ try{const o=JSON.parse(localStorage.getItem(GPK));if(o){adSt.w=Math.max(0,o.w|0)
 const saveAdSt=()=>{try{localStorage.setItem(GPK,JSON.stringify(adSt))}catch{}};
 const winCounted=new Set(); // each level counts once per session towards the interstitial
 const CHAPTERS=['Spark Meadows','Neon Harbor','Crystal Peaks','Shadow Citadel','Legend Throne'];
+function premiumSplash(i,next){
+  const d=document.createElement('div');d.id='psplash';d.style.setProperty('--c',PREMIUM_RANKS[i][2]);
+  d.innerHTML=`<div class="rays"></div><div class="lg">${premiumBadge(i)}</div><small>PREMIUM RANK UNLOCKED</small><h2>${PREMIUM_RANKS[i][0]}</h2>`;
+  document.body.appendChild(d);[523,784,1047,1319].forEach((f,k)=>beep(f,.25,k*.16));setTimeout(()=>{d.remove();next()},3000);
+}
 function celebrate(o){
+  if(o.premium>=0){premiumSplash(o.premium,()=>{if(o.chapter||o.rank>=0)celebrate({chapter:o.chapter,rank:o.rank,premium:-1})});return}
   const pr=o.premium,cur=pr>=0?PREMIUM_RANKS[pr][0]:o.rank>=0?RANKS[o.rank][0]:'';
   const icon=pr>=0?premiumBadge(pr):o.rank>=0?badge(o.rank):'';
   const nx=o.rank>=0?o.rank+1:rankOf(data.g[gid].done)+1;
@@ -1534,7 +1569,7 @@ const PAGES={
     const premium=minDone(),pr=premiumRankOf(premium);
     const premiumRows=PREMIUM_RANKS.map((r,i)=>`<div class="premiumrank ${premium>=r[1]?'unlocked':''}">${premiumBadge(i)}<div><b>${r[0]}</b><small>${r[1]}+ levels in each game · ${premium>=r[1]?'UNLOCKED':'LOCKED'}</small></div><span>${premium>=r[1]?'✓':'🔒'}</span></div>`).join('');
     const normal=RANKS.slice(1).map((r,i)=>`<div class="normalrank"><svg viewBox="0 0 100 100">${badge(i+1)}</svg><div><b>${r[0]}</b><small>${r[1]}+ levels in any one game</small></div></div>`).join('');
-    return `<div class="ranks-page"><div class="ranks-hero"><small>YOUR RANK PROGRESS</small><h2>Rank Hall</h2><p>Individual ranks are earned separately in each game. The highest one shows with your name. Premium ranks unlock at 100, 200, 300, 400 and 450 levels in all three games.</p></div><h3>Individual ranks</h3><div class="normalranks">${normal}</div><h3>Premium global ranks</h3><div class="premium-summary">${pr>=0?`<b>${PREMIUM_RANKS[pr][0]}</b>`:'No premium rank yet'}<small>${premium}/450 levels in every game</small><div class="rankmeter"><i style="width:${Math.min(100,premium/450*100)}%"></i></div></div>${premiumRows}</div>`
+    return `<div class="ranks-page"><div class="ranks-hero"><small>YOUR RANK PROGRESS</small><h2>Rank Hall</h2><p>Individual ranks are earned separately in each game. The highest one shows with your name. Premium ranks unlock at 100, 200, 300, 400 and 450 levels in all three games.</p></div><h3>Individual ranks</h3><div class="normalranks">${normal}</div><h3>Premium global ranks</h3><div class="premium-summary">${pr>=0?`<b>✦ ${PREMIUM_RANKS[pr][0]}</b>`:'<b>No premium rank yet</b>'}<small>${PREMIUM_RANKS[pr+1]?`Next: ${PREMIUM_RANKS[pr+1][0]} · ${premium}/${PREMIUM_RANKS[pr+1][1]} levels in every game`:'All 5 premium ranks unlocked!'}</small><div class="rankmeter"><i style="width:${Math.min(100,premium/(PREMIUM_RANKS[pr+1]||PREMIUM_RANKS[pr])[1]*100)}%"></i></div></div>${premiumRows}</div>`
   }],
   about:['About Us',()=>`<div class="dhero"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><small>Our story</small><p>A friendly puzzle home made by one person who loves clever little games.</p><em>Last updated: December 2026</em></div><div class="sec"><span class="num">1</span><div><h3>Hello, and welcome</h3><p>Puzzle Master: Mind Games started as a simple idea: a small, friendly place where anyone can sit down for five minutes, solve a few puzzles and feel a little sharper afterwards. It is made by one person, <b>Samir Ahmad Ganie</b>, and it is built to feel calm, colorful and fair.</p></div></div><div class="sec"><span class="num">2</span><div><h3>Three games, one home</h3><p>We bundled three very different brain games so you never get bored.</p><ul><li><b>Power Connect</b>: rotate wires until every bulb lights up. It trains planning and spatial thinking.</li><li><b>Color Pour</b>: pour water between tubes until every tube holds a single color. It rewards patience and foresight.</li><li><b>Word Swipe</b>: slide across the letter wheel to build words. It stretches vocabulary and quick pattern spotting.</li></ul></div></div><div class="sec"><span class="num">3</span><div><h3>500 levels each, 1,500 in total</h3><p>Every game has 500 levels split into five chapters of 100. Chapter 1 is open from the start, and finishing a chapter unlocks the next one. Early levels are gentle so you can learn the rules. Later grids get bigger, colors multiply and words get longer.</p></div></div><div class="sec"><span class="num">4</span><div><h3>Stars, ranks and progress</h3><p>Each level gives you up to three stars, depending on how cleanly you solve it. As you finish more levels you climb a rank ladder, from Bronze and Silver up to Gold, Platinum, Diamond and beyond. Your profile shows exactly where you stand in each game.</p></div></div><div class="sec"><span class="num">5</span><div><h3>Daily hints, shared fairly</h3><p>Everyone gets 3 free hints. They are shared across all three games, and they refill 24 hours after you use your first one. Hints are there to unstick you, not to play the game for you, so using one lowers your star score a little.</p></div></div><div class="sec"><span class="num">6</span><div><h3>Design that respects you</h3><p>We chose bright colors, big tap targets and short loading times. There is no account to create and no password to remember. Just type your name and play. The game works on phones, tablets and computers, straight from the browser.</p></div></div><div class="sec"><span class="num">7</span><div><h3>Our promise</h3><p>We will keep Puzzle Master: Mind Games free to play, keep the puzzles fair, and keep improving it with new ideas from players like you. Honest feedback is the best gift you can give us.</p></div></div><div class="sec"><span class="num">8</span><div><h3>Say hello</h3><p>Found a bug? Have a level idea or a word we missed? Open the Contact Us page and send a message by email or WhatsApp. A real person reads every one.</p></div></div>`],
   contact:['Contact Us',()=>`<p>Questions, ideas or problems? Send a message.</p>
@@ -1979,7 +2014,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v26', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v28', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
