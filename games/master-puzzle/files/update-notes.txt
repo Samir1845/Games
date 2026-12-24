@@ -1,0 +1,13 @@
+Puzzle Master PM-1.0.0.18 - Big Rank & Design Update
+
+• Word Swipe ab ek screen par fit, saare buttons bina scroll ke
+• 0 level par progress bar bilkul khali
+• Home screen aur Levels screen ka saaf, compact design
+• Chapter complete aur naye rank par Congratulations popup, share ke saath
+• 5 premium ranks: har game mein 100, 200, 300, 400 aur 450 levels
+• Premium unlock par 3 second ka animated splash aur naye icons
+• Highest game rank aur premium rank naam ke saath
+• Word Swipe: behtar words, meanings aur sahi word matching
+• Color Pour ke bright colors; rank ke saath toughness
+• Hint tile ab lock nahi hoti; Power Connect grid thoda jaldi badi
+• Modern update popup: Installed ke baad Restart

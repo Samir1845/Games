@@ -671,6 +671,10 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #pmUpdateModal .done .pmu-mark::after{content:"✓";font-size:3rem;font-weight:900;color:#fff}
 #pmUpdateModal .done #pmuMessage{font-size:1.1rem;font-weight:800}
 </style>
+<style id="notes-v31">
+#pmuList{max-height:28vh;overflow:auto;text-align:left;font-size:.82rem;line-height:1.35;margin:6px 0;padding-left:20px;touch-action:pan-y}
+#pmUpdateModal .done #pmuList{display:none}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
@@ -2022,7 +2026,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v30', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v31', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2048,6 +2052,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       if(!r.ok) return;
       var x=await r.json(); if(!validManifest(x)||tried(x.version)) return;
       info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+' ('+(x.size/1024).toFixed(0)+' KB)';
+      if(Array.isArray(x.notes)){var ul=document.getElementById('pmuList')||document.createElement('ul');ul.id='pmuList';ul.textContent='';x.notes.slice(0,15).forEach(function(n){var li=document.createElement('li');li.textContent=String(n).slice(0,120);ul.appendChild(li);});message.after(ul);}
       showWhenFree();
     }catch(e){/* Offline or unsupported: game continues normally. */}
   }

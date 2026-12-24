@@ -1,8 +1,21 @@
 {
- "version": "pm-v30",
- "name": "Clean Install Update",
+ "version": "pm-v31",
+ "name": "Big Rank & Design Update",
  "file": "puzzle-master.html",
- "sha256": "671ee98e579702e01837258bfb5b1d2f7ef0069a6015b94a68cc9ff3a5eb0d45",
- "size": 603253,
- "cache": "puzzle-master-pm-v30"
+ "sha256": "13bace3a44f1913cc8d6bd06a3b0c05518be4de42e92786ac38647aabb43aea9",
+ "size": 603764,
+ "cache": "puzzle-master-pm-v31",
+ "notes": [
+  "Word Swipe ab ek screen par fit, saare buttons bina scroll ke",
+  "0 level par progress bar bilkul khali",
+  "Home screen aur Levels screen ka saaf, compact design",
+  "Chapter complete aur naye rank par Congratulations popup, share ke saath",
+  "5 premium ranks: har game mein 100, 200, 300, 400 aur 450 levels",
+  "Premium unlock par 3 second ka animated splash aur naye icons",
+  "Highest game rank aur premium rank naam ke saath",
+  "Word Swipe: behtar words, meanings aur sahi word matching",
+  "Color Pour ke bright colors; rank ke saath toughness",
+  "Hint tile ab lock nahi hoti; Power Connect grid thoda jaldi badi",
+  "Modern update popup: Installed ke baad Restart"
+ ]
 }
