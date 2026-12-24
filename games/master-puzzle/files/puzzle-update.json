@@ -1,12 +1,11 @@
 {
- "version": "pm-v45",
- "name": "High design",
+ "version": "pm-v46",
+ "name": "Great update",
  "file": "puzzle-master.html",
- "sha256": "121437baee0f9c26c9aa7231192675d2c58c6e9bc0e686f4411104335de10508",
- "size": 612786,
- "cache": "puzzle-master-pm-v45",
+ "sha256": "836cea9745cf4ac717d185031b94b07b12e8774fe63bc353a466e02fb515d421",
+ "size": 615505,
+ "cache": "puzzle-master-pm-v46",
  "notes": [
-  "Add data base feature",
-  "Add column"
+  "Fix bugs"
  ]
 }

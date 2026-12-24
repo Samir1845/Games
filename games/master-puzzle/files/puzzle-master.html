@@ -972,12 +972,17 @@ function show(id){
   ['win','lose','premium','splash','shareSheet','restoreModal','xferModal','nameModal'].forEach(s=>$(s).hidden=true);
   $('drawer').classList.remove('open');$('seo').hidden=!(id==='start'||id==='home');if(id!=='start'&&id!=='home')guard();scrollMain(0);
 }
+function rankDuo(pm,rk){
+  const chip=(cls,col,icon,txt)=>`<span class="rchip ${cls}" style="--rc:${col}"><i>${icon}</i><em>${txt}</em></span>`;
+  return `<span class="rduo">`+(pm>=0?chip('rp',PREMIUM_RANKS[pm][2],premiumBadge(pm),PREMIUM_RANKS[pm][0]):'')+chip('rg',RANKS[rk][2],`<svg viewBox="0 0 100 100">${badge(rk)}</svg>`,RANKS[rk][0]+' rank')+`</span>`;
+}
 function names(){
   $$('.pname').forEach(e=>e.textContent=data.name);
   const rk=overall(),pm=myPrem();$('mRank').textContent=RANKS[rk][0]+' rank'+(pm>=0?' · ✦ '+PREMIUM_RANKS[pm][0]:'');
   $$('#home .who,#drawer .mhead').forEach(h=>{let c=h.querySelector('.prem');if(!c){c=document.createElement('i');c.className='prem';h.querySelector('.pname').before(c)}c.innerHTML=pm>=0?premiumBadge(pm):'';c.hidden=pm<0;c.title=pm>=0?PREMIUM_RANKS[pm][0]:''});
   const sub=(pm>=0?'✦ '+PREMIUM_RANKS[pm][0]+'\n':'')+RANKS[rk][0]+' rank';$('mRank').textContent=sub;
   $$('.pname').forEach(e=>{if(e.closest('#premium,#drawer'))return;e.dataset.sub=sub;if(e.closest('#home'))return;let c=e.parentNode.querySelector(':scope>.prem');if(!c){c=document.createElement('i');c.className='prem big';e.before(c)}c.innerHTML=pm>=0?premiumBadge(pm):'';c.hidden=pm<0});$$('.av').forEach(e=>e.dataset.r!==String(rk)&&(e.dataset.r=rk,e.innerHTML=`<svg viewBox="0 0 100 100" style="width:100%;height:100%">${badge(rk)}</svg>`));
+  $$('#home .who,#drawer .mhead').forEach(h=>{h.querySelector('.rduo')?.remove();h.insertAdjacentHTML('beforeend',rankDuo(pm,rk))});
 }
 const leave=()=>{stop();done=true};
 const RANKS=[['Unranked',0,'#9a97b5'],['Bronze',0,'#e0924a'],['Silver',10,'#c8cfdd'],['Gold',25,'#ffc933'],['Platinum',50,'#6fe3e0'],['Diamond',100,'#59a8ff'],['Crown',150,'#ff8a3d'],['Ace',200,'#ff4d8d'],['Ace Master',250,'#b455ff'],['Ace Dominator',300,'#ff3b30'],['Conqueror 👑',375,'#ffd700'],['Shadow Monarch 🖤👑',450,'#a78bfa']];
@@ -1676,7 +1681,7 @@ function renderLeaderboardRows(rows){
   if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="lb-empty">🏆<br><b>No players yet</b><br>Be among the first to join this weekly competition.</div>';return;}
   const ranked=rows.map(x=>({x,r:lbPlayerRank(x)})).sort((a,b)=>b.r.premium-a.r.premium||b.r.best-a.r.best||b.r.combined-a.r.combined||(Number(b.x.stars)||0)-(Number(a.x.stars)||0));
   const safeName=x=>String(x.name||'Player').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const award=(entry,pos)=>{const {x,r}=entry,rankText=r.premium>=0?`✦ ${r.label}`:r.label;return `<div class="lb-award ${pos===1?'first':pos===2?'second':'third'}"><span class="lb-top">${LB_WINGS}<span class="lb-place">${pos}</span></span>${LB_LAUREL('l')}${LB_LAUREL('r')}<img class="lb-avatar" src="${LB_AVATARS[pos-1]}" alt="" aria-hidden="true"><b class="lb-award-name">${safeName(x)}</b><span class="lb-badge">${r.icon}<span style="color:${r.color}">${rankText}</span></span><span class="lb-levelchip">Level ${r.level}</span><span class="lb-stars">★ ${Number(x.stars)||0}</span></div>`};
+  const award=(entry,pos)=>{const {x,r}=entry,rankText=r.premium>=0?`✦ ${r.label}`:r.label;return `<div class="lb-award ${pos===1?'first':pos===2?'second':'third'}"><span class="lb-top">${LB_WINGS}<span class="lb-place">${pos}</span></span>${LB_LAUREL('l')}${LB_LAUREL('r')}<img class="lb-avatar" src="${LB_AVATARS[pos-1]}" alt="" aria-hidden="true"><b class="lb-award-name">${safeName(x)}</b>${rankDuo(r.premium,r.best)}<span class="lb-levelchip">Level ${r.level}</span><span class="lb-stars">★ ${Number(x.stars)||0}</span></div>`};
   const podium=ranked.slice(0,3),rest=ranked.slice(3,10);
   const podiumHtml=podium.length?`<div class="lb-podium">${podium[1]?award(podium[1],2):''}${podium[0]?award(podium[0],1):''}${podium[2]?award(podium[2],3):''}</div>`:'';
   const restHtml=rest.map((entry,j)=>{const {x,r}=entry,i=j+3,safe=safeName(x),details=[['Power Connect',r.levels[0]],['Color Pour',r.levels[1]],['Word Swipe',r.levels[2]]],logo=LB_PLAYER_LOGOS[j%LB_PLAYER_LOGOS.length];return `<div><div class="lb-row"><span class="lb-pos">${i+1}</span><img class="lb-player-logo" src="${logo}" alt="" aria-hidden="true"><div class="lb-person"><b>${safe}</b><span class="lb-rankname" style="color:${r.color}">${r.premium>=0?'✦ ':''}${r.label}</span><br><button class="lb-view" data-lb-view="${i}">＋ View Levels</button></div><span class="lb-rankicon">${r.icon}</span><span class="lb-stars">${Number(x.stars)||0} ★</span></div><div class="lb-details" id="lbDetail${i}">${details.map(d=>`<div><span>${d[0]}</span><b>${Number(d[1])||0} levels</b></div>`).join('')}</div></div>`}).join('');
@@ -2145,7 +2150,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v45', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v46', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2244,5 +2249,28 @@ html:has(#netBlock:not([hidden])),html:has(#netBlock:not([hidden])) :is(body,mai
 addEventListener('online',check);addEventListener('offline',check);document.addEventListener('visibilitychange',check);setInterval(check,3000);
 document.getElementById('netRetry').onclick=check;check();})();
 </script>
+<style id="rank-duo">
+.rduo{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}
+.rchip{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid var(--rc);background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 34%,#140a38),#140a38 85%);box-shadow:inset 0 1px 0 #ffffff26,0 0 9px color-mix(in srgb,var(--rc) 35%,transparent)}
+.rchip i{display:flex;flex:none;width:22px;height:22px}
+.rchip i svg{width:100%!important;height:100%!important;max-width:none!important}
+.rchip em{font-style:normal;font-weight:900;font-size:.74rem;line-height:1.15;color:#fff;text-align:left;white-space:normal;min-width:0}
+.rchip.rp{border-width:1.5px}
+.rchip.rp em{color:#ffe38a}
+#home .who .prem,#drawer .mhead .prem,#home .who .pname::after,#drawer .mhead .mwho #mRank{display:none!important}
+#home header .who,#home .who{border-radius:22px!important;display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:9px!important;row-gap:4px!important;align-items:center!important;height:auto!important;min-height:0!important;width:auto!important;max-width:none!important;flex:1 1 0!important;min-width:0!important;margin:0 8px!important;padding:8px 10px!important;border-radius:22px!important;overflow:visible!important}
+#home .who .avatar{grid-column:1;grid-row:1/3;width:44px!important;height:44px!important}
+#home .who .pname{grid-column:2;grid-row:1;width:100%!important;max-width:none!important;text-align:left!important;font-size:1rem!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#home .who .rduo{grid-column:2;grid-row:2;gap:3px}
+#home .who .rchip i{width:18px;height:18px}
+#home .who .rchip em{font-size:.66rem}
+#drawer .mhead .rduo{grid-column:1/-1;margin-top:3px}
+#drawer .mhead .rchip i{width:26px;height:26px}
+#drawer .mhead .rchip em{font-size:.8rem}
+.lb-award .rduo{margin:7px 0 0;gap:4px}
+.lb-award .rchip{justify-content:center;gap:3px;padding:3px 4px;border-radius:11px}
+.lb-award .rchip i{width:17px;height:17px}
+.lb-award .rchip em{font-size:.6rem;text-align:center}
+</style>
 </body>
 </html>
