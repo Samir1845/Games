@@ -1,11 +1,11 @@
 {
- "version": "pm-v48",
- "name": "Larest",
+ "version": "pm-v49",
+ "name": "Latest upadte",
  "file": "puzzle-master.html",
- "sha256": "238390172ac34b416c2a06bddc3babcbad775b98c91ae358c30e6b543db3bda3",
- "size": 626178,
- "cache": "puzzle-master-pm-v48",
+ "sha256": "97f0928e347e002ed4ecd99270601a662fc522f8acaf7e7b78f89777f208808a",
+ "size": 628139,
+ "cache": "puzzle-master-pm-v49",
  "notes": [
-  "✋"
+  "Fix bugs"
  ]
 }
