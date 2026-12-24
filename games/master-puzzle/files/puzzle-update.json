@@ -1,8 +1,8 @@
 {
- "version": "pm-v20",
- "name": "New rank icons",
+ "version": "pm-v26",
+ "name": "Premium Rank Update",
  "file": "puzzle-master.html",
- "sha256": "329b6c79754ca1bb38915fdcc656e574d79605883ec66d0f4a35d8f31f6c91e4",
- "size": 425273,
- "cache": "puzzle-master-pm-v20"
+ "sha256": "5707bee2420aaffc823ab1508e40cff961e4c6914f5c2149e0f93f3f58b57cbc",
+ "size": 598823,
+ "cache": "puzzle-master-pm-v26"
 }
