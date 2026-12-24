@@ -711,8 +711,8 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
 </style>
 </head>
 <body>
-<div id="pmMaintenance" role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
- <div class="pm-mcard"><div class="pm-micon" id="pmMaintenanceIcon">⚙️</div><h2 id="pmMaintenanceTitle">Checking game status</h2><p id="pmMaintenanceMessage">Please wait while we connect to the game server.</p><button id="pmMaintenanceRetry" type="button" hidden>Try again</button></div>
+<div id="pmMaintenance" hidden role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
+ <div class="pm-mcard"><div class="pm-micon" id="pmMaintenanceIcon">⚙️</div><h2 id="pmMaintenanceTitle"></h2><p id="pmMaintenanceMessage"></p><button id="pmMaintenanceRetry" type="button" hidden>Try again</button></div>
 </div>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1503,11 +1503,13 @@ function freshAfterRemoval(){
   data.name='';data.uid=newUid();data.nameAt=0;data.adm=0;data.fix=null;data.g={bulb:{done:0,stars:{}},water:{done:0,stars:{}},word:{done:0,stars:{}}};data.hint={left:3,resetAt:0};data.bkAt=0;data.bkCode='';data.bkK='';data.bkF='';data.bkU=0;data.rel='';data.used=[];save();synced='';lbLastPayload='';
 }
 function applyBk(k,at){ // backup rules always follow the server (admin allow / block / cancel)
-  if(!k||(data.bkAt||0)>at)return;
-  const was=JSON.stringify([data.bkAt,data.bkCode,data.srvB,data.srvR]);
+  if(!k)return;if(k.unlock)lockClear();if((data.bkAt||0)>at)return;
+  const was=JSON.stringify([data.bkAt,data.bkCode,data.srvB,data.srvR,data.nameAt]);
+  if(k.name===data.name)data.nameAt=k.nameAt;
   data.bkAt=k.allowed?0:k.codeAt;data.srvB=k.backupUntil;data.srvR=k.restoreUntil;
   if(data.bkCode&&data.bkK!==k.open){data.bkCode='';data.bkK=''}
-  if(was!==JSON.stringify([data.bkAt,data.bkCode,data.srvB,data.srvR]))save()}
+  if(was!==JSON.stringify([data.bkAt,data.bkCode,data.srvB,data.srvR,data.nameAt])){save();
+    const p=document.querySelector('.bkp');if(p&&p.offsetParent&&![...p.querySelectorAll('input,textarea')].some(e=>e.value))page('backup')}}
 async function checkAdminControl(){
   if(document.hidden&&accessChecked)return !accessBlocked;
   if(accessCheckBusy||!navigator.onLine||!data.uid)return !accessBlocked;
@@ -1861,7 +1863,7 @@ const BOOT_MSG=['Warming up the bulb\u2026','Connecting the wires\u2026','Mixing
 let bootLast=-1;
 function bootUi(p){const m=p>=100?4:Math.min(3,Math.floor(p/25));if(m!==bootLast){bootLast=m;$('bootMsg').textContent=BOOT_MSG[m]}const pb=$('boot').querySelector('.bbar');if(pb)pb.setAttribute('aria-valuenow',p)}
 bootUi(0);
-let bootFin=false;const bootT=Date.now(),bootFinish=()=>{if(bootFin)return;if(!accessChecked){if(Date.now()-bootT>4000)$('bootMsg').textContent='Server is taking time, please wait…';setTimeout(bootFinish,200);return}bootFin=true;setTimeout(resumeRun,0);const b=$('boot');if(!b){bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});return}b.classList.add('done');b.setAttribute('aria-busy','false');
+let bootFin=false;const bootFinish=()=>{if(bootFin)return;bootFin=true;setTimeout(resumeRun,0);const b=$('boot');if(!b){bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});return}b.classList.add('done');b.setAttribute('aria-busy','false');
   setTimeout(()=>{b.remove();bootBlock.forEach(e=>{e.inert=false;e.removeAttribute('aria-hidden')});['keydown','keyup','keypress'].forEach(n=>document.removeEventListener(n,bootStop,true))},380)
   try{document.querySelector('main').focus({preventScroll:true})}catch{}};
 /* ===== running level survives a reload (ad, Recent apps, phone closing the page) ===== */
@@ -1891,7 +1893,12 @@ function resumeRun(){
 setInterval(saveRun,500);
 ['pagehide','blur','freeze'].forEach(e=>addEventListener(e,saveRun));
 document.addEventListener('visibilitychange',saveRun);
-loader($('bootBar'),$('bootPct'),2400,bootFinish,p=>{bootUi(p)});setTimeout(bootFinish,5000); // timers still run if the browser pauses animation frames (background tab)
+(function(){let p=0;const t0=Date.now(),tick=setInterval(()=>{
+  const goal=10+(document.readyState==='complete'?10:0)+(window.pmStatusOk?40:0)+(accessChecked?40:0);
+  const top=goal>=100?100:Math.min(95,goal+Math.min(25,(Date.now()-t0)/300));
+  if(p<top)p=Math.min(top,p+3);const n=Math.floor(p);$('bootBar').style.width=n+'%';$('bootPct').textContent=n+'%';bootUi(n);
+  if(n<100&&Date.now()-t0>4000)$('bootMsg').textContent=window.pmStatusErr?'Server down, trying again…':'Server is taking time, please wait…';
+  if(n>=100){clearInterval(tick);bootFinish()}},60)})(); // timers still run if the browser pauses animation frames (background tab)
 /* ===== sound off whenever the app is in recents, minimised or the screen is off ===== */
 (function(){
   let bgMuted=false;
@@ -2367,9 +2374,9 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
  function show(t,m,i,canRetry){box.hidden=false;title.textContent=t;msg.textContent=m;icon.textContent=i||'⚙️';retry.hidden=!canRetry;}
  function hide(){box.hidden=true;}
  async function check(){if(busy)return;busy=true;retry.disabled=true;
-  try{var r=await fetch(API+'?t='+Date.now(),{method:'GET',cache:'no-store',mode:'cors'});if(!r.ok)throw new Error('Server response '+r.status);var x=await r.json();if(!x||!x.ok)throw new Error('Invalid server response');maintenance=!!x.maintenance;
+  try{var r=await fetch(API+'?t='+Date.now(),{method:'GET',cache:'no-store',mode:'cors'});if(!r.ok)throw new Error('Server response '+r.status);var x=await r.json();if(!x||!x.ok)throw new Error('Invalid server response');maintenance=!!x.maintenance;window.pmStatusErr=false;window.pmStatusOk=!maintenance;
    if(maintenance){show('Game is under maintenance',x.message||'Game is under maintenance. Please come back after some time.','🛠️',false);}else{hide();}
-  }catch(e){show('Connecting to game server','We could not verify the game status. Please check your internet connection and try again.','🌐',true);}
+  }catch(e){window.pmStatusErr=true;if(window.pmStatusOk)show('Connecting to game server','We could not verify the game status. Please check your internet connection and try again.','🌐',true);}
   finally{busy=false;retry.disabled=false;}}
  retry.addEventListener('click',check);check();setInterval(check,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
 })();

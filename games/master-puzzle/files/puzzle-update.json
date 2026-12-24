@@ -1,11 +1,11 @@
 {
  "version": "pm-v49",
- "name": "Latest upadte",
+ "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "97f0928e347e002ed4ecd99270601a662fc522f8acaf7e7b78f89777f208808a",
- "size": 628139,
+ "sha256": "5435bb08fbcd10217f378c5dafdf903ae7daaef4a375099153b02eaff6e1e1bd",
+ "size": 628745,
  "cache": "puzzle-master-pm-v49",
  "notes": [
-  "Fix bugs"
+  "Fix program bar"
  ]
 }
