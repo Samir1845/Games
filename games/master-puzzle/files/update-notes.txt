@@ -1,13 +1,49 @@
-Puzzle Master PM-1.0.0.18 - Big Rank & Design Update
+Puzzle Master: Mind Games - Update History
 
-• Word Swipe ab ek screen par fit, saare buttons bina scroll ke
-• 0 level par progress bar bilkul khali
-• Home screen aur Levels screen ka saaf, compact design
-• Chapter complete aur naye rank par Congratulations popup, share ke saath
-• 5 premium ranks: har game mein 100, 200, 300, 400 aur 450 levels
-• Premium unlock par 3 second ka animated splash aur naye icons
-• Highest game rank aur premium rank naam ke saath
-• Word Swipe: behtar words, meanings aur sahi word matching
-• Color Pour ke bright colors; rank ke saath toughness
-• Hint tile ab lock nahi hoti; Power Connect grid thoda jaldi badi
-• Modern update popup: Installed ke baad Restart
+PM-1.0.0.20 - Offline Popup Update
+• The No Internet popup is now in English.
+
+PM-1.0.0.19 - Internet Check Update
+• Added a popup that blocks the screen when you are offline and closes when you reconnect.
+
+PM-1.0.0.18 - Big Rank & Design Update
+• Added release notes to the update popup.
+
+PM-1.0.0.17 - Clean Install Update
+• After installing, the progress bar hides, "Installed" appears, then the Restart button.
+
+PM-1.0.0.16 - Hint Flow Update
+• Hinted tiles are no longer locked or outlined.
+• Power Connect grids grow a little earlier.
+
+PM-1.0.0.15 - Premium Splash Update
+• Added a 3-second animation when a premium rank unlocks.
+• Progress now shows the next premium rank.
+• New design for premium rank cards and the update popup.
+
+PM-1.0.0.14 - Compact Levels Update
+• Smaller, cleaner header on the Levels screen.
+• More space around the Weekly Leaderboard button.
+
+PM-1.0.0.13 - Premium Rank Update
+• New premium rank icons and a better Congratulations popup.
+• Premium rank is shown with your name.
+
+PM-1.0.0.12 - Best Rank Update
+• Your highest game rank is shown with your name.
+• Premium ranks now need levels in all three games.
+
+PM-1.0.0.11 - Rank Celebration Update
+• Added chapter and rank-up popups with sharing.
+• Better Word Swipe words, with meanings.
+• Brighter Color Pour colors and less time at higher ranks.
+• Absolute Legend now needs 450 levels.
+
+PM-1.0.0.10 - Home Spacing Update
+• More space below the Weekly Leaderboard.
+
+PM-1.0.0.9 - Progress Bar Fix
+• The progress bar is empty at 0 levels.
+
+PM-1.0.0.8 - Screen Fit Update
+• Word Swipe buttons, including the ad button, fit on one screen.
