@@ -1,11 +1,12 @@
 {
- "version": "pm-v56",
- "name": "Latest upadate",
+ "version": "pm-v58",
+ "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "e01132391faedf442c88402e8fefb9b6d385a6668bf53fb93ef284607378b49e",
- "size": 634859,
- "cache": "puzzle-master-pm-v56",
+ "sha256": "72f9dbd9c07e4728f3c714812c557e77a103c6fb250eb6929f5f01d9fca17218",
+ "size": 637883,
+ "cache": "puzzle-master-pm-v58",
  "notes": [
-  "Fix bugs"
+  "Notification fix",
+  "Backup improvements"
  ]
 }

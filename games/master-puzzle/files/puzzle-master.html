@@ -727,7 +727,7 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
   <svg class="lit" viewBox="0 0 100 100" id="logo"></svg>
   <h1>Puzzle Master: Mind Games</h1><p>Free brain puzzle games online: Power Connect (wire puzzle), Color Pour (water sort) and Word Swipe (word puzzle). 500 levels each, with ranks from Bronze to Shadow Monarch.</p>
   <div class="newdev" role="note"><span aria-hidden="true">&#9888;</span><div><b>Playing on a new device?</b>Type the <u>same name</u> you used on your old device, exactly (capital letters and spaces too), for example <em>abc</em>. A backup code opens only if your name and Player ID both match. You will type the Player ID of the player the code belongs to.</div></div>
-  <input id="nameIn" maxlength="20" placeholder="Enter your name" autocomplete="off" aria-label="Your name">
+  <input id="nameIn" maxlength="10" placeholder="Enter your name" autocomplete="off" aria-label="Your name">
   <button class="btn main" id="go">Press Enter to Play</button>
 </section>
 <section id="home" hidden>
@@ -814,7 +814,7 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
 <div class="modal cen" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle"><div class="card nm">
 <h2 id="nmTitle">&#9998; Change your name</h2>
 <div class="nmrow"><small>Current name</small><b id="nmOld"></b></div><div class="nmarrow" aria-hidden="true">&#8595;</div>
-<label class="nmrow nmnew"><small>New name</small><input id="nmIn" maxlength="20" autocomplete="off" placeholder="Type your new name"></label>
+<label class="nmrow nmnew"><small>New name</small><input id="nmIn" maxlength="10" autocomplete="off" placeholder="Type your new name"></label>
 <div class="warn" id="nmNote"></div><p class="err" id="nmErr" role="alert" hidden></p>
 <button class="btn main" id="nmOk">Confirm name change</button><button class="btn" id="nmCancel">Cancel</button></div></div>
 <div class="modal" id="shareSheet" hidden role="dialog" aria-label="Share my profile"><div class="sheet"><div class="shh"><b>Share my profile</b><button class="icon" id="sheetX" aria-label="Close">&#10005;</button></div><div id="sheetText"></div><div class="shgrid">
@@ -1572,6 +1572,7 @@ function bkErr(t){const e=$('bkErr');if(!e)return;e.textContent=t||'';e.hidden=!
 async function restorePreview(){ // runs when Restore is pressed: checks everything, then shows the confirm box
   if(bkWorking)return;
   const ta=$('bkText'),ib=$('bkId');if(!ta||!ib)return;bkErr('');
+  if(/^\s*RK/i.test(ta.value))return keyRestore(ta.value.trim(),ib.value);
   const raw=(ta.value||'').trim(),idt=normId(ib.value);
   if(nameLocked())return bkErr('You changed your name on '+fmtDate(data.nameAt)+'. Restoring a backup is closed until '+fmtDate(nameUntil())+' (2 months after a name change).');
   if(idt&&idt.length!==12)return bkErr('This Player ID is not complete. It looks like PM-XXXX-XXXX-XXXX.');
@@ -1579,7 +1580,7 @@ async function restorePreview(){ // runs when Restore is pressed: checks everyth
   if(!cryptoOK())return bkErr('This browser cannot restore backup codes. Please use an up-to-date browser.');
   bkWorking=true;const btn=$('bkRestore');if(btn)btn.disabled=true;
   try{
-    const req={code:raw,name:nfc(data.name),id:idt,fp:devFp(),dk:dkey()},r=await api('/bk/check',req);
+    const req={code:raw,name:nfc($('bkName').value.trim()||data.name),id:idt,fp:devFp(),dk:dkey(),cur:data.uid},r=await api('/bk/check',req);
     if(!r)return bkErr(NONET);
     if(!r.ok)return bkErr(restoreError(r));
     let d;try{d=bkClean(r.d)}catch{return bkErr('This backup could not be read.')}
@@ -1618,6 +1619,12 @@ async function confirmRestore(){
   const ta=$('bkText'),ib=$('bkId');if(ta)ta.value='';if(ib)ib.value='';closeRestore();
   if(r.rel){page('backup');return newStep1(d.k,r.rel)}
   applyRestore(d);page('backup');welcomeBack()}
+async function keyRestore(key,id){
+  const r=await api('/bk/recover',{key,id,dk:dkey(),cur:data.uid});
+  if(!r)return bkErr(NONET);if(!r.ok)return bkErr('This code did not work. Check the Player ID and the code.');
+  data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.bkCode='';data.bkK='';
+  applyCloud(r.save||{g:{},adm:0,r:null,p:null});page('backup');welcomeBack()}
+function suggestName(after,name,pick){let b=$('nameSug');if(b)b.remove();if(!name)return;b=document.createElement('button');b.id='nameSug';b.type='button';b.className='btn';b.style.cssText='display:block;width:100%;margin-top:8px';b.textContent='Name taken. Use “'+name+'”';b.onclick=()=>{b.remove();pick(name)};after.after(b)}
 const XP='puzzleMaster_xfer';
 const xp=()=>{try{return JSON.parse(localStorage.getItem(XP))}catch{return null}};
 const xpSet=v=>{try{v?localStorage.setItem(XP,JSON.stringify(v)):localStorage.removeItem(XP)}catch{}};
@@ -1659,7 +1666,7 @@ function newStep1(k,tc){flowOpen({k,side:'new',step:'Step 1 of 2 · New device',
 function newStep2(k,ls){xpSet({k});flowOpen({k,side:'new',step:'Step 2 of 2 · New device',title:'Last step code',text:'Enter this on your old device and confirm there. Keep this screen open.',code:ls});F.poll=setInterval(()=>takeData(k),3000)}
 let taking=false;
 async function takeData(k){if(taking)return false;taking=true;
-  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true});if(!r||!r.ok)return false;const d=bkClean(r.d);flowClose();applyRestore(d);xpSet(null);welcomeBack();return true}catch{return false}finally{taking=false}}
+  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true,cur:data.uid});if(!r||!r.ok)return false;const d=bkClean(r.d);flowClose();applyRestore(d);xpSet(null);welcomeBack();return true}catch{return false}finally{taking=false}}
 function oldStep(ac){const k=data.bkK;flowOpen({k,side:'old',step:'Old device',title:'Acceptance code',text:'Copy this code and enter it on your new device. Then type the Last step code from the new device.',code:ac,input:'Last step code',button:'Continue',
   run:async v=>{const r=await api('/bk/transfer',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);
     flowOpen({k,side:'old',step:'Final confirmation',title:'Move to the new device?',text:'All levels, ranks and your Player ID move to the new device. This device restarts from zero.',button:'Confirm restore',
@@ -1690,6 +1697,11 @@ function copied(text){const d=document.createElement('div');d.className='pm-copi
 setInterval(()=>{const left=data.bkAt+bkLife()-now(),t=$('bkLeft'),p=$('svLife');if(p)p.textContent='It works only once. Time left: '+(left>0?Math.floor(left/6e4)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0'):'expired');
   if(t&&left>0)t.textContent=Math.floor(left/6e4)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0')+' left'},1000);
 const svCopy=async(t,msg)=>{const ok=await copyText(t,msg);if(ok)copied(msg);return ok};
+function pickMode(m){
+  const btn=$(m==='self'?'mdSelf':'mdMove');$('mdSelf').classList.remove('pick-y');$('mdMove').classList.remove('pick-g');btn.classList.add(m==='self'?'pick-y':'pick-g');
+  const box=document.createElement('div');box.className='pm-welcome';box.style.alignItems='center';
+  box.innerHTML='<div role="dialog" aria-modal="true"><h2>Confirm your choice</h2><p>You chose <b>'+(m==='self'?'This device only':'Move to a new device')+'</b>.</p><button type="button" class="btn main">Confirm</button><button type="button" class="btn">Cancel</button></div>';
+  const [ok,no]=box.querySelectorAll('button');no.onclick=()=>box.remove();ok.onclick=()=>{box.remove();mkCode(m)};document.body.append(box)}
 async function mkCode(m){$('modeModal').hidden=true;data.bkM=m;
   try{const code=await bkCreate();data.bkCopied=false;save();page('backup');$('svName').textContent=data.name;$('svId').textContent=idOf(data.uid);$('saveModal').hidden=false}
   catch(e){toast(e.message||'Could not create the code. Please try again.')}}
@@ -1715,6 +1727,7 @@ async function confirmName(){
   if(r&&r.ok)r=await api('/bk/player',{...q,name:n});
   $('nmOk').disabled=false;
   if(!r)return err('Changing your name needs internet. Try again.');
+  if(r.error==='taken'){suggestName($('nmIn'),r.suggest,v=>{$('nmIn').value=v;$('nmIn').dispatchEvent(new Event('input'))});return err('Please try another name.')}
   if(!r.ok)return err(r.error==='locked'?'Name is locked until '+fmtDate(r.until)+'.':r.error==='owner'?'This Player ID now belongs to another device.':'Could not change the name. Please try again.');
   data.name=r.name;data.nameAt=r.nameAt;save();$('nameModal').hidden=true;names();toast('Name changed to '+n);page('profile')}
 const dangerBox=`<div class="bkwarn" role="alert"><b>⚠️ Keep your code secret</b><ul><li>🔒 Never share your code or Player ID</li><li>⏱️ Works once, expires in 5 minutes (This device code: 1 hour)</li><li>📅 Only 1 code every 30 days</li><li>✍️ Restore needs the exact same name</li></ul></div>`;
@@ -1725,7 +1738,7 @@ const backupPanel=()=>{
     :locked?`<div class="bkst"><b>Next backup code: ${fmtDate(until)}</b>A code for this month already exists, so a new one cannot be created until then.</div>`
     :nameLocked()?`<div class="bkst"><b>&#128274; Backup closed until ${fmtDate(nameUntil())}</b>You changed your name on ${fmtDate(data.nameAt)}. Backup and restore stay closed for 2 months after a name change.</div>`
     :`<div class="bkst"><b>Ready to create</b>You can create 1 backup code every 30 days. The month starts when you create it.</div>`;
-  return `<div class="panel bkp"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${dangerBox}${howBox}${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div><h4 class="bkh">Restore on a new device</h4><p class="bkn">Name here: <b class="pname"></b> (must match your old one). Same phone: leave Player ID empty.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Player ID (new phone only)" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Type the Transfer-complete code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Transfer-complete code (TC-XXXX-XXXX-XXXX)" aria-label="Transfer-complete code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Check code and continue</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</div>`};
+  return `<div class="panel bkp"><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div><h4 class="bkh">Restore on a new device</h4><p class="bkn">Name here: <b class="pname"></b> (type your old name below). Same phone: leave Player ID empty.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkName" maxlength="20" autocomplete="off" placeholder="Your old name" style="display:block;margin-bottom:10px;padding:14px;text-align:center"><input id="bkId" placeholder="Player ID (new phone only)" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Type the Transfer-complete code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Transfer-complete code (TC-XXXX-XXXX-XXXX)" aria-label="Transfer-complete code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Check code and continue</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</div>`};
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
@@ -1867,7 +1880,7 @@ $('sheetX').onclick=closeShare;
 $('shareSheet').addEventListener('click',ev=>{if(ev.target===$('shareSheet'))closeShare()});
 $$('#shareSheet a').forEach(a=>a.addEventListener('click',()=>setTimeout(closeShare,300)));
 $('rsOk').onclick=confirmRestore;$('rsCancel').onclick=()=>{closeRestore();toast('Cancelled. Nothing was changed.')};$('xfOk').onclick=async()=>{$('xfOk').disabled=true;const r=await api('/bk/transfer',{k:data.bkK,dk:dkey(),code:xfRD,commit:true,g:gPack()});$('xfOk').disabled=false;
-  if(!r||!r.ok){$('xferModal').hidden=true;return toast(r?'This code expired. Get a new code on your new device.':NONET)}resetDevice()};$('mdSelf').onclick=()=>mkCode('self');$('mdMove').onclick=()=>mkCode('move');$('mdNo').onclick=()=>{$('modeModal').hidden=true};$('svNameCopy').onclick=()=>svCopy(data.name,'Name copied');$('svIdCopy').onclick=()=>svCopy(idOf(data.uid),'Player ID copied');
+  if(!r||!r.ok){$('xferModal').hidden=true;return toast(r?'This code expired. Get a new code on your new device.':NONET)}resetDevice()};$('mdSelf').onclick=()=>pickMode('self');$('mdMove').onclick=()=>pickMode('move');$('mdNo').onclick=()=>{$('modeModal').hidden=true};$('svNameCopy').onclick=()=>svCopy(data.name,'Name copied');$('svIdCopy').onclick=()=>svCopy(idOf(data.uid),'Player ID copied');
 $('svCode').onclick=async()=>{if(!data.bkCode||data.bkCopied||now()>data.bkAt+bkLife()){$('saveModal').hidden=true;return toast('This code cannot be copied again.')}
   if(await svCopy(data.bkCode,'Code successfully copied')){data.bkCopied=true;save();$('saveModal').hidden=true;page('backup')}};$('svOk').onclick=()=>{$('saveModal').hidden=true};$('xdCopy').onclick=()=>copyText($('xdCode').textContent,'Reset-confirmed code copied.');$('xdClose').onclick=()=>location.reload();$('xfNo').onclick=()=>{$('xferModal').hidden=true};
 $('nmOk').onclick=confirmName;$('nmCancel').onclick=()=>$('nameModal').hidden=true;
@@ -1877,7 +1890,11 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'
 setInterval(()=>{if(!$('game').hidden)hintLabel()},30000); // hints come back on screen even if the game stays open
 
 /* ---------- wiring ---------- */
-function enter(){const n=$('nameIn').value.replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();if(!n){$('nameIn').focus();return}data.name=n;save();track('player_join');home()}
+let entering=false;async function enter(){const n=[...$('nameIn').value.replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim();if(!n){$('nameIn').focus();return}
+  if(entering)return;entering=true;const r=await api('/bk/name',{name:n,uid:data.uid});entering=false;
+  if(!r)return toast('Could not check the name. Please try again.');
+  if(!r.ok){toast('Please try another name.');return suggestName($('nameIn'),r.suggest,v=>{$('nameIn').value=v;enter()})}
+  data.name=n;save();track('player_join');home()}
 $('go').onclick=enter;$('nameIn').onkeydown=e=>{if(e.key==='Enter')enter()};
 if(data.name)queueLeaderboardSync();
 $('menuBtn').onclick=()=>{names();guard();$('drawer').classList.add('open')};
@@ -2250,7 +2267,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v56', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v58', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2432,6 +2449,13 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
 </script>
 
 <style id="pm-fit">
+.bkinfo{margin-top:22px;border-top:1px solid #ffffff2e;padding-top:14px}
+#mdSelf{background:#ffc400!important;color:#1b1440!important}#mdMove{background:#232a6b!important;color:#fff!important}
+#mdMove.pick-g,#mdMove:active,#mdMove:hover{background:#19d36b!important;color:#04240f!important}
+#mdSelf.pick-y{outline:4px solid #fff}
+#svCode,#bkCopy:not([disabled]){background:linear-gradient(180deg,#ff5fa2,#e0115f)!important;color:#fff!important;font-size:1.15rem;min-height:58px;box-shadow:0 0 0 4px #fff,0 0 26px #ff2d7a!important}
+#bkLeft,.pm-left{display:block!important;height:34px;line-height:34px;text-align:center;font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:900;white-space:nowrap;overflow:hidden}
+.pname,#home .who b{overflow-wrap:anywhere}
 .pm-welcome input{box-sizing:border-box;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid #38d9ff;background:#0b0535;color:#fff;font:800 1rem system-ui;text-align:center}
 .pm-code{font:900 1.5rem ui-monospace,monospace;letter-spacing:2px;overflow-wrap:anywhere;user-select:all}
 .pm-left{color:#4dff9e;font-weight:900;font-size:1.1rem}.pm-warn{color:#ffd23f;font-size:.85rem}.pm-err{color:#ff9aa8;margin:6px 0}
@@ -2452,6 +2476,6 @@ html body #home .who .rchip{box-sizing:border-box;max-width:100%;border-radius:1
 html body #home .who .rchip em{min-width:0;white-space:normal}
 #board.water .tube{touch-action:manipulation}
 </style>
-<script src="https://pm-block.ganiesamir147.workers.dev/notice.js" defer></script>
+<script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=58" defer></script>
 </body>
 </html>
