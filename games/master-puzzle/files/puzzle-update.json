@@ -1,11 +1,11 @@
 {
- "version": "pm-v50",
- "name": "Latest",
+ "version": "pm-v56",
+ "name": "Latest upadate",
  "file": "puzzle-master.html",
- "sha256": "9fe3d95810af1ec6b8a3e1ab5e40a8aab060c6aa5898cd2f92fd74ad428dad2a",
- "size": 628745,
- "cache": "puzzle-master-pm-v50",
+ "sha256": "e01132391faedf442c88402e8fefb9b6d385a6668bf53fb93ef284607378b49e",
+ "size": 634859,
+ "cache": "puzzle-master-pm-v56",
  "notes": [
-  "Fix program bar"
+  "Fix bugs"
  ]
 }
