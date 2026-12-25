@@ -1,11 +1,11 @@
 {
- "version": "pm-v63",
+ "version": "pm-v64",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "490d0b5673bb6ecf3b47d0f4cf2e91f3f8ec7b79126561bd76b1479431e4ce35",
- "size": 645384,
- "cache": "puzzle-master-pm-v63",
+ "sha256": "1cb08153f9b04284ace9727fc4d7ca04a995381852d224fabbbc5d702aa5a2c1",
+ "size": 646700,
+ "cache": "puzzle-master-pm-v64",
  "notes": [
-  "Device-to-device restore fixed"
+  "Easier step-by-step device restore"
  ]
 }

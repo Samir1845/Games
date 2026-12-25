@@ -31,7 +31,7 @@ function track(n,p){try{var o={event:n};if(p)for(var k in p)o[k]=p[k];window.dat
  5) CONSENT: for visitors from the EU/UK add a Google-certified consent banner (CMP) before loading ads. Privacy Policy page already mentions ads.
  6) ANALYTICS (GA4 etc.): add its script here and allow its domains in the CSP.
 -->
-<title>Puzzle Master: Mind Games - Free Online Puzzle Games</title>
+<title>Puzzle Master: Water Sort, Word Swipe &amp; Wire Connect Puzzles</title>
 <meta name="description" content="Play Puzzle Master free in your browser: water sort, word swipe and wire connect puzzles in one game. 1,500 levels and daily hints. No download.">
 <meta name="keywords" content="puzzle games, free puzzle games online, brain games, water sort puzzle, color sort game, word puzzle game, word swipe, wire connect puzzle, light bulb puzzle, logic games, offline puzzle game, mobile puzzle game, Puzzle Master: Mind Games">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><meta name="author" content="Samir Ahmad Ganie"><meta name="theme-color" content="#150f52"><meta name="application-name" content="Puzzle Master: Mind Games"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -733,7 +733,7 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
 .launch i{position:absolute;width:120px;height:120px;border:3px solid #ffd23f;border-radius:50%;animation:ring 1.1s ease-out infinite}.launch i:nth-child(2){animation-delay:.3s;border-color:#22d3ee}.launch i:nth-child(3){animation-delay:.6s;border-color:#ff4d8d}
 @keyframes nsin{from{opacity:0;transform:translateY(20px) scale(.85)}}@keyframes lin{from{clip-path:circle(0 at 50% 65%)}to{clip-path:circle(150% at 50% 65%)}}@keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(5);opacity:0}}
 @media(prefers-reduced-motion:reduce){.launch,.launch *,.nsug-card{animation:none!important}}
-#xfGo.wait{opacity:.35;filter:grayscale(1);cursor:default;transform:none!important}#xfGo:not(.wait){background:linear-gradient(135deg,#35f0a1,#0fae72);color:#052b1c;box-shadow:0 0 26px #35f0a199}
+#xfGo.pm-welcome.xf{align-items:safe center}.xf-lamp{display:block;width:22px;height:22px;margin:12px auto 0;border-radius:50%;background:#8a7420;box-shadow:0 0 8px #8a7420}.xf-lamp.ok{background:#2fe38f;box-shadow:0 0 22px 6px #2fe38f}.xf-lamp.bad{background:#ff3b55;box-shadow:0 0 22px 6px #ff3b55}.wait{opacity:.35;filter:grayscale(1);cursor:default;transform:none!important}#xfGo:not(.wait){background:linear-gradient(135deg,#35f0a1,#0fae72);color:#052b1c;box-shadow:0 0 26px #35f0a199}
 </style>
 </head>
 <body>
@@ -1673,7 +1673,7 @@ function welcomeBack(){
   for(const [id,gm] of Object.entries(GAMES)){const p=data.g[id],s=Object.values(p.stars).reduce((a,b)=>a+(+b||0),0),r=rankOf(p.done),row=add('div','wb-row');levels+=p.done;stars+=s;
     add('span','wb-ic',undefined,row).innerHTML=badge(r);const t=add('div','wb-txt',undefined,row);add('b','',gm.title,t);add('small','',p.done+' / '+TOTAL+' levels · ★ '+s,t);add('em','',RANKS[r][0],row).style.color=RANKS[r][2];add('i','',undefined,t).style.setProperty('--w',p.done/TOTAL*100+'%')}
   add('p','wb-sum',levels+' levels · ★ '+stars+' stars');
-  const ok=add('button','btn main wb-go','Enter game');ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};m.append(card);document.body.append(m)}
+  const ok=add('button','btn main wb-go','Enter game');ok.textContent='🔄 Restart game';ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};m.append(card);document.body.append(m)}
 function launch(name,done){const o=document.createElement('div');o.className='launch';o.innerHTML='<i></i><i></i><i></i><div><span>💡</span><b></b><small>Get ready to play</small></div>';o.querySelector('b').textContent='Hi, '+name;document.body.append(o);
   setTimeout(()=>{done();o.classList.add('out');setTimeout(()=>o.remove(),450)},1150)}
 let xpBusy=false;
@@ -1685,30 +1685,39 @@ async function flowCancel(msg){if(!F)return;const k=F.k,side=F.side;flowClose();
   if(msg)notice(msg);else toast('Restore cancelled.')}
 function notice(t){const m=document.createElement('div');m.className='pm-welcome';const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');h.textContent='Restore not completed';p.textContent=t;b.textContent='OK';b.className='btn main';b.onclick=()=>m.remove();c.append(h,p,b);m.append(c);document.body.append(m)}
 function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterval(F.poll)}if(keep)keep.remove();else history.pushState({pmFlow:1},'');
-  const el=document.createElement('div');el.className='pm-welcome';const card=document.createElement('div');el.append(card);
+  const el=document.createElement('div');el.className='pm-welcome xf';const card=document.createElement('div');el.append(card);
   const add=(tag,t,c)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(c)e.className=c;card.append(e);return e};
-  add('small',o.step);add('h2',o.title);add('p',o.text);
-  if(o.code){add('div',o.code,'pm-code');add('button','Copy code','btn main').onclick=()=>svCopy(o.code,'Code successfully copied')}
-  const left=add('div','','pm-left');let input,err;
-  if(o.input){input=add('input');input.placeholder=o.input;input.autocapitalize='characters';err=add('p','','pm-err')}
-  if(o.button){const b=add('button',o.button,'btn main');b.onclick=async()=>{const v=input?input.value.trim():'';if(input&&!v)return err.textContent='Enter the code.';b.disabled=true;const m=await o.run(v);b.disabled=false;if(m&&err)err.textContent=m;else if(m)toast(m)}}
-  add('p','⚠️ Do not close the game or press back. If you do, this restore is cancelled. You may minimise it to send the code.','pm-warn');
-  if(o.wait){const w=add('button','Confirm restore','btn wb-go wait');w.id='xfGo';w.disabled=true}else add('button','Cancel restore','btn').onclick=()=>flowCancel();
-  document.body.append(el);const until=Date.now()+BK_LIFE;
+  add('small',o.step);const lamp=add('i','','xf-lamp');add('h2',o.title);add('p',o.text);
+  let input,err;const until=o.until||Date.now()+BK_LIFE;
+  if(o.code){add('div',o.code,'pm-code');add('button','📋 Copy code','btn main').onclick=async()=>{if(await svCopy(o.code,'Code successfully copied')&&o.after)setTimeout(()=>{if(F&&F.el===el)o.after(until)},900)}}
+  const left=add('div','','pm-left');
+  if(o.input){input=add('input');input.placeholder=o.input;input.autocapitalize='characters';input.autocomplete='off';err=add('p','','pm-err');input.oninput=()=>{err.textContent='';lamp.className='xf-lamp'}}
+  if(o.button){const b=add('button',o.button,'btn main');b.onclick=async()=>{const v=input?input.value.trim():'';if(input&&!v){lamp.className='xf-lamp bad';return err.textContent='Paste the code first.'}b.disabled=true;const m=await o.run(v,until);b.disabled=false;if(m){lamp.className='xf-lamp bad';if(err)err.textContent=m;else toast(m)}}}
+  if(o.wait){const w=add('button','🔒 Restore','btn wb-go wait');w.id='xfGo';w.disabled=true}
+  if(o.back)add('button',o.backText,'btn').onclick=()=>o.back(until);
+  add('p','⚠️ Keep the game open. You may minimise it to send the code.','pm-warn');
+  if(!o.wait)add('button','Cancel restore','btn').onclick=()=>flowCancel();
+  document.body.append(el);
   const tick=()=>{const ms=until-Date.now();if(ms<=0){clearInterval(F.timer);return flowCancel(o.side==='new'?'Your old device did not enter the code and confirm the restore in time.':'Time is over. Restore cancelled.')}left.textContent='⏱ '+Math.floor(ms/6e4)+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0')+' left'};
   F={el,k:o.k,side:o.side,timer:setInterval(tick,500),poll:0};tick()}
-addEventListener('popstate',()=>{if(!(F&&F.ready))flowCancel()});
+addEventListener('popstate',()=>{if(F&&!F.ready)history.pushState({pmFlow:1},'')}); // Back never closes the restore popup
 const flowErr=r=>!r?NONET:r.error==='expired'?'This code expired.':'Wrong code. Check it and try again.';
-function newStep1(k,tc){flowOpen({k,side:'new',step:'Step 1 of 2 · New device',title:'Transfer code',text:'Copy this code and enter it on your old device. Then type the Acceptance code it shows.',code:tc,input:'Acceptance code',button:'Continue',
-  run:async v=>{const r=await api('/bk/done',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);newStep2(k,r.ls)}})}
-function newStep2(k,ls){xpSet({k});flowOpen({k,side:'new',step:'Step 2 of 2 · New device',title:'Last step code',text:'Enter this on your old device and confirm there. Keep this screen open.',code:ls,wait:true});F.poll=setInterval(()=>takeData(k),1200)}
+function newStep1(k,tc){
+  const show=until=>flowOpen({k,side:'new',until,step:'Step 1 of 3 · New device',title:'Transfer code',text:'Copy this code and paste it on your old device.',code:tc,after:paste,back:paste,backText:'Next: paste Acceptance code'});
+  const paste=until=>flowOpen({k,side:'new',until,step:'Step 2 of 3 · New device',title:'Paste Acceptance code',text:'Paste the code your old device shows.',input:'Acceptance code',button:'Generate last step code',back:show,backText:'See Transfer code again',
+    run:async v=>{const r=await api('/bk/done',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);newStep2(k,r.ls)}});
+  show()}
+function newStep2(k,ls){xpSet({k});flowOpen({k,side:'new',step:'Step 3 of 3 · New device',title:'Last step code',text:'Paste this on your old device and confirm there. Restore turns on after that.',code:ls,wait:true});F.poll=setInterval(()=>takeData(k),1200)}
 let taking=false;
 async function takeData(k){if(F&&F.ready)return true;if(taking)return false;taking=true;
-  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true,cur:data.uid});if(!r||!r.ok)return false;const d=bkClean(r.d);applyRestore(d);xpSet(null);const go=$('xfGo');if(F&&go){clearInterval(F.timer);clearInterval(F.poll);F.ready=true;go.disabled=false;go.classList.remove('wait');go.textContent='✓ Confirm restore';F.el.querySelector('h2').textContent='Old device confirmed';F.el.querySelector('.pm-left').textContent='Tap Confirm restore to start your game';go.onclick=()=>{go.disabled=true;launch(data.name,()=>location.reload())}}else{flowClose();welcomeBack()}return true}catch{return false}finally{taking=false}}
-function oldStep(ac){const k=data.bkK;flowOpen({k,side:'old',step:'Old device',title:'Acceptance code',text:'Copy this code and enter it on your new device. Then type the Last step code from the new device.',code:ac,input:'Last step code',button:'Continue',
-  run:async v=>{const r=await api('/bk/transfer',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);
-    flowOpen({k,side:'old',step:'Final confirmation',title:'Move to the new device?',text:'All levels, ranks and your Player ID move to the new device. This device restarts from zero.',button:'Confirm restore',
-      run:async()=>{window.pmXferDone=true;const c=await api('/bk/transfer',{k,dk:dkey(),code:v,commit:true,g:gPack()});if(!c||!c.ok){window.pmXferDone=false;return flowErr(c)}flowClose();resetDevice()}})}})}
+  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true,cur:data.uid});if(!r||!r.ok)return false;const d=bkClean(r.d);applyRestore(d);xpSet(null);const go=$('xfGo');if(F&&go){clearInterval(F.timer);clearInterval(F.poll);F.ready=true;go.disabled=false;go.classList.remove('wait');go.textContent='✓ Restore';F.el.querySelector('.xf-lamp').className='xf-lamp ok';F.el.querySelector('h2').textContent='Old device confirmed';F.el.querySelector('.pm-left').textContent='Tap Restore to see your game details';go.onclick=()=>{flowClose();welcomeBack()}}else{flowClose();welcomeBack()}return true}catch{return false}finally{taking=false}}
+function oldStep(ac){const k=data.bkK;
+  const show=until=>flowOpen({k,side:'old',until,step:'Step 1 of 2 · Old device',title:'Acceptance code',text:'Copy this code and paste it on your new device.',code:ac,after:paste,back:paste,backText:'Next: paste Last step code'});
+  const paste=until=>flowOpen({k,side:'old',until,step:'Step 2 of 2 · Old device',title:'Paste Last step code',text:'Paste the code your new device shows.',input:'Last step code',button:'Check code',back:show,backText:'See Acceptance code again',
+    run:async v=>{const r=await api('/bk/transfer',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);
+      flowOpen({k,side:'old',until,step:'Final confirmation',title:'Confirm restore?',text:'All levels, ranks and your Player ID move to the new device. This device restarts from zero.',button:'✓ Confirm restore',
+        run:async()=>{window.pmXferDone=true;const c=await api('/bk/transfer',{k,dk:dkey(),code:v,commit:true,g:gPack()});if(!c||!c.ok){window.pmXferDone=false;return flowErr(c)}flowClose();resetDevice()}});F.el.querySelector('.xf-lamp').className='xf-lamp ok'}});
+  show()}
 function restartPopup(){const m=document.createElement('div');m.className='pm-welcome';const card=document.createElement('div');m.append(card);
   const add=(tag,t,c)=>{const e=document.createElement(tag);e.textContent=t;if(c)e.className=c;card.append(e);return e};
   add('h2','✓ Restore complete');add('p','Your progress is now on your new device. Restart the game.');const left=add('div','','pm-left');
@@ -1776,7 +1785,7 @@ const backupPanel=()=>{
     :locked?`<div class="bkst"><b>Next backup code: ${fmtDate(until)}</b>A code for this month already exists, so a new one cannot be created until then.</div>`
     :nameLocked()?`<div class="bkst"><b>&#128274; Backup closed until ${fmtDate(nameUntil())}</b>You changed your name on ${fmtDate(data.nameAt)}. Backup and restore stay closed for 2 months after a name change.</div>`
     :`<div class="bkst"><b>Ready to create</b>You can create 1 backup code every 30 days. The month starts when you create it.</div>`;
-  return `<div class="panel bkp"><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Type the Transfer-complete code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Transfer-complete code (TC-XXXX-XXXX-XXXX)" aria-label="Transfer-complete code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Check code and continue</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</div>`};
+  return `<div class="panel bkp"><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Paste the Transfer code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Paste Transfer code (TC-…)" aria-label="Transfer code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Generate acceptance code</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</div>`};
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
@@ -2306,7 +2315,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v63', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v64', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
