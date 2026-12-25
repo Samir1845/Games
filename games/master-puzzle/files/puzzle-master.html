@@ -1620,7 +1620,7 @@ async function confirmRestore(){
   if(r.rel){page('backup');return newStep1(d.k,r.rel)}
   applyRestore(d);page('backup');welcomeBack()}
 async function keyRestore(key,id){
-  const r=await api('/bk/recover',{key,id,dk:dkey(),cur:data.uid});
+  const r=await api('/bk/recover',{key,id,dk:dkey(),cur:data.uid,device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||navigator.userAgent});
   if(!r)return bkErr(NONET);if(!r.ok)return bkErr('This code did not work. Check the Player ID and the code.');
   data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.bkCode='';data.bkK='';
   applyCloud(r.save||{g:{},adm:0,r:null,p:null});page('backup');welcomeBack()}
@@ -1804,6 +1804,7 @@ async function loadLeaderboard(){
   if(lbFetchBusy||!$('page')||$('page').hidden||$('pTitle').dataset.kind!=='leaderboard')return;
   lbFetchBusy=true;const prev=lbPrevious;try{const week=$('lbWeekRange');if(week)week.textContent=leaderboardWeekRange(prev?1:0);const r=await fetch(LEADERBOARD_API+(prev?'/previous':'/top'),{cache:'no-store'});if(!r.ok)throw new Error('Network');const rows=await r.json();if(prev===lbPrevious)renderLeaderboardRows(rows);}catch(e){const list=$('lbList');if(list)list.innerHTML='<div class="lb-empty">Unable to load leaderboard. Check your connection and try again.</div>';}finally{lbFetchBusy=false;if(prev!==lbPrevious)loadLeaderboard();}
 }
+setInterval(()=>{if(!document.hidden)loadLeaderboard()},10000);
 function openLeaderboard(){
   mark('pleaderboard',openLeaderboard);leave();show('page');$('pTitle').textContent='';$('pTitle').dataset.kind='leaderboard';document.title='Weekly Global Leaderboard - Puzzle Master';
   $('pBody').innerHTML=`<div class="lb-wrap"><div class="lb-hero"><div class="lb-crown">👑</div><h2>Leaderboard</h2><div class="lb-ribbon">🏆 Weekly Champions 🏆</div><p>Climb the ranks. Reach the Global Top 10.</p><div class="lb-meta"><b class="lb-week" id="lbWeekRange">${leaderboardWeekRange()}</b></div></div><div class="lb-tabs"><button id="lbCurrent" class="active">This Week</button><button id="lbPrevious">Previous Winners</button></div><div id="lbList" class="lb-list"><div class="lb-empty">Loading leaderboard…</div></div><p class="lb-foot">Highest global rank gets priority · Individual rank breaks ties · Top 10 players</p></div>`;
@@ -2267,7 +2268,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v58', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v59', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2449,6 +2450,8 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
 </script>
 
 <style id="pm-fit">
+#pmUpdateModal:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important}
+#pmUpdateModal .pmu-card{width:100%;max-width:360px;margin:auto;max-height:90vh;overflow:auto;box-sizing:border-box;text-align:center;border-radius:28px;border:2px solid #ffd23f;background:linear-gradient(165deg,#3f179b,#150750);box-shadow:0 26px 70px #000c,0 0 34px #7b4dff88}
 .bkinfo{margin-top:22px;border-top:1px solid #ffffff2e;padding-top:14px}
 #mdSelf{background:#ffc400!important;color:#1b1440!important}#mdMove{background:#232a6b!important;color:#fff!important}
 #mdMove.pick-g,#mdMove:active,#mdMove:hover{background:#19d36b!important;color:#04240f!important}
@@ -2476,6 +2479,6 @@ html body #home .who .rchip{box-sizing:border-box;max-width:100%;border-radius:1
 html body #home .who .rchip em{min-width:0;white-space:normal}
 #board.water .tube{touch-action:manipulation}
 </style>
-<script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=58" defer></script>
+<script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=59" defer></script>
 </body>
 </html>

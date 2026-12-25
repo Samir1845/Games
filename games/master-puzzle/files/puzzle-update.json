@@ -1,12 +1,13 @@
 {
- "version": "pm-v58",
+ "version": "pm-v59",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "72f9dbd9c07e4728f3c714812c557e77a103c6fb250eb6929f5f01d9fca17218",
- "size": 637883,
- "cache": "puzzle-master-pm-v58",
+ "sha256": "0c4a516bd1635335c6754f93c69dd424988924a7462e70806a195ff6681948a4",
+ "size": 638418,
+ "cache": "puzzle-master-pm-v59",
  "notes": [
+  "Leaderboard updates faster",
   "Notification fix",
-  "Backup improvements"
+  "Better update popup"
  ]
 }
