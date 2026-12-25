@@ -1,11 +1,11 @@
 {
- "version": "pm-v65",
+ "version": "pm-v67",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "89620a97cbbc889c4c62420c08283612ec9f89b54dc4129e1fa75abd9904f8ba",
- "size": 645747,
- "cache": "puzzle-master-pm-v65",
+ "sha256": "b7f12f6d93d5c71635353d270550e923374f16d47e3cf3d41d54730e56d0ef6e",
+ "size": 646384,
+ "cache": "puzzle-master-pm-v67",
  "notes": [
-  "Hii"
+  "Faster, lighter server checks"
  ]
 }
