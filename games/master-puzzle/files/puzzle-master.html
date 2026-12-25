@@ -733,6 +733,7 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
 .launch i{position:absolute;width:120px;height:120px;border:3px solid #ffd23f;border-radius:50%;animation:ring 1.1s ease-out infinite}.launch i:nth-child(2){animation-delay:.3s;border-color:#22d3ee}.launch i:nth-child(3){animation-delay:.6s;border-color:#ff4d8d}
 @keyframes nsin{from{opacity:0;transform:translateY(20px) scale(.85)}}@keyframes lin{from{clip-path:circle(0 at 50% 65%)}to{clip-path:circle(150% at 50% 65%)}}@keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(5);opacity:0}}
 @media(prefers-reduced-motion:reduce){.launch,.launch *,.nsug-card{animation:none!important}}
+#xfGo.wait{opacity:.35;filter:grayscale(1);cursor:default;transform:none!important}#xfGo:not(.wait){background:linear-gradient(135deg,#35f0a1,#0fae72);color:#052b1c;box-shadow:0 0 26px #35f0a199}
 </style>
 </head>
 <body>
@@ -1681,7 +1682,8 @@ function flowClose(){if(!F)return;clearInterval(F.timer);clearInterval(F.poll);F
 async function flowCancel(msg){if(!F)return;const k=F.k,side=F.side;flowClose();
   const r=await api('/bk/transfer',{k,dk:dkey(),cancel:true});
   if(side==='new'){if(r&&r.done)return takeData(k);xpSet(null)}
-  toast(msg||'Restore cancelled.')}
+  if(msg)notice(msg);else toast('Restore cancelled.')}
+function notice(t){const m=document.createElement('div');m.className='pm-welcome';const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');h.textContent='Restore not completed';p.textContent=t;b.textContent='OK';b.className='btn main';b.onclick=()=>m.remove();c.append(h,p,b);m.append(c);document.body.append(m)}
 function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterval(F.poll)}if(keep)keep.remove();else history.pushState({pmFlow:1},'');
   const el=document.createElement('div');el.className='pm-welcome';const card=document.createElement('div');el.append(card);
   const add=(tag,t,c)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(c)e.className=c;card.append(e);return e};
@@ -1691,18 +1693,18 @@ function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterv
   if(o.input){input=add('input');input.placeholder=o.input;input.autocapitalize='characters';err=add('p','','pm-err')}
   if(o.button){const b=add('button',o.button,'btn main');b.onclick=async()=>{const v=input?input.value.trim():'';if(input&&!v)return err.textContent='Enter the code.';b.disabled=true;const m=await o.run(v);b.disabled=false;if(m&&err)err.textContent=m;else if(m)toast(m)}}
   add('p','⚠️ Do not close the game or press back. If you do, this restore is cancelled. You may minimise it to send the code.','pm-warn');
-  add('button','Cancel restore','btn').onclick=()=>flowCancel();
+  if(o.wait){const w=add('button','Confirm restore','btn wb-go wait');w.id='xfGo';w.disabled=true}else add('button','Cancel restore','btn').onclick=()=>flowCancel();
   document.body.append(el);const until=Date.now()+BK_LIFE;
-  const tick=()=>{const ms=until-Date.now();if(ms<=0)return flowCancel('Time is over. Restore cancelled.');left.textContent='⏱ '+Math.floor(ms/6e4)+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0')+' left'};
+  const tick=()=>{const ms=until-Date.now();if(ms<=0){clearInterval(F.timer);return flowCancel(o.side==='new'?'Your old device did not enter the code and confirm the restore in time.':'Time is over. Restore cancelled.')}left.textContent='⏱ '+Math.floor(ms/6e4)+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0')+' left'};
   F={el,k:o.k,side:o.side,timer:setInterval(tick,500),poll:0};tick()}
-addEventListener('popstate',()=>flowCancel());
+addEventListener('popstate',()=>{if(!(F&&F.ready))flowCancel()});
 const flowErr=r=>!r?NONET:r.error==='expired'?'This code expired.':'Wrong code. Check it and try again.';
 function newStep1(k,tc){flowOpen({k,side:'new',step:'Step 1 of 2 · New device',title:'Transfer code',text:'Copy this code and enter it on your old device. Then type the Acceptance code it shows.',code:tc,input:'Acceptance code',button:'Continue',
   run:async v=>{const r=await api('/bk/done',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);newStep2(k,r.ls)}})}
-function newStep2(k,ls){xpSet({k});flowOpen({k,side:'new',step:'Step 2 of 2 · New device',title:'Last step code',text:'Enter this on your old device and confirm there. Keep this screen open.',code:ls});F.poll=setInterval(()=>takeData(k),3000)}
+function newStep2(k,ls){xpSet({k});flowOpen({k,side:'new',step:'Step 2 of 2 · New device',title:'Last step code',text:'Enter this on your old device and confirm there. Keep this screen open.',code:ls,wait:true});F.poll=setInterval(()=>takeData(k),1200)}
 let taking=false;
-async function takeData(k){if(taking)return false;taking=true;
-  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true,cur:data.uid});if(!r||!r.ok)return false;const d=bkClean(r.d);flowClose();applyRestore(d);xpSet(null);welcomeBack();return true}catch{return false}finally{taking=false}}
+async function takeData(k){if(F&&F.ready)return true;if(taking)return false;taking=true;
+  try{const r=await api('/bk/done',{k,dk:dkey(),poll:true,cur:data.uid});if(!r||!r.ok)return false;const d=bkClean(r.d);applyRestore(d);xpSet(null);const go=$('xfGo');if(F&&go){clearInterval(F.timer);clearInterval(F.poll);F.ready=true;go.disabled=false;go.classList.remove('wait');go.textContent='✓ Confirm restore';F.el.querySelector('h2').textContent='Old device confirmed';F.el.querySelector('.pm-left').textContent='Tap Confirm restore to start your game';go.onclick=()=>{go.disabled=true;launch(data.name,()=>location.reload())}}else{flowClose();welcomeBack()}return true}catch{return false}finally{taking=false}}
 function oldStep(ac){const k=data.bkK;flowOpen({k,side:'old',step:'Old device',title:'Acceptance code',text:'Copy this code and enter it on your new device. Then type the Last step code from the new device.',code:ac,input:'Last step code',button:'Continue',
   run:async v=>{const r=await api('/bk/transfer',{k,dk:dkey(),code:v});if(!r||!r.ok)return flowErr(r);
     flowOpen({k,side:'old',step:'Final confirmation',title:'Move to the new device?',text:'All levels, ranks and your Player ID move to the new device. This device restarts from zero.',button:'Confirm restore',
@@ -2304,7 +2306,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v62', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v63', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);

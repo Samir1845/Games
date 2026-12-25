@@ -1,11 +1,11 @@
 {
- "version": "pm-v62",
+ "version": "pm-v63",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "8bc92a91bafbb5d1efb4341c300dc5138ec3c2c2311d97273ae62f22fa8bd137",
- "size": 644117,
- "cache": "puzzle-master-pm-v62",
+ "sha256": "490d0b5673bb6ecf3b47d0f4cf2e91f3f8ec7b79126561bd76b1479431e4ce35",
+ "size": 645384,
+ "cache": "puzzle-master-pm-v63",
  "notes": [
-  "New welcome card and name picker"
+  "Device-to-device restore fixed"
  ]
 }
