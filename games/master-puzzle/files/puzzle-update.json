@@ -1,11 +1,11 @@
 {
- "version": "pm-v64",
+ "version": "pm-v65",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "1cb08153f9b04284ace9727fc4d7ca04a995381852d224fabbbc5d702aa5a2c1",
- "size": 646700,
- "cache": "puzzle-master-pm-v64",
+ "sha256": "75ac362cca141e7c55975184f0103ccdf6b7c2466577a656860d87064b5b3cd6",
+ "size": 645747,
+ "cache": "puzzle-master-pm-v65",
  "notes": [
-  "Easier step-by-step device restore"
+  "All-time Top 20 leaderboard; admin Save controls; 6-hour leaderboard checks"
  ]
 }

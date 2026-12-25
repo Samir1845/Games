@@ -761,7 +761,7 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
     <button class="icon inst" id="instBtn" aria-label="Install app" title="Install app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10 12 14.5 16.5 10"/><path d="M5 17.5v1.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-1.5"/></svg></button>
     <button class="icon sound" aria-label="Sound on or off">&#128266;</button></div>
   <div id="cards" style="display:flex;flex-direction:column;gap:14px"></div>
-  <button class="btn main" id="leaderboardHome"><span class="lb-home-crown" aria-hidden="true">♛</span><span><b>Weekly Leaderboard</b><small>View this week’s top players</small></span><span class="lb-home-go" aria-hidden="true">↗</span></button>
+  <button class="btn main" id="leaderboardHome"><span class="lb-home-crown" aria-hidden="true">♛</span><span><b>Global Leaderboard</b><small>View the all-time top 20 players</small></span><span class="lb-home-go" aria-hidden="true">↗</span></button>
 </section>
 <section id="levels" hidden>
   <div class="top"><button class="icon goHome">Back</button><button class="icon sound" aria-label="Sound on or off">&#128266;</button></div>
@@ -888,7 +888,7 @@ data.bkAt=Math.max(0,+data.bkAt||0); // when the monthly backup code was created
 if(typeof data.bkCode!=='string')data.bkCode='';if(typeof data.bkK!=='string')data.bkK='';
 if(!Array.isArray(data.used))data.used=[]; // ids of backup codes already used on this device
 const save=()=>{try{data.s=sig(data);localStorage.setItem(KEY,JSON.stringify(data))}catch{}queueLeaderboardSync()};
-// Automatic weekly leaderboard sync. Reuses the game's existing Player ID (data.uid).
+// Automatic all-time leaderboard sync. Reuses the game's existing Player ID (data.uid).
 const LEADERBOARD_API='https://pm-block.ganiesamir147.workers.dev/lb';
 let lbSyncTimer=null,lbLastPayload='';
 function leaderboardPayload(){
@@ -1812,15 +1812,8 @@ const PAGES={
 };
 const FAQ={"about": [["Who made Puzzle Master: Mind Games?", "Samir Ahmad Ganie designed and built it as a one-person project."], ["Is it really free?", "Yes. All 1,500 levels are free to play in your browser."], ["Can I suggest a new level or feature?", "Of course. Use the Contact Us page and tell us your idea."], ["Does it work on my phone?", "Yes. It is made for phones first and also works on tablets and computers."]], "terms": [["Can I share the game with friends?", "Yes, sharing the link is always welcome. Copying or republishing the game itself is not allowed."], ["Do stars and ranks have real value?", "No. They are just for fun and cannot be sold or traded."], ["What if I break the fair play rules?", "We may reset your progress or limit access if someone edits saves or uses bots."], ["Can the terms change?", "Yes. The latest version is always on this page."]], "privacy": [["Do I need an account?", "No. Just type a name and play."], ["Where is my progress stored?", "In your own browser, on your own device."], ["How do backup codes work?", "You can create one backup code every 30 days. It works once, expires after 5 minutes (This device code: 1 hour), and opens only when the Player ID of the code owner matches."], ["Why does my code not open on a new device?", "The name on the new device must be exactly the same as on the old one, and you must enter your Player ID. Capital letters and spaces count."], ["How do I move to a new phone?", "Old phone: create and copy your backup code and Player ID. New phone: in Menu → Backup use Restore with that Player ID and code. Finally type the Transfer-complete code on the old phone."], ["Which Player ID do I type?", "The Player ID of the player whose backup code you are pasting. It is shown on the profile page of the old device."], ["What is the Transfer-complete code?", "A short code the new device shows after a restore. Typing it on the old device resets that device to zero levels and sends it to the entry screen."], ["How often can I change my name?", "Once every 2 months (60 days). After a change, backup and restore are closed for those 2 months."], ["Do you sell my data?", "No. We do not sell personal information."], ["How do I delete my data?", "Clear this site's data in your browser settings. Your progress will reset too."]], "disclaimer": [["Can I lose my progress?", "Yes, if you clear browser data, use private mode or change device."], ["Is this game health advice?", "No. It is only for entertainment."], ["Why does a word get rejected?", "Word lists are never perfect. Please tell us about any missing word."], ["Who is responsible for ads or links?", "Third-party services have their own policies. We do not control them."]]};
 const faqHtml=id=>FAQ[id]?'<div class="faqbox"><h2>Frequently asked questions</h2>'+FAQ[id].map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('')+'</div>':'';
-let lbPrevious=false,lbRefreshTimer=null,lbFetchBusy=false;
-function leaderboardWeekRange(back=0){
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const get=k=>Number(parts.find(p=>p.type===k)?.value||0),now=new Date(Date.UTC(get('year'),get('month')-1,get('day')));
-  const day=now.getUTCDay(),monday=new Date(now);monday.setUTCDate(now.getUTCDate()-(day===0?6:day-1)-back*7);
-  const sunday=new Date(monday);sunday.setUTCDate(monday.getUTCDate()+6);
-  const fmt=d=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'}).format(d);
-  return `${fmt(monday)} – ${fmt(sunday)}`;
-}
+let lbRefreshTimer=null,lbFetchBusy=false,lbLastFetch=0;
+const LB_CHECK_MS=6*60*60*1000;
 function lbPlayerRank(x){
   const levels=[Number(x.power_levels)||0,Number(x.color_levels)||0,Number(x.word_levels)||0],combined=levels.reduce((a,b)=>a+b,0);
   const premium=x.p??premiumRankOf(Math.min(...levels)),best=x.r??Math.max(...levels.map(rankOf));
@@ -1833,11 +1826,11 @@ const LB_LAUREL=side=>`<svg class="lb-leaf ${side}" viewBox="0 0 30 100" aria-hi
 let lbTopOpen=0;
 function renderLeaderboardRows(rows){
   const list=$('lbList');if(!list)return;
-  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="lb-empty">🏆<br><b>No players yet</b><br>Be among the first to join this weekly competition.</div>';return;}
+  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="lb-empty">🏆<br><b>No players yet</b><br>Be among the first to join the global leaderboard.</div>';return;}
   const ranked=rows.map(x=>({x,r:lbPlayerRank(x)})).sort((a,b)=>b.r.premium-a.r.premium||b.r.best-a.r.best||b.r.combined-a.r.combined||(Number(b.x.stars)||0)-(Number(a.x.stars)||0));
   const safeName=x=>String(x.name||'Player').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const award=(entry,pos)=>{const {x,r}=entry,rankText=r.premium>=0?`✦ ${r.label}`:r.label;return `<div class="lb-award ${pos===1?'first':pos===2?'second':'third'}"><span class="lb-top">${LB_WINGS}<span class="lb-place">${pos}</span></span>${LB_LAUREL('l')}${LB_LAUREL('r')}<img class="lb-avatar" src="${LB_AVATARS[pos-1]}" alt="" aria-hidden="true"><b class="lb-award-name">${safeName(x)}</b>${rankDuo(r.premium,r.best)}<span class="lb-levelchip">Level ${r.level}</span><span class="lb-stars">★ ${Number(x.stars)||0}</span><button type="button" class="lb-topview" data-lb-top="${pos}" aria-expanded="false">View Levels</button></div>`};
-  const podium=ranked.slice(0,3),rest=ranked.slice(3,10);
+  const podium=ranked.slice(0,3),rest=ranked.slice(3,20);
   const podiumHtml=podium.length?`<div class="lb-podium">${podium[1]?award(podium[1],2):''}${podium[0]?award(podium[0],1):''}${podium[2]?award(podium[2],3):''}</div>`:'';
   const restHtml=rest.map((entry,j)=>{const {x,r}=entry,i=j+3,safe=safeName(x),details=[['Power Connect',r.levels[0]],['Color Pour',r.levels[1]],['Word Swipe',r.levels[2]]],logo=LB_PLAYER_LOGOS[j%LB_PLAYER_LOGOS.length];return `<div><div class="lb-row"><span class="lb-pos">${i+1}</span><img class="lb-player-logo" src="${logo}" alt="" aria-hidden="true"><div class="lb-person"><b>${safe}</b><span class="lb-rankname" style="color:${r.color}">${r.premium>=0?'✦ ':''}${r.label}</span><br><button class="lb-view" data-lb-view="${i}">＋ View Levels</button></div><span class="lb-rankicon">${r.icon}</span><span class="lb-stars">${Number(x.stars)||0} ★</span></div><div class="lb-details" id="lbDetail${i}">${details.map(d=>`<div><span>${d[0]}</span><b>${Number(d[1])||0} levels</b></div>`).join('')}</div></div>`}).join('');
   const topPanels=podium.map((e,k)=>`<div class="lb-toppanel p${k+1}" id="lbTop${k+1}" hidden><h4><i>${k+1}</i><span>${safeName(e.x)}</span></h4>${[['💡','Power Connect'],['🧪','Color Pour'],['🔤','Word Swipe']].map(([ic,n],g)=>{const v=Number(e.r.levels[g])||0;return `<div class="lb-g"><span>${ic} ${n}</span><b>${v} <small>/ ${TOTAL}</small></b><u><s style="width:${Math.min(100,v/TOTAL*100)}%"></s></u></div>`}).join('')}</div>`).join('');
@@ -1847,17 +1840,18 @@ function renderLeaderboardRows(rows){
   showTop();
   list.querySelectorAll('[data-lb-view]').forEach(b=>b.onclick=()=>{const el=$('lbDetail'+b.dataset.lbView);el.classList.toggle('open');b.textContent=el.classList.contains('open')?'− Hide Levels':'＋ View Levels'});
 }
-async function loadLeaderboard(){
+async function loadLeaderboard(force=false){
   if(lbFetchBusy||!$('page')||$('page').hidden||$('pTitle').dataset.kind!=='leaderboard')return;
-  lbFetchBusy=true;const prev=lbPrevious;try{const week=$('lbWeekRange');if(week)week.textContent=leaderboardWeekRange(prev?1:0);const r=await fetch(LEADERBOARD_API+(prev?'/previous':'/top'),{cache:'no-store'});if(!r.ok)throw new Error('Network');const rows=await r.json();if(prev===lbPrevious)renderLeaderboardRows(rows);}catch(e){const list=$('lbList');if(list)list.innerHTML='<div class="lb-empty">Unable to load leaderboard. Check your connection and try again.</div>';}finally{lbFetchBusy=false;if(prev!==lbPrevious)loadLeaderboard();}
+  if(!force&&Date.now()-lbLastFetch<LB_CHECK_MS)return;
+  lbFetchBusy=true;try{const r=await fetch(LEADERBOARD_API+'/top',{cache:'no-store'});if(!r.ok)throw new Error('Network');const result=await r.json();lbLastFetch=Date.now();const list=$('lbList');if(result&&result.off){if(list)list.innerHTML='<div class="lb-empty"><b>Leaderboard off by the developers right now</b></div>';return;}renderLeaderboardRows(result&&Array.isArray(result.rows)?result.rows:[]);}catch(e){const list=$('lbList');if(list)list.innerHTML='<div class="lb-empty">Unable to load leaderboard. Check your connection and try again.</div>';}finally{lbFetchBusy=false;}
 }
-setInterval(()=>{if(!document.hidden)loadLeaderboard()},10000);
+
 function openLeaderboard(){
-  mark('pleaderboard',openLeaderboard);leave();show('page');$('pTitle').textContent='';$('pTitle').dataset.kind='leaderboard';document.title='Weekly Global Leaderboard - Puzzle Master';
-  $('pBody').innerHTML=`<div class="lb-wrap"><div class="lb-hero"><div class="lb-crown">👑</div><h2>Leaderboard</h2><div class="lb-ribbon">🏆 Weekly Champions 🏆</div><p>Climb the ranks. Reach the Global Top 10.</p><div class="lb-meta"><b class="lb-week" id="lbWeekRange">${leaderboardWeekRange()}</b></div></div><div class="lb-tabs"><button id="lbCurrent" class="active">This Week</button><button id="lbPrevious">Previous Winners</button></div><div id="lbList" class="lb-list"><div class="lb-empty">Loading leaderboard…</div></div><p class="lb-foot">Highest global rank gets priority · Individual rank breaks ties · Top 10 players</p></div>`;
-  $('pTitle').dataset.kind='leaderboard';$('lbCurrent').onclick=()=>{$('lbList').innerHTML='<div class="lb-empty">Loading…</div>';lbPrevious=false;$('lbCurrent').classList.add('active');$('lbPrevious').classList.remove('active');loadLeaderboard()};$('lbPrevious').onclick=()=>{$('lbList').innerHTML='<div class="lb-empty">Loading…</div>';lbPrevious=true;$('lbPrevious').classList.add('active');$('lbCurrent').classList.remove('active');loadLeaderboard()};
-  clearInterval(lbRefreshTimer);loadLeaderboard();lbRefreshTimer=setInterval(loadLeaderboard,10000);names();
+  mark('pleaderboard',openLeaderboard);leave();show('page');$('pTitle').textContent='';$('pTitle').dataset.kind='leaderboard';document.title='Global Leaderboard - Puzzle Master';
+  $('pBody').innerHTML=`<div class="lb-wrap"><div class="lb-hero"><div class="lb-crown">👑</div><h2>Leaderboard</h2><div class="lb-ribbon">🏆 All-time Champions 🏆</div><p>Climb the ranks. Reach the Global Top 20.</p><div class="lb-meta"><b class="lb-week">All-time rankings · Top 20 players</b></div></div><div id="lbList" class="lb-list"><div class="lb-empty">Loading leaderboard…</div></div><p class="lb-foot">Highest global rank gets priority · Individual rank breaks ties · Top 20 players</p></div>`;
+  clearInterval(lbRefreshTimer);lbLastFetch=0;loadLeaderboard(true);lbRefreshTimer=setInterval(()=>loadLeaderboard(),LB_CHECK_MS);names();
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('page')&&!$('page').hidden&&$('pTitle').dataset.kind==='leaderboard')loadLeaderboard();});
 function page(id){
   if(id==='leaderboard')return openLeaderboard();
   if(id==='home')return home();
@@ -2492,7 +2486,7 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
    if(maintenance){show('Game is under maintenance',x.message||'Game is under maintenance. Please come back after some time.','🛠️',false);}else{hide();}
   }catch(e){window.pmStatusErr=true;if(window.pmStatusOk)show('Connecting to game server','We could not verify the game status. Please check your internet connection and try again.','🌐',true);}
   finally{busy=false;retry.disabled=false;}}
- retry.addEventListener('click',check);check();setInterval(check,10000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
+ retry.addEventListener('click',check);check();setInterval(function(){if(!document.hidden)check();},180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
 })();
 </script>
 
