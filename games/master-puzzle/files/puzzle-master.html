@@ -709,6 +709,31 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #pmMaintenance .pm-micon{font-size:54px;margin-bottom:12px}#pmMaintenance h2{font-size:25px;margin:0 0 10px}#pmMaintenance p{color:#d1c8ef;margin:0 0 18px}#pmMaintenance button{border:0;border-radius:99px;padding:13px 24px;background:linear-gradient(180deg,#ffdc69,#ffa900);color:#281500;font:800 1rem system-ui}
 html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) body{overflow:hidden!important}
 </style>
+<style id="v62ui">
+#go,#rsOk,#bkRestore,.wb-go{position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s,filter .18s!important;-webkit-tap-highlight-color:transparent}
+#go::after,#rsOk::after,#bkRestore::after,.wb-go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-120%);transition:transform .55s;pointer-events:none}
+#go:active::after,#rsOk:active::after,#bkRestore:active::after,.wb-go:active::after{transform:translateX(120%)}
+@media(hover:hover){#go:hover,#rsOk:hover,#bkRestore:hover,.wb-go:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 12px 28px #0007!important}#go:hover::after,#rsOk:hover::after,#bkRestore:hover::after,.wb-go:hover::after{transform:translateX(120%)}}
+#go:active,#rsOk:active,#bkRestore:active,.wb-go:active{transform:scale(.96)!important}
+#go:active{background:linear-gradient(135deg,#ff7a45,#ff3d81)!important;color:#fff!important;box-shadow:0 0 0 5px #ff3d8150,0 0 30px #ff3d81!important}
+#rsOk:active{background:linear-gradient(135deg,#35f0a1,#0fae72)!important;color:#052b1c!important;box-shadow:0 0 0 5px #35f0a150,0 0 30px #35f0a1!important}
+#bkRestore:active{background:linear-gradient(135deg,#22d3ee,#2563eb)!important;color:#fff!important;box-shadow:0 0 0 5px #22d3ee50,0 0 30px #22d3ee!important}
+.wb-go:active{background:linear-gradient(135deg,#c084fc,#6d28d9)!important;color:#fff!important;box-shadow:0 0 0 5px #c084fc50,0 0 30px #c084fc!important}
+#go.busy{opacity:.75}#nameIn{transition:box-shadow .25s,transform .25s}#nameIn:focus,#nameIn:hover{box-shadow:0 0 0 4px #22d3ee40,0 0 22px #22d3ee55}#nameIn.picked{transform:scale(1.05);box-shadow:0 0 0 5px #35f0a170}
+.wb{overflow:auto;align-items:flex-start!important}.wb>div{margin:auto;width:min(420px,100%);text-align:center}.wb h2{margin:4px 0}.wb-id{margin:2px 0;opacity:.75}
+.wb-badge svg{width:84px;height:84px}.wb-ic{display:grid;place-items:center;width:42px;flex:none}.wb-ic svg{width:42px;height:42px}
+.wb-prem{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0;padding:6px;border:1px solid #ffd76a66;border-radius:16px;background:#ffd76a14}
+.wb-row{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px;border-radius:16px;background:#ffffff12;text-align:left}.wb-txt{flex:1;min-width:0}.wb-txt b,.wb-txt small{display:block}.wb-txt i{display:block;height:5px;margin-top:5px;border-radius:9px;background:linear-gradient(90deg,#ffd23f var(--w),#0005 var(--w))}.wb-row em{font-style:normal;font-weight:800;font-size:.8rem;max-width:80px;text-align:right}
+.nsug{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:#08041acc;backdrop-filter:blur(6px);color:#2a1a4a}
+.nsug-card{width:min(370px,100%);padding:24px 20px;border-radius:28px;background:#fffaf2;text-align:center;box-shadow:0 24px 70px #000a;animation:nsin .35s cubic-bezier(.2,1.4,.4,1)}.nsug-face{font-size:44px}.nsug h3{margin:6px 0;color:#2a1a4a}.nsug p{margin:0 0 14px;color:#6b5b85}
+.nsug-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.nsug-list button{padding:11px 18px;border:2px solid #e8ddff;border-radius:99px;background:#fff;color:#4c2a9e;font:800 1rem system-ui;box-shadow:0 3px 0 #d9ccf7;transition:.15s}.nsug-list button:hover,.nsug-list button:active{background:#6d28d9;color:#fff;border-color:#6d28d9;transform:translateY(-2px)}
+.nsug-x{margin-top:16px;border:0;background:none;color:#8a7aa5;font:600 .9rem system-ui;text-decoration:underline}
+.launch{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(circle,#4c1d95,#0b0620);animation:lin .35s ease-out;transition:opacity .4s,transform .4s}.launch.out{opacity:0;transform:scale(1.15)}
+.launch div{animation:nsin .6s .15s both cubic-bezier(.2,1.6,.4,1)}.launch span{display:block;font-size:80px;filter:drop-shadow(0 0 28px #ffd23f)}.launch b{display:block;font-size:2rem}.launch small{opacity:.8}
+.launch i{position:absolute;width:120px;height:120px;border:3px solid #ffd23f;border-radius:50%;animation:ring 1.1s ease-out infinite}.launch i:nth-child(2){animation-delay:.3s;border-color:#22d3ee}.launch i:nth-child(3){animation-delay:.6s;border-color:#ff4d8d}
+@keyframes nsin{from{opacity:0;transform:translateY(20px) scale(.85)}}@keyframes lin{from{clip-path:circle(0 at 50% 65%)}to{clip-path:circle(150% at 50% 65%)}}@keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.launch,.launch *,.nsug-card{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="pmMaintenance" hidden role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
@@ -1625,7 +1650,10 @@ async function keyRestore(key,id){
   if(!r)return bkErr(NONET);if(!r.ok)return bkErr('This code did not work. Check the Player ID and the code.');
   data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.bkCode='';data.bkK='';
   applyCloud(r.save||{g:{},adm:0,r:null,p:null});page('backup');welcomeBack()}
-function suggestName(after,name,pick){let b=$('nameSug');if(b)b.remove();if(!name)return;b=document.createElement('button');b.id='nameSug';b.type='button';b.className='btn';b.style.cssText='display:block;width:100%;margin-top:8px';b.textContent='Name taken. Use “'+name+'”';b.onclick=()=>{b.remove();pick(name)};after.after(b)}
+function suggestName(after,names,pick){const old=$('nameSug');if(old)old.remove();const list=[].concat(names||[]).filter(Boolean);if(!list.length)return;
+  const m=document.createElement('div');m.id='nameSug';m.className='nsug';m.setAttribute('role','dialog');m.innerHTML='<div class="nsug-card"><div class="nsug-face">🙈</div><h3>Oh, someone has that name</h3><p>These are free right now. Tap the one you like.</p><div class="nsug-list"></div><button type="button" class="nsug-x">I will type my own</button></div>';
+  for(const n of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{m.remove();pick(n);after.classList.add('picked');setTimeout(()=>after.classList.remove('picked'),900)};m.querySelector('.nsug-list').append(b)}
+  m.querySelector('.nsug-x').onclick=()=>{m.remove();after.focus()};document.body.append(m)}
 const XP='puzzleMaster_xfer';
 const xp=()=>{try{return JSON.parse(localStorage.getItem(XP))}catch{return null}};
 const xpSet=v=>{try{v?localStorage.setItem(XP,JSON.stringify(v)):localStorage.removeItem(XP)}catch{}};
@@ -1635,11 +1663,18 @@ function applyRestore(d){
   if(d.i>(data.bkAt||0))data.bkAt=d.i;data.bkCode='';data.bkK='';data.bkF='';
   data.used=data.used.concat(d.k).slice(-6);data.rel='';data.relK='';save();names()}
 function welcomeBack(){
-  const rk=rankOf(Math.min(...Object.keys(GAMES).map(id=>data.g[id].done))),m=document.createElement('div');m.className='pm-welcome';
-  const card=document.createElement('div'),line=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;card.append(e);return e};
-  line('h2','✓ Welcome back, '+data.name);line('p',idOf(data.uid));line('b',RANKS[rk][0]+' rank');
-  for(const [id,gm] of Object.entries(GAMES)){const p=data.g[id];line('div',gm.title+': '+p.done+' levels · '+RANKS[rankOf(p.done)][0])}
-  const ok=line('button','Play');ok.className='btn main';ok.onclick=()=>location.reload();ok.textContent='Enter game';m.append(card);document.body.append(m)}
+  const top=overall(),pr=myPrem(),m=document.createElement('div');m.className='pm-welcome wb';
+  const card=document.createElement('div'),add=(tag,c,t,to=card)=>{const e=document.createElement(tag);e.className=c;if(t!==undefined)e.textContent=t;to.append(e);return e};
+  add('div','wb-badge').innerHTML=badge(top);add('h2','','Welcome back, '+data.name);add('p','wb-id',idOf(data.uid));
+  add('b','wb-rank',RANKS[top][0]+' rank').style.color=RANKS[top][2];
+  if(pr>=0){const p=add('div','wb-prem');add('span','wb-ic',undefined,p).innerHTML=premiumBadge(pr);add('b','',PREMIUM_RANKS[pr][0],p).style.color=PREMIUM_RANKS[pr][2]}
+  let levels=0,stars=0;
+  for(const [id,gm] of Object.entries(GAMES)){const p=data.g[id],s=Object.values(p.stars).reduce((a,b)=>a+(+b||0),0),r=rankOf(p.done),row=add('div','wb-row');levels+=p.done;stars+=s;
+    add('span','wb-ic',undefined,row).innerHTML=badge(r);const t=add('div','wb-txt',undefined,row);add('b','',gm.title,t);add('small','',p.done+' / '+TOTAL+' levels · ★ '+s,t);add('em','',RANKS[r][0],row).style.color=RANKS[r][2];add('i','',undefined,t).style.setProperty('--w',p.done/TOTAL*100+'%')}
+  add('p','wb-sum',levels+' levels · ★ '+stars+' stars');
+  const ok=add('button','btn main wb-go','Enter game');ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};m.append(card);document.body.append(m)}
+function launch(name,done){const o=document.createElement('div');o.className='launch';o.innerHTML='<i></i><i></i><i></i><div><span>💡</span><b></b><small>Get ready to play</small></div>';o.querySelector('b').textContent='Hi, '+name;document.body.append(o);
+  setTimeout(()=>{done();o.classList.add('out');setTimeout(()=>o.remove(),450)},1150)}
 let xpBusy=false;
 let F=null; // the open restore popup; closing the game drops it
 function flowClose(){if(!F)return;clearInterval(F.timer);clearInterval(F.poll);F.el.remove();F=null}
@@ -1728,7 +1763,7 @@ async function confirmName(){
   if(r&&r.ok)r=await api('/bk/player',{...q,name:n});
   $('nmOk').disabled=false;
   if(!r)return err('Changing your name needs internet. Try again.');
-  if(r.error==='taken'){suggestName($('nmIn'),r.suggest,v=>{$('nmIn').value=v;$('nmIn').dispatchEvent(new Event('input'))});return err('Please try another name.')}
+  if(r.error==='taken'){suggestName($('nmIn'),r.list||r.suggest,v=>{$('nmIn').value=v;$('nmIn').dispatchEvent(new Event('input'))});return err('Please try another name.')}
   if(!r.ok)return err(r.error==='locked'?'Name is locked until '+fmtDate(r.until)+'.':r.error==='owner'?'This Player ID now belongs to another device.':'Could not change the name. Please try again.');
   data.name=r.name;data.nameAt=r.nameAt;save();$('nameModal').hidden=true;names();toast('Name changed to '+n);page('profile')}
 const dangerBox=`<div class="bkwarn" role="alert"><b>⚠️ Keep your code secret</b><ul><li>🔒 Never share your code or Player ID</li><li>⏱️ Works once, expires in 5 minutes (This device code: 1 hour)</li><li>📅 Only 1 code every 30 days</li><li>✍️ Restore needs your Player ID and code</li></ul></div>`;
@@ -1893,10 +1928,10 @@ setInterval(()=>{if(!$('game').hidden)hintLabel()},30000); // hints come back on
 
 /* ---------- wiring ---------- */
 let entering=false;async function enter(){const n=[...$('nameIn').value.replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim();if(!n){$('nameIn').focus();return}
-  if(entering)return;entering=true;const r=await api('/bk/name',{name:n,uid:data.uid});entering=false;
+  if(entering)return;entering=true;const go=$('go'),label=go.textContent;go.textContent='Checking name…';go.classList.add('busy');const r=await api('/bk/name',{name:n,uid:data.uid});entering=false;go.textContent=label;go.classList.remove('busy');
   if(!r)return toast('Could not check the name. Please try again.');
-  if(!r.ok){toast('Please try another name.');return suggestName($('nameIn'),r.suggest,v=>{$('nameIn').value=v;enter()})}
-  data.name=n;save();track('player_join');home()}
+  if(!r.ok){toast('Please try another name.');return suggestName($('nameIn'),r.list||r.suggest,v=>{$('nameIn').value=v})}
+  data.name=n;save();track('player_join');entering=true;launch(n,()=>{entering=false;home()})}
 $('go').onclick=enter;$('nameIn').onkeydown=e=>{if(e.key==='Enter')enter()};
 if(data.name)queueLeaderboardSync();
 $('menuBtn').onclick=()=>{names();guard();$('drawer').classList.add('open')};
@@ -2269,7 +2304,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v61', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v62', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);

@@ -1,11 +1,11 @@
 {
- "version": "pm-v61",
+ "version": "pm-v62",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "6c45aa0c12666cb0edced62f872e1eeb3f4f44c175b20e75c9410ffa70a7d285",
- "size": 637688,
- "cache": "puzzle-master-pm-v61",
+ "sha256": "8bc92a91bafbb5d1efb4341c300dc5138ec3c2c2311d97273ae62f22fa8bd137",
+ "size": 644117,
+ "cache": "puzzle-master-pm-v62",
  "notes": [
-  "Better account restore"
+  "New welcome card and name picker"
  ]
 }
