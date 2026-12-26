@@ -1095,6 +1095,7 @@ const minDone=()=>Math.min(...['bulb','water','word'].map(id=>data.g[id].done|0)
 const maxDone=()=>Math.max(...['bulb','water','word'].map(id=>data.g[id].done|0));
 const overall=()=>data.fix?.r??rankOf(maxDone());
 const myPrem=()=>data.fix?.p??premiumRankOf(minDone());
+setTimeout(()=>{try{if(localStorage.getItem('pm_prseen')===null&&myPrem()>=0)localStorage.setItem('pm_prseen',myPrem())}catch(e){}},0);
 let badgeN=0;
 function badge(i){ // premium emblems: 0 Unranked, 1 Bronze ... 11 Shadow Monarch
   const P=[['#d6d3e6','#77738f','#35324a'],['#ffd9b0','#c9742f','#4f2208'],['#ffffff','#a9b6cd','#3c465e'],['#fff6ae','#f2ac0c','#6e3f00'],['#e0fffc','#2cc4bd','#07505a'],['#dcefff','#3b8cff','#0d2778'],['#ffe3b5','#ff6f1f','#741900'],['#ffcbe2','#ee1f6c','#5e002c'],['#eecfff','#9b2cf5','#2e005e'],['#ffc7bd','#e3140f','#4d0000'],['#fff9c2','#ffb300','#7a2400'],['#d9ccff','#6d28d9','#07010f']][i],u='rk'+(++badgeN),[hi,mid,lo]=P;
@@ -1354,7 +1355,7 @@ const SHOP={icon:ICONS,font:FONTS,frame:FRAMES};
 let storeTab='mine',mineTab='all';
 const hasWear=()=>{try{return !!localStorage.getItem('pm_wear')}catch(e){return false}};
 function putWear(x){if(x&&!hasWear()){try{localStorage.setItem('pm_wear',JSON.stringify(x))}catch(e){}wear()}}
-function shopReload(){try{localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
+function shopReload(){try{localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend');localStorage.removeItem('pm_prseen')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
 const worn=()=>{try{return JSON.parse(localStorage.getItem('pm_wear'))||{}}catch(e){return{}}};
 const fullCost=(t,i)=>{const c=coinInfo||{},top=t==='icon'?40:t==='frame'?30:99,base=i>=top?5000+1000*(i-top):{icon:2000+250*i,font:2000+200*i,frame:3000+500*i}[t];return Math.round(((c.prices||{})[t+':'+i]??base)*(c.rate??100)/100)};
 const itemCost=(t,i)=>{const f=fullCost(t,i),c=coinInfo||{};return Math.min(Math.round(f*(100-(c.sale||0))/100),(c.isale||{})[t+':'+i]??f)};
@@ -2634,7 +2635,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v88', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v89', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
