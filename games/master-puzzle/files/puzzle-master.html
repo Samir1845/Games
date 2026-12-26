@@ -768,6 +768,8 @@ button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hov
 .sbuy.prem,#winCoin{background:linear-gradient(180deg,#ffe58a,#ffb100);color:#2a1200;border:2px solid #fff3c4;box-shadow:0 5px 0 #a86400,0 10px 22px #ffb10055}
 .sask button.sbuy,#coinPrem:not([hidden]){display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;min-height:54px;font-size:1.05rem}
 #coinPrem:not([hidden]){background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:2px solid #ffd86b;box-shadow:0 5px 0 #4c1d95,0 10px 22px #db277755}
+.rdwait{display:grid;place-items:center;min-height:55vh;color:#fff;font:800 1.1rem system-ui}.rdwait i{width:54px;height:54px;border-radius:50%;border:5px solid #ffffff22;border-top-color:#ffd86b;animation:rdspin .8s linear infinite}@keyframes rdspin{to{transform:rotate(360deg)}}
+.rdsel{display:block;width:100%;box-sizing:border-box;margin:0 0 14px;padding:13px 44px 13px 16px;appearance:none;-webkit-appearance:none;border-radius:12px;border:1.5px solid #ffd86b;color:#ffe9a8;font:800 1rem system-ui;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23ffd86b' stroke-width='2.5'/%3E%3C/svg%3E") right 16px center/14px no-repeat,linear-gradient(145deg,#3a1d7a,#1d0f45);box-shadow:0 6px 16px #0006}.rdsel option{background:#24124f;color:#fff}
 .rdcard{margin:0 0 14px;padding:16px;border-radius:14px;border:1.5px solid #ffd86b66;background:linear-gradient(145deg,#3a1d7a,#1d0f45);color:#fff;text-align:center}
 .rdcard>b{display:block;color:#ffd86b;margin-bottom:8px}.rdin{box-sizing:border-box;width:100%;margin:0 0 10px;padding:12px;border-radius:10px;border:0;text-align:center;font:700 1rem system-ui}
 .rdbtn{display:block;margin:10px auto 0;min-width:150px;padding:12px 22px;border:0;border-radius:10px;background:linear-gradient(180deg,#ffe58a,#ffb100);color:#2a1200;font:900 1rem system-ui}
@@ -1377,7 +1379,7 @@ const codeErr=r=>({used:'This code is already used',code:'Invalid or expired cod
 let genAsk=0;
 async function redeemOpen(){
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
-  redeemDraw();await coinCall('get');redeemDraw();
+  window.rdLoading=true;redeemDraw();try{await coinCall('get')}catch(e){}window.rdLoading=false;redeemDraw();
 }
 function redeemDraw(){
   const s=$('redeem');if(!s)return;s.textContent='';
@@ -1385,10 +1387,11 @@ function redeemDraw(){
   const day=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
   const head=el(s,'div','shead');el(head,'button','','← Back',()=>s.remove());el(head,'b','',coinInfo?'🪙 '+fmtC(coinInfo.bal):'🪙 …');
   el(s,'h2','','🎟️ Redeem Codes');
+  if(window.rdLoading){const w=el(s,'div','rdwait');el(w,'i');el(w,'p','','Please wait…');return}
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name first.');return}
   const lk=coinInfo.lock||{},till=t=>t?' until '+new Date(t).toLocaleDateString('en-IN'):'';
   if(lk.red&&lk.gen){el(s,'div','rdcard','🔒 Your redeem page is blocked'+till(lk.redUntil));return}
-  const a=el(s,'div','rdcard');el(a,'b','','✨ Premium · Redeem a code');
+  const a=el(s,'div','rdcard');el(a,'b','','🎟️ Redeem a code');
   if(lk.red)el(a,'p','','🔒 Redeem is blocked'+till(lk.redUntil));
   else{const c=el(a,'input','rdin');c.placeholder='Type or paste code';c.maxLength=20;el(a,'button','rdbtn','Redeem',()=>c.value.trim()&&redeem(c.value.trim()))}
   const g=el(s,'div','rdcard');el(g,'b','','🎁 Make a code for a friend');
@@ -1396,7 +1399,7 @@ function redeemDraw(){
   else if(coinInfo.genAt)el(g,'p','','Next code on '+day(coinInfo.genAt));
   else{const n=el(g,'input','rdin');n.type='number';n.placeholder='Coins (minimum 100)';el(g,'button','rdbtn','Generate',()=>makeCode(parseInt(n.value,10)))}
   el(s,'h3','','My records');
-  const range=el(s,'select','rdin');[7,30,90,365].forEach(n=>range.add(new Option('Last '+n+' days',n)));range.value=window.pmRange||7;range.onchange=()=>{window.pmRange=+range.value;redeemDraw()};
+  const range=el(s,'select','rdsel');[7,30,90,365].forEach(n=>range.add(new Option('Last '+n+' days',n)));range.value=window.pmRange||7;range.onchange=()=>{window.pmRange=+range.value;redeemDraw()};
   const list=(coinInfo.mine||[]).filter(x=>x.sent&&x.made>Date.now()-range.value*864e5);
   if(!list.length)el(s,'p','','No codes made in this period.');
   for(const x of list){const c=el(s,'div','rdcard');el(c,'b','',x.code);el(c,'div','',x.amt+' coins · made '+day(x.made));
@@ -2644,7 +2647,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v90', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v91', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
