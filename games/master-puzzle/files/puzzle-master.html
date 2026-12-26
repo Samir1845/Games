@@ -1895,7 +1895,7 @@ async function loadLeaderboard(){
 function openLeaderboard(){
   mark('pleaderboard',openLeaderboard);leave();show('page');$('pTitle').textContent='';$('pTitle').dataset.kind='leaderboard';document.title='Global Leaderboard - Puzzle Master';
   $('pBody').innerHTML=`<div class="lb-wrap"><div class="lb-hero"><div class="lb-crown">👑</div><h2>Leaderboard</h2><div class="lb-ribbon">🏆 All-time Champions 🏆</div><p>Climb the ranks. Reach the Global Top 20.</p><div class="lb-meta"><b class="lb-week">All-time rankings · Top 20 players</b></div></div><div id="lbList" class="lb-list"><div class="lb-empty">Loading leaderboard…</div></div><p class="lb-foot">Highest global rank gets priority · Individual rank breaks ties · Top 20 players</p></div>`;
-  clearInterval(lbRefreshTimer);loadLeaderboard();lbRefreshTimer=setInterval(loadLeaderboard,180000);names();
+  clearInterval(lbRefreshTimer);loadLeaderboard();lbRefreshTimer=setInterval(loadLeaderboard,21600000);names();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('page')&&!$('page').hidden&&$('pTitle').dataset.kind==='leaderboard')loadLeaderboard();});
 function page(id){
@@ -2355,7 +2355,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v78', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v79', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2610,5 +2610,12 @@ html body #home .who .rchip em{min-width:0;white-space:normal}
 .modal,#premium{align-items:center!important;padding-top:20px!important}.modal>.card,#premium .card{margin:auto}.modal .card,#premium .card{animation:pop .3s!important}
 </style>
 <script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=61" defer></script>
+<style id="pm-lbname">
+/* leaderboard: poora naam dikhe */
+html body .lb-row .lb-rankicon{min-width:0}
+html body .lb-row .lb-rankicon svg{width:32px!important;height:32px!important}
+html body .lb-row .lb-person b{display:block!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:.9rem!important}
+html body .lb-row .lb-stars{font-size:.85rem}
+</style>
 </body>
 </html>
