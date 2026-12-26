@@ -1,20 +1,18 @@
 {
- "version": "pm-v74",
+ "version": "pm-v75",
  "name": "Latest",
  "file": "puzzle-master.html",
- "sha256": "b740f0b7040f3aae99f5c109712814a7cc887c2b4a0eafdcc9a6c97a87784fe5",
+ "sha256": "f6135fa65f2613160df7dd6ab63b92755394a76299009a335ea9552ea9fb93d8",
  "size": 657851,
- "cache": "puzzle-master-pm-v74",
+ "cache": "puzzle-master-pm-v75",
  "notes": [
-  "Maintenance screen par naya Try again button",
-  "Welcome screen 3 second rahega",
-  "Leaderboard mein players ki ginti"
+  "Good and latest design"
  ],
  "patches": {
-  "pm-v73": {
-   "file": "data:application/json;base64,W1swLDYzMjQ2NF0sIiAgdmFyIENVUlJFTlQ9J3BtLXY3NCcsIG1hbmlmZXN0VXJsPSdwdXp6bGUtdXBkYXRlLmpzb24nOyIsWzYzMjUyMSwzMzM5XSwiICAgICAgdmFyIG9wcztpZihwLmZpbGUuaW5kZXhPZignZGF0YTonKT09PTApe29wcz1KU09OLnBhcnNlKG5ldyBUZXh0RGVjb2RlcigpLmRlY29kZShVaW50OEFycmF5LmZyb20oYXRvYihwLmZpbGUuc3BsaXQoJywnKVsxXS5yZXBsYWNlKCcjJywnJykpLGZ1bmN0aW9uKGMpe3JldHVybiBjLmNoYXJDb2RlQXQoMCk7fSkpKTt9XG4gICAgICBlbHNle3ZhciByPWF3YWl0IGZldGNoKG5ldyBVUkwocC5maWxlLHUpLmhyZWYrJz90PScrRGF0ZS5ub3coKSx7IixbNjM1OTI1LDQwXSwib3BzPWF3YWl0IHIuanNvbigpO30iLFs2MzU5NjUsNzVdLCIgICAgICB2YXIgb2xkPW5ldyBUZXh0RGVjb2RlcigndXRmLTgnLHsiLFs2MzYwOTgsMjEzMDZdXQ==#",
-   "base": "c98f81c0303611063e2e89c0d8230dd6fcd5631b1357e8ab55ebbc035e381f79",
-   "size": 451
+  "pm-v74": {
+   "file": "data:application/json;base64,W1swLDYzMjQ2NF0sIiAgdmFyIENVUlJFTlQ9J3BtLXY3NScsIG1hbmlmZXN0VXJsPSdwdXp6bGUtdXBkYXRlLmpzb24nOyIsWzYzMjUyMSwyNTA3Nl1d#",
+   "base": "b740f0b7040f3aae99f5c109712814a7cc887c2b4a0eafdcc9a6c97a87784fe5",
+   "size": 87
   }
  }
 }
