@@ -707,6 +707,8 @@ html:has(#pmUpdateModal:not([hidden]),#cheer,#psplash),html:has(#pmUpdateModal:n
 #pmMaintenance{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(90% 45% at 100% 0,#3b1a8f,transparent),#09051b;color:#f7f3ff;font:16px/1.5 system-ui;text-align:center}
 #pmMaintenance[hidden]{display:none!important}#pmMaintenance .pm-mcard{width:min(440px,100%);padding:32px 23px;border:1px solid #ffffff25;border-radius:26px;background:linear-gradient(145deg,#211448,#100b24);box-shadow:0 20px 70px #0008}
 #pmMaintenance .pm-micon{font-size:54px;margin-bottom:12px}#pmMaintenance h2{font-size:25px;margin:0 0 10px}#pmMaintenance p{color:#d1c8ef;margin:0 0 18px}#pmMaintenance button{border:0;border-radius:99px;padding:13px 24px;background:linear-gradient(180deg,#ffdc69,#ffa900);color:#281500;font:800 1rem system-ui}
+#pmMaintenance #pmMaintenanceRetry{width:100%;padding:15px;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#ff5a5f,#d90429);box-shadow:0 5px 0 #8d021f}#pmMaintenance #pmMaintenanceRetry:disabled{opacity:.65}
+#pmMaintenancePop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#000b}#pmMaintenancePop[hidden]{display:none}
 html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) body{overflow:hidden!important}
 </style>
 <style id="v62ui">
@@ -754,6 +756,7 @@ button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hov
 <body>
 <div id="pmMaintenance" hidden role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
  <div class="pm-mcard"><div class="pm-micon" id="pmMaintenanceIcon">⚙️</div><h2 id="pmMaintenanceTitle"></h2><p id="pmMaintenanceMessage"></p><button id="pmMaintenanceRetry" type="button" hidden>Try again</button></div>
+ <div id="pmMaintenancePop" hidden><div class="pm-mcard"><div class="pm-micon">⏳</div><h2>Not open yet</h2><p>Please try again after some time.</p><button type="button" id="pmMaintenanceOk">OK</button></div></div>
 </div>
 <!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KWRGW5G5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1702,7 +1705,7 @@ function welcomeBack(){
   ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};
   card.append(ok);m.append(card);document.body.append(m)}
 function launch(name,done){const o=document.createElement('div');o.className='launch';o.innerHTML='<i></i><i></i><i></i><div><span>💡</span><b></b><small>Get ready to play</small></div>';o.querySelector('b').textContent='Hi, '+name;document.body.append(o);
-  setTimeout(()=>{done();o.classList.add('out');setTimeout(()=>o.remove(),450)},1150)}
+  setTimeout(()=>{done();o.classList.add('out');setTimeout(()=>o.remove(),450)},3000)}
 let xpBusy=false;
 let F=null; // the open restore popup; closing the game drops it
 function flowClose(){if(!F)return;clearInterval(F.timer);clearInterval(F.poll);F.el.remove();F=null}
@@ -1870,6 +1873,7 @@ function renderLeaderboardRows(rows){
   const restHtml=rest.map((entry,j)=>{const {x,r}=entry,i=j+3,safe=safeName(x),details=[['Power Connect',r.levels[0]],['Color Pour',r.levels[1]],['Word Swipe',r.levels[2]]],logo=LB_PLAYER_LOGOS[j%LB_PLAYER_LOGOS.length];return `<div><div class="lb-row"><span class="lb-pos">${i+1}</span><img class="lb-player-logo" src="${logo}" alt="" aria-hidden="true"><div class="lb-person"><b>${safe}</b><span class="lb-rankname" style="color:${r.color}">${r.premium>=0?'✦ ':''}${r.label}</span><br><button class="lb-view" data-lb-view="${i}">＋ View Levels</button></div><span class="lb-rankicon">${r.icon}</span><span class="lb-stars">${Number(x.stars)||0} ★</span></div><div class="lb-details" id="lbDetail${i}">${details.map(d=>`<div><span>${d[0]}</span><b>${Number(d[1])||0} levels</b></div>`).join('')}</div></div>`}).join('');
   const topPanels=podium.map((e,k)=>`<div class="lb-toppanel p${k+1}" id="lbTop${k+1}" hidden><h4><i>${k+1}</i><span>${safeName(e.x)}</span></h4>${[['💡','Power Connect'],['🧪','Color Pour'],['🔤','Word Swipe']].map(([ic,n],g)=>{const v=Number(e.r.levels[g])||0;return `<div class="lb-g"><span>${ic} ${n}</span><b>${v} <small>/ ${TOTAL}</small></b><u><s style="width:${Math.min(100,v/TOTAL*100)}%"></s></u></div>`}).join('')}</div>`).join('');
   list.innerHTML=podiumHtml+topPanels+restHtml;
+  const wk=document.querySelector('.lb-week');if(wk)wk.textContent='All-time rankings · '+Math.min(ranked.length,20)+' of Top 20 players';
   const showTop=()=>{list.querySelectorAll('[data-lb-top]').forEach(b=>{const on=+b.dataset.lbTop===lbTopOpen;$('lbTop'+b.dataset.lbTop).hidden=!on;b.textContent=on?'Hide Levels':'View Levels';b.setAttribute('aria-expanded',on)})};
   list.querySelectorAll('[data-lb-top]').forEach(b=>b.onclick=()=>{const p=+b.dataset.lbTop;lbTopOpen=lbTopOpen===p?0:p;showTop();if(lbTopOpen)$('lbTop'+p).scrollIntoView({block:'nearest',behavior:'smooth'})});
   showTop();
@@ -2351,7 +2355,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v71', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v74', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2391,9 +2395,10 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       if(hit){var b=await hit.arrayBuffer();if(await hash(b)===p.base)base=b;}
       if(!base){var f=await fetch(u,{cache:'force-cache'});if(f.ok){var c=await f.arrayBuffer();if(await hash(c)===p.base)base=c;}}
       if(!base)return null;
-      var r=await fetch(new URL(p.file,u).href+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;
+      var ops;if(p.file.indexOf('data:')===0){ops=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.file.split(',')[1].replace('#','')),function(c){return c.charCodeAt(0);})));}
+      else{var r=await fetch(new URL(p.file,u).href+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;ops=await r.json();}
       progress(50,'Downloading changes ('+Math.ceil(p.size/1024)+' KB)');
-      var ops=await r.json(),old=new TextDecoder('utf-8',{ignoreBOM:true}).decode(base);
+      var old=new TextDecoder('utf-8',{ignoreBOM:true}).decode(base);
       var out=new TextEncoder().encode(ops.map(function(o){return typeof o==='string'?o:old.slice(o[0],o[0]+o[1]);}).join(''));
       return await hash(out)===info.sha256?out:null;
     }catch(e){return null;}
@@ -2542,13 +2547,14 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
  var box=document.getElementById('pmMaintenance'),title=document.getElementById('pmMaintenanceTitle'),msg=document.getElementById('pmMaintenanceMessage'),icon=document.getElementById('pmMaintenanceIcon'),retry=document.getElementById('pmMaintenanceRetry');
  var busy=false,maintenance=true;
  function show(t,m,i,canRetry){box.hidden=false;title.textContent=t;msg.textContent=m;icon.textContent=i||'⚙️';retry.hidden=!canRetry;}
- function hide(){box.hidden=true;}
+ function hide(){box.hidden=true;var p=document.getElementById('pmMaintenancePop');if(p)p.hidden=true;}
  async function check(){if(busy)return;busy=true;retry.disabled=true;
   try{var r=await fetch(API+'?t='+Date.now(),{method:'GET',cache:'no-store',mode:'cors'});if(!r.ok)throw new Error('Server response '+r.status);var x=await r.json();if(!x||!x.ok)throw new Error('Invalid server response');maintenance=!!x.maintenance;window.pmStatusErr=false;window.pmStatusOk=!maintenance;
-   if(maintenance){show('Game is under maintenance',x.message||'Game is under maintenance. Please come back after some time.','🛠️',false);}else{hide();}
+   if(maintenance){show('Game is under maintenance',x.message||'Game is under maintenance. Please come back after some time.','🛠️',true);}else{hide();}
   }catch(e){window.pmStatusErr=true;if(window.pmStatusOk)show('Connecting to game server','We could not verify the game status. Please check your internet connection and try again.','🌐',true);}
   finally{busy=false;retry.disabled=false;}}
- retry.addEventListener('click',check);check();setInterval(function(){if(!document.hidden)check();},180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
+ var pop=document.getElementById('pmMaintenancePop');document.getElementById('pmMaintenanceOk').onclick=function(){pop.hidden=true;};
+ retry.addEventListener('click',async function(){if(busy)return;retry.textContent='Checking…';await check();retry.textContent='Try again';pop.hidden=box.hidden;});check();setInterval(function(){if(!document.hidden)check();},180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
 })();
 </script>
 
