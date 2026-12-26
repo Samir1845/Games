@@ -1141,7 +1141,7 @@ function levels(id,ch,pg,fl){
   startMusic();
 }
 /* ---------- play flow ---------- */
-function play(l,skip){if(!(l>=1&&l<=TOTAL&&l<=data.g[gid].done+1))return;
+function play(l,skip){if(window.pmLocked&&window.pmLocked(GAMES[gid].title))return;const isDc=!!pmDc&&pmDc.gid===gid&&pmDc.l===l;if(!isDc){pmDc=null;if(!(l>=1&&l<=TOTAL&&l<=data.g[gid].done+1))return}
   stopMusic();leave();level=l;moves=0;used=0;mark('g',()=>levels(gid,chOf(l)));show('game');topNow();
   const g=GAMES[gid];track('level_start',{game_id:gid,level:l,restart:!!skip});
   $('lv').textContent=l;$('lname').textContent=levelName(l);$('tBox').classList.remove('low');
@@ -1188,9 +1188,24 @@ function shareRank(name,svg){
     c.toBlob(b=>{const f=new File([b],'rank.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text}).catch(()=>{});else fail()})};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(x));
 }
+/* daily challenge: same level for everyone, never changes normal progress */
+var pmDc=null,dcDay=0,dcCfg={};
+const dcDoneDay=()=>{try{return +localStorage.getItem('pm_dc')||0}catch(e){return 0}};
+function dcPick(){const ids=['bulb','water','word'];return{gid:ids[dcDay%3],l:5+(dcDay*7)%56,day:dcDay}}
+function dcWin(stars,text){const day=pmDc.day,n=Math.max(1,Math.min(5,parseInt(dcCfg.dchint,10)||1));let msg=text+' · Challenge already claimed today';
+  if(dcDoneDay()!==day){try{localStorage.setItem('pm_dc',day)}catch(e){}data.hint.left+=n;save();msg=text+' · Daily Challenge complete! +'+n+' hint';dcCard()}
+  $('stars').innerHTML=starsHtml(stars,3,48,true);$('sum').textContent=msg;$('next').hidden=true;winT=setTimeout(()=>$('win').hidden=false,600)}
+function dcCard(){let b=$('dcCard');const off=(dcCfg.dcoff||'').trim().toLowerCase()==='off';
+  if(!dcDay||off){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='dcCard';b.type='button';b.style.cssText='display:block;box-sizing:border-box;width:100%;margin:0 0 14px;padding:14px;border-radius:20px;border:2px solid #ffce3c;background:linear-gradient(110deg,#7c2d12,#4b0ca3);color:#fff;font:800 1rem system-ui;text-align:left;overflow-wrap:anywhere';$('cards').before(b)}
+  const c=dcPick(),ok=dcDoneDay()===c.day;b.textContent=(ok?"✅ Challenge done. New one tomorrow":"📅 Today's Challenge: "+GAMES[c.gid].title+' · Level '+c.l+' · Win a bonus hint');b.disabled=ok;
+  b.onclick=()=>{if(window.pmLocked&&window.pmLocked(GAMES[c.gid].title))return;pmDc=c;gid=c.gid;play(c.l)}}
+window.pmAddHint=n=>{data.hint.left+=n;save()};
+window.pmDaily=(day,cfg)=>{dcDay=day|0;dcCfg=cfg||{};dcCard()};
 function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCounted.add(wk);adSt.w++;saveAdSt()}
   const rem=Math.max(0,Math.ceil((end-Date.now())/1000)),stars=rem>=10?3:rem>=7?2:1; // stars by time left: 10s+ = 3, 7-9s = 2, less = 1
   done=true;stop();track('level_complete',{game_id:gid,level:level,stars:stars});
+  if(pmDc)return dcWin(stars,text);
   const p=data.g[gid],r0=rankOf(p.done),o0=overall(),d0=p.done;p.stars[level]=Math.max(stars,p.stars[level]||0);p.done=Math.max(p.done,level);save();
   const d1=p.done,up=d1>d0;
   if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa?pb:-1,ch=level%CH1===0?level/CH1:0;if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
@@ -2041,7 +2056,7 @@ function saveRun(){
   }catch{}
 }
 function resumeRun(){
-  // App band karke dobara kholne par hamesha home se shuru
+  // After closing and reopening the app, always start at home
   try{localStorage.removeItem(RUN)}catch{}
 }
 setInterval(saveRun,500);
@@ -2355,7 +2370,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v80', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v82', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2386,7 +2401,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
     }catch(e){/* Offline or unsupported: game continues normally. */}
   }
   async function hash(b){var d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d),function(x){return x.toString(16).padStart(2,'0');}).join('');}
-  /* Sirf badlav download karke purani file par lagata hai. Koi bhi gadbad = null (full download). */
+  /* Downloads only the changes and applies them to the old file. Any problem = null (full download). */
   async function patched(){
     try{
       var p=info.patches&&info.patches[CURRENT];if(!p)return null;
@@ -2611,17 +2626,120 @@ html body #home .who .rchip em{min-width:0;white-space:normal}
 </style>
 <script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=61" defer></script>
 <style id="pm-lbname">
-/* leaderboard: poora naam dikhe */
+/* leaderboard: show the full name */
 html body .lb-row .lb-rankicon{min-width:0}
 html body .lb-row .lb-rankicon svg{width:32px!important;height:32px!important}
 html body .lb-row .lb-person b{display:block!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:.9rem!important}
 html body .lb-row .lb-stars{font-size:.85rem}
 </style>
 <style id="pm-rsbtn">
-/* restore popup: buttons kabhi na dabein */
+/* restore popup: buttons are never squeezed */
 #restoreModal .card>*{flex-shrink:0!important}
 #restoreModal #rsOk,#restoreModal #rsCancel{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:auto!important;min-height:56px!important;padding:14px 16px!important;line-height:1.3!important;font-size:1.05rem!important;font-weight:900;border-radius:18px!important;overflow:visible!important;white-space:normal}
 #restoreModal #rsOk{color:#2a1600!important;background:linear-gradient(180deg,#ffe066,#ffab00)!important;box-shadow:0 5px 0 #a86500,0 8px 22px #ffb30055!important;margin:6px 0 14px!important}
 </style>
+<style>
+#drawer nav button[data-page]:not(.sel){border:1px solid #a83dff!important;background:linear-gradient(110deg,#4b0ca3,#2a1175)!important;box-shadow:0 7px 15px #08001c88!important}
+#drawer nav button[data-page].sel{border:3px solid #2ff5c8!important;background:linear-gradient(110deg,#047857,#0e7490 60%,#1d4ed8)!important;box-shadow:0 0 18px #2ff5c8aa,inset 0 1px 0 #fff5!important}
+#drawer nav button[data-page].sel::after{content:"\2713";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2ff5c8;color:#04241c;font:900 14px system-ui}
+</style>
+<script>
+(function(){var d=document.getElementById('drawer'),home=document.getElementById('home'),cur='home';
+function paint(){if(home&&!home.hidden)cur='home';d.querySelectorAll('nav button[data-page]').forEach(function(b){var on=b.getAttribute('data-page')===cur;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-page]');if(b)cur=b.getAttribute('data-page')},true);
+new MutationObserver(paint).observe(d,{attributes:true,attributeFilter:['class']});paint()})();
+</script>
+<style>
+.pmlock{box-sizing:border-box;width:100%;margin:10px 0;padding:18px 14px;border-radius:20px;border:2px solid #ff5d73;background:linear-gradient(160deg,#3b0d2e,#12092e);color:#fff;text-align:center;font:600 .95rem system-ui;overflow-wrap:anywhere}
+.pmlock i{display:block;font-style:normal;font-size:2.6rem}.pmlock b{display:block;font-size:1.25rem;margin:6px 0}.pmlock button{margin-top:12px;padding:9px 26px;border:0;border-radius:20px;font-weight:700}
+.pmfull{position:fixed;inset:0;z-index:2147483000;background:#06031af2;display:flex;align-items:center;justify-content:center;padding:18px}.pmfull .pmlock{max-width:340px}
+#pmbanner{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:7;padding:10px 14px;border-radius:14px;background:#f5cf6b;color:#2b1c00;font:700 .9rem system-ui;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+</style>
+<script>
+(function(){var API='https://pm-block.ganiesamir147.workers.dev/bk/status',off={},banner='';
+try{off=JSON.parse(localStorage.getItem('pm_off'))||{}}catch(e){}
+var ids={'Power Connect':'g_bulb','Color Pour':'g_water','Word Swipe':'g_word'};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function card(title,msg){var c=el('div','pmlock');c.append(el('i','','🔒'),el('b','',title),el('div','',msg));return c}
+function full(title,msg,close){var w=el('div','pmfull'),c=card(title,msg);if(close){var b=el('button','','OK');b.onclick=function(){w.remove()};c.append(b)}w.append(c);document.body.append(w);return w}
+function lock(id,flag,title,msg,also){var b=document.getElementById(id);if(!b)return;var list=[b].concat(also.map(function(i){return document.getElementById(i)}).filter(Boolean));
+  var p=b.parentNode.querySelector('[data-lock="'+flag+'"]');
+  if(off[flag]){list.forEach(function(e){if(e.style.display!=='none')e.style.display='none'});if(!p){p=card(title,msg);p.setAttribute('data-lock',flag);b.before(p)}}
+  else if(p){p.remove();list.forEach(function(e){e.style.display=''})}}
+var newWall=null;
+function apply(){
+  menuLock();
+  lock('bkCopy','noBackup','Backup is OFF','The admin has turned backup off for now. Your progress is safe. Please try again later.',[]);
+  lock('bkRestore','noRestore','Restore is OFF','The admin has turned restore off for now. Please try again later.',['bkText']);
+  var name='';try{name=JSON.parse(localStorage.getItem('puzzleTrio_v2')).name||''}catch(e){}
+  if(off.noNew&&!name){if(!newWall)newWall=full('New players are closed','We are not accepting new players right now. Please come back later.')}else if(newWall){newWall.remove();newWall=null}
+  var n=document.getElementById('pmbanner'),home=document.getElementById('home');
+  if(banner&&home&&!home.hidden){if(!n){n=el('div');n.id='pmbanner';document.body.append(n)}if(n.textContent!==banner)n.textContent=banner}else if(n)n.remove()}
+var MENU='#menuBtn,#drawer [data-page],#home .who';
+document.addEventListener('click',function(e){if(!off.g_menu||!e.target.closest||!e.target.closest(MENU))return;e.preventDefault();e.stopImmediatePropagation();
+  if(!document.querySelector('.pmfull'))full('Menu is locked','The admin has locked the menu for now. You can still play the games.',true)},true);
+function menuLock(){var d=document.getElementById('drawer'),b=document.getElementById('menuBtn'),on=!!off.g_menu;
+  if(on&&d&&d.classList.contains('open')){var x=document.getElementById('menuX');if(x)x.click()}
+  if(b){var t=on?'\uD83D\uDD12':'\u2630';if(b.textContent!==t)b.textContent=t}}
+window.pmLocked=function(t){if(!off[ids[t]])return false;full(t+' is locked','The admin has locked this game. Please play another game.',true);return true};
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.game-card');if(!c)return;var t=c.getAttribute('data-g')||(c.querySelector('b')||{}).textContent;
+  if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
+function get(){var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
+var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+setInterval(get,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
+</script>
+<style>
+.pmlock textarea{box-sizing:border-box;width:100%;margin-top:10px;border-radius:12px;padding:10px;font:inherit}.pmlock a{display:block;margin-top:12px;color:#ffd566}
+#pmtint{position:fixed;inset:0;pointer-events:none;z-index:2147482000;opacity:.14}
+#pmcount{position:fixed;left:10px;right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:7;text-align:center;padding:8px;border-radius:14px;background:#12092eee;color:#fff;border:1px solid #2ff5c8;font:700 .85rem system-ui;pointer-events:none}
+#pmfb{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:7;border:0;border-radius:24px;padding:10px 14px;background:#2ff5c8;color:#04241c;font:800 .85rem system-ui}
+.pmrain{position:fixed;top:-40px;z-index:2147482500;font-size:1.6rem;pointer-events:none;animation:pmfall 3.5s linear forwards}@keyframes pmfall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<script>
+(function(){var C={},wall=null,pop=null,rained=false,$=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function box(title,msg){var w=el('div','pmfull'),c=el('div','pmlock');c.append(el('b','',title),el('div','',msg));w.append(c);document.body.append(w);return{w:w,c:c}}
+function btn(p,t,fn){var b=el('button','',t);b.type='button';b.onclick=fn;p.c.append(b)}
+function send(q){var u='';try{u=JSON.parse(ls('puzzleTrio_v2')).uid||''}catch(e){}return fetch('https://pm-block.ganiesamir147.workers.dev/bk/status?u='+u+'&'+q,{cache:'no-store'})}
+function node(id,tag,on,text){var n=$(id);if(!on){if(n)n.remove();return null}if(!n){n=el(tag);n.id=id;document.body.append(n)}if(text!==undefined&&n.textContent!==text)n.textContent=text;return n}
+function popup(key,val,title,msg,build){if(pop||!val||ls(key)===val)return;pop=box(title,msg);var done=function(){ls(key,val);pop.w.remove();pop=null};build(pop,done)}
+function tick(){var home=$('home'),game=$('game'),onHome=!!home&&!home.hidden,day=new Date().toDateString(),used={};
+  try{used=JSON.parse(ls('pm_used'))||{}}catch(e){}if(used.d!==day)used={d:day,s:0};
+  if(game&&!game.hidden&&!document.hidden){used.s+=5;ls('pm_used',JSON.stringify(used))}
+  var h=new Date().getHours(),a=+C.nfrom,b=+C.nto,night=C.nfrom&&C.nto&&a!==b&&(a<b?h>=a&&h<b:h>=a||h<b),why=night?['Night lock','The game is closed now. Please come back later.']:null;
+  if(wall&&(!why||wall.t!==why[0])){wall.w.remove();wall=null}if(why&&!wall){wall=box('🔒 '+why[0],why[1]);wall.t=why[0]}
+  var lim=120,/* fixed: 2 hours; only a popup, the game is never closed */win=$('win'),free=!game||game.hidden||(win&&!win.hidden),part=Math.floor(used.s/(lim*60)),key=day+'#'+part;
+  if(part>0&&free&&!$('boot'))popup('pm_health',key,'💚 Health break','You have been playing for a long time today. Rest your eyes, drink some water and stretch for a few minutes.',function(p,done){btn(p,'Close',done)});
+  streakTick(used.s,onHome);
+  var t=node('pmtint','div',C.theme);if(t)t.style.background=C.theme;
+  var left=new Date(C.cat||0).getTime()-Date.now();node('pmcount','div',onHome&&left>0,(C.ctitle||'Event')+' starts in '+Math.floor(left/864e5)+'d '+Math.floor(left/36e5)%24+'h '+Math.floor(left/6e4)%60+'m');
+  var f=node('pmfb','button',onHome&&C.feedback,'💬 Feedback');if(f)f.onclick=function(){if(pop)return;pop=box('Send feedback','Tell the admin what you think.');var m=el('textarea');m.maxLength=200;pop.c.append(m);var close=function(){pop.w.remove();pop=null};btn(pop,'Send',function(){if(m.value.trim())send('fb='+encodeURIComponent(m.value.trim()));close()});btn(pop,'Close',close)};
+  if($('boot')||(game&&!game.hidden))return;
+  popup('pm_rules',C.rules,'Game rules',C.rules,function(p,done){btn(p,'I agree',done)});
+  popup('pm_update',C.umsg,'Update',C.umsg,function(p,done){if(/^https:\/\//i.test(C.ulink||'')){var l=el('a','','Open link');l.href=C.ulink;l.target='_blank';l.rel='noopener';p.c.append(l)}btn(p,'Close',done)});
+  popup('pm_poll',C.poll,'Quick question',C.poll,function(p,done){['Yes','No'].forEach(function(v){btn(p,v,function(){send('vote='+v);done()})})});
+  if(C.party&&!rained&&onHome){rained=true;for(var i=0;i<30;i++){var e=el('span','pmrain',C.party);e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*2+'s';document.body.append(e);setTimeout(function(x){x.remove()},6000,e)}}}
+var S=null,busy=false,lastTry=0;
+function reply(r){return r.json().then(function(x){if(x.ok&&x.streak){S=x.streak;tick()}return x})}
+window.pmStreak=function(s){S=s||null;tick()};
+function streakTick(sec,onHome){var b=$('skCard'),off=(C.skoff||'').trim().toLowerCase()==='off',need=Math.max(1,parseInt(C.skmin,10)||20);
+  if(!S||off){if(b)b.remove();return}
+  if(!S.today&&sec>=need*60&&Date.now()-lastTry>30000){lastTry=Date.now();send('streak=done').then(reply).catch(function(){})}
+  var cards=$('cards');if(!cards)return;
+  if(!b){b=el('div');b.id='skCard';b.style.cssText='box-sizing:border-box;width:100%;margin:0 0 14px;padding:14px;border-radius:20px;border:2px solid #ff8a3d;background:linear-gradient(110deg,#3b0d5c,#7c2d12);color:#fff;font:700 .95rem system-ui;overflow-wrap:anywhere';cards.before(b)}
+  var mins=Math.min(need,Math.floor(sec/60)),sig=[S.n,S.days,S.today,S.box,mins,need].join();if(b.dataset.sig===sig)return;b.dataset.sig=sig;b.textContent='';
+  b.append(el('div','','🔥 Streak: '+S.n+' of '+S.days+' days'),el('small','','Finish all days to win a box with '+S.hints+' hints'));
+  b.lastChild.style.cssText='display:block;margin-top:2px;font-weight:600;color:#fed7aa';
+  var dots=el('div');dots.style.cssText='display:grid;gap:5px;margin:10px 0;grid-template-columns:repeat('+Math.min(S.days,10)+',minmax(0,1fr))';
+  for(var i=0;i<S.days;i++){var on=i<S.n,d=el('span','',on?'✓':i===S.days-1?'🎁':String(i+1));d.style.cssText='display:grid;place-items:center;height:30px;border-radius:9px;font:800 .8rem system-ui;background:'+(on?'#ffce3c':'#ffffff1f')+';color:'+(on?'#2b1c00':'#fff');dots.append(d)}b.append(dots);
+  b.append(el('div','',S.today?'✅ Today is complete. Come back tomorrow.':'Play today: '+mins+' of '+need+' minutes'));
+  var bar=el('div'),fill=el('i');bar.style.cssText='height:8px;margin-top:6px;border-radius:6px;background:#0005;overflow:hidden';fill.style.cssText='display:block;height:100%;background:#4ade80;width:'+(S.today?100:Math.round(100*mins/need))+'%';bar.append(fill);b.append(bar);
+  if(S.box>0){var o=el('button','','🎁 Open reward box: '+S.hints+' hints');o.type='button';o.style.cssText='width:100%;margin-top:10px;padding:11px;border:0;border-radius:16px;background:#ffce3c;color:#2b1c00;font:800 1rem system-ui';
+    o.onclick=function(){if(busy||!window.pmAddHint)return;busy=true;o.disabled=true;send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(n){window.pmAddHint(n);var w=box('🎁 Reward box opened','You got '+n+' hints. A new streak starts with your next day.');btn(w,'Great',function(){w.w.remove()})}}).catch(function(){o.disabled=false}).then(function(){busy=false})};b.append(o)}}
+var css=el('style');document.head.append(css);
+window.pmExtra=function(c){C=c;css.textContent=(c.hide||'').toLowerCase().split(',').map(function(x){return x.replace(/[^a-z]/g,'')}).filter(function(x){return x&&x!=='home'}).map(function(x){return '[data-page="'+x+'"]{display:none!important}'}).join('');tick()};
+setInterval(tick,5000)})();
+</script>
 </body>
 </html>
