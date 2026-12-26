@@ -735,6 +735,21 @@ html:has(#pmMaintenance:not([hidden])),html:has(#pmMaintenance:not([hidden])) bo
 @media(prefers-reduced-motion:reduce){.launch,.launch *,.nsug-card{animation:none!important}}
 #xfGo.pm-welcome.xf{align-items:safe center}.xf-lamp{display:block;width:22px;height:22px;margin:12px auto 0;border-radius:50%;background:#8a7420;box-shadow:0 0 8px #8a7420}.xf-lamp.ok{background:#2fe38f;box-shadow:0 0 22px 6px #2fe38f}.xf-lamp.bad{background:#ff3b55;box-shadow:0 0 22px 6px #ff3b55}.wait{opacity:.35;filter:grayscale(1);cursor:default;transform:none!important}#xfGo:not(.wait){background:linear-gradient(135deg,#35f0a1,#0fae72);color:#052b1c;box-shadow:0 0 26px #35f0a199}
 </style>
+<style>
+.pm-welcome{align-items:flex-start!important}.pm-welcome>div,.pm-welcome.xf>div{margin:auto!important}
+.modal.cen>.card{margin:auto}
+.pm-welcome h2{font-size:1.5rem;line-height:1.25;color:#ffd23f;margin:8px 0}.pm-welcome p{font-size:1rem;line-height:1.55;color:#fff;margin:8px 0}
+.pm-welcome.pmwait{z-index:2147483647}.spin{display:block;width:44px;height:44px;margin:auto;border-radius:50%;border:5px solid #ffffff33;border-top-color:#ffd23f;animation:pmspin .8s linear infinite}@keyframes pmspin{to{transform:rotate(360deg)}}
+.hi{display:grid;gap:8px;margin:10px 0;text-align:left;background:none!important;padding:0!important}.hi>div{padding:9px 12px;border-radius:12px;background:#ffd23f;color:#1b0a52}.hi small{display:block;font-weight:700}.hi b{font-size:1.1rem;overflow-wrap:anywhere}
+.bkp .bkcard{margin:12px 0;padding:14px;border-radius:22px;border:2px solid #38bdf8;background:#101d55}.bkp .bkcard.rst{border-color:#4dff9e;background:#07382f}
+.bkp .bkt{margin:0 0 10px;padding:10px;border-radius:14px;font-size:1.6rem;text-align:center;background:#38bdf8;color:#06123a}.bkp .rst .bkt{background:#4dff9e;color:#052a1c}
+.pmflash{animation:pmfl .65s 4}@keyframes pmfl{50%{box-shadow:0 0 0 6px #ffd23f}}
+button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.18)}}button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.pm-welcome.wb>div{padding:14px;max-width:390px}.pm-welcome.wb>div>div{background:none;padding:0}
+.pm-welcome.wb>div>.w2-hero{padding:12px;border-radius:20px;background:#ffffff14;border:1px solid #ffd23f}.w2-hero small{display:block}.w2-crest{display:block;width:96px;height:96px;margin:4px auto}.w2-crest svg{width:100%;height:100%}.w2-pill{display:inline-block;margin:3px;padding:5px 12px;border-radius:99px;color:#14083d}
+.pm-welcome.wb>div>.w2-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.w2-games>div{padding:8px 3px;border-radius:16px;background:#ffffff14;display:flex;flex-direction:column;align-items:center;min-width:0}.w2-games span{width:58px;height:58px}.w2-games svg{width:100%;height:100%}.w2-games b{font-size:.78rem}.w2-games em{font-style:normal;font-weight:800;font-size:.85rem}.w2-games small{font-size:.75rem}
+.w2-h{margin:10px 0 0;color:#ffd23f}.pm-welcome.wb>div>.w2-prem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.w2-prem>div{opacity:.4;min-width:0}.w2-prem>div.on{opacity:1}.w2-prem svg{width:100%;height:auto;max-height:52px}.w2-prem small{display:block;font-size:.62rem;line-height:1.2}
+</style>
 </head>
 <body>
 <div id="pmMaintenance" hidden role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
@@ -1553,7 +1568,7 @@ async function checkAdminControl(){
   }finally{accessCheckBusy=false}
 }
 setTimeout(()=>checkAdminControl(),350);
-setInterval(()=>checkAdminControl(),180000);
+setInterval(()=>checkAdminControl(),90000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAdminControl()});
 setTimeout(syncPlayer,4000);setInterval(syncPlayer,30000);
 const bkFp=()=>{ // fingerprint of everything a code holds: name + levels + stars. If it changes, the code is rebuilt.
@@ -1606,14 +1621,14 @@ async function restorePreview(){ // runs when Restore is pressed: checks everyth
   if(idt.length!==12)return bkErr('This Player ID is not complete. It looks like PM-XXXX-XXXX-XXXX.');
   if(!raw)return bkErr('Paste your backup code first.');
   if(!cryptoOK())return bkErr('This browser cannot restore backup codes. Please use an up-to-date browser.');
-  bkWorking=true;const btn=$('bkRestore');if(btn)btn.disabled=true;
+  bkWorking=true;const wb=waitBox('Checking your code');const btn=$('bkRestore');if(btn)btn.disabled=true;
   try{
     const req={code:raw,name:nfc(data.name),id:idt,fp:devFp(),dk:dkey(),cur:data.uid},r=await api('/bk/check',req);
     if(!r)return bkErr(NONET);
     if(!r.ok)return bkErr(restoreError(r));
     let d;try{d=bkClean(r.d)}catch{return bkErr('This backup could not be read.')}
     bkPending=d;bkPending.req=req;showRestore(d)}
-  finally{bkWorking=false;const b2=$('bkRestore');if(b2)b2.disabled=false}}
+  finally{wb.remove();bkWorking=false;const b2=$('bkRestore');if(b2)b2.disabled=false}}
 const restoreError=r=>({
   blocked:()=>blockMsg(r.until),
   wrong:()=>'This code could not be opened. Check the full code, the Player ID. '+r.left+' '+(r.left===1?'try':'tries')+' left.',
@@ -1636,6 +1651,7 @@ function showRestore(d){
   $('rsBadge').innerHTML=badge(rk);
   $('rsRank').textContent=`${RANKS[rk][0]} rank · ${tot} stars`;$('rsRank').style.color=RANKS[rk][2];
   $('rsGames').innerHTML=rows;
+  hiBox($('rsGames'),[['Profile name',d.n||'Player'],['Game ID',idOf(d.u)],['Restoring on device',devName()],['Code type',d.m==='self'?'This device only':'Move to new device']]);
   $('rsNote').textContent=d.m==='self'?'Name, Player ID and this device all match. This is a "This device only" code. Once you confirm, it is used up and can never be used again.':'Name and Player ID match. Once you confirm, this code is used up and can never be used again. Only higher levels and stars are added; nothing you already have is removed.';
   $('restoreModal').hidden=false}
 function closeRestore(){$('restoreModal').hidden=true;bkPending=null}
@@ -1661,20 +1677,30 @@ const xp=()=>{try{return JSON.parse(localStorage.getItem(XP))}catch{return null}
 const xpSet=v=>{try{v?localStorage.setItem(XP,JSON.stringify(v)):localStorage.removeItem(XP)}catch{}};
 function applyRestore(d){
   for(const id in data.g){const [dn,x]=d.g[id],p=data.g[id];p.done=Math.min(TOTAL,Math.max(p.done,dn));for(let l=1;l<=dn;l++){const v=+x[l-1];if(v>(p.stars[l]|0))p.stars[l]=v}} // only ever adds, never removes
-  data.uid=d.u;data.name=d.n;data.nameAt=Math.max(data.nameAt||0,d.a||0);
+  data.uid=d.u;data.name=d.n;data.nameAt=d.a||0;
   if(d.i>(data.bkAt||0))data.bkAt=d.i;data.bkCode='';data.bkK='';data.bkF='';
   data.used=data.used.concat(d.k).slice(-6);data.rel='';data.relK='';save();names()}
 function welcomeBack(){
-  const top=overall(),pr=myPrem(),m=document.createElement('div');m.className='pm-welcome wb';
-  const card=document.createElement('div'),add=(tag,c,t,to=card)=>{const e=document.createElement(tag);e.className=c;if(t!==undefined)e.textContent=t;to.append(e);return e};
-  add('div','wb-badge').innerHTML=badge(top);add('h2','','Welcome back, '+data.name);add('p','wb-id',idOf(data.uid));
-  add('b','wb-rank',RANKS[top][0]+' rank').style.color=RANKS[top][2];
-  if(pr>=0){const p=add('div','wb-prem');add('span','wb-ic',undefined,p).innerHTML=premiumBadge(pr);add('b','',PREMIUM_RANKS[pr][0],p).style.color=PREMIUM_RANKS[pr][2]}
+  const top=overall(),pr=myPrem(),m=document.createElement('div');m.className='pm-welcome wb wb2';
   let levels=0,stars=0;
-  for(const [id,gm] of Object.entries(GAMES)){const p=data.g[id],s=Object.values(p.stars).reduce((a,b)=>a+(+b||0),0),r=rankOf(p.done),row=add('div','wb-row');levels+=p.done;stars+=s;
-    add('span','wb-ic',undefined,row).innerHTML=badge(r);const t=add('div','wb-txt',undefined,row);add('b','',gm.title,t);add('small','',p.done+' / '+TOTAL+' levels · ★ '+s,t);add('em','',RANKS[r][0],row).style.color=RANKS[r][2];add('i','',undefined,t).style.setProperty('--w',p.done/TOTAL*100+'%')}
-  add('p','wb-sum',levels+' levels · ★ '+stars+' stars');
-  const ok=add('button','btn main wb-go','Enter game');ok.textContent='🔄 Restart game';ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};m.append(card);document.body.append(m)}
+  const games=Object.entries(GAMES).map(([id,gm])=>{const p=data.g[id],s=Object.values(p.stars).reduce((x,y)=>x+(+y||0),0),r=rankOf(p.done);levels+=p.done;stars+=s;return {gm,p,s,r}});
+  const sv=i=>'<svg viewBox="0 0 100 100">'+badge(i)+'</svg>',card=document.createElement('div');
+  card.innerHTML=
+   '<div class="wb2-hero" style="--rc:'+RANKS[top][2]+';--pc:'+(pr>=0?PREMIUM_RANKS[pr][2]:RANKS[top][2])+'">'+
+     '<small class="wb2-kick">WELCOME BACK</small>'+
+     '<span class="wb2-crest">'+(pr>=0?premiumBadge(pr):sv(top))+'</span>'+
+     (pr>=0?'<b class="wb2-prem">✦ '+PREMIUM_RANKS[pr][0]+'</b>':'')+
+     '<h2 class="wb2-name"></h2>'+
+     '<span class="wb2-rank"><i>'+sv(top)+'</i>'+RANKS[top][0]+' rank</span></div>'+
+   '<div class="wb2-stats"><div><b>'+levels+'</b><small>Levels</small></div><div><b>★ '+stars+'</b><small>Stars</small></div><div><b>'+idOf(data.uid)+'</b><small>Game ID</small></div></div>'+
+   '<div class="wb2-games">'+games.map(g=>'<div class="wb2-g" style="--c:'+RANKS[g.r][2]+'"><span class="wb2-gi">'+sv(g.r)+'</span><b>'+g.gm.title+'</b><em>'+RANKS[g.r][0]+'</em><div class="wb2-bar"><i style="width:'+Math.min(100,g.p.done/TOTAL*100)+'%"></i></div><small>Level '+g.p.done+'/'+TOTAL+' · ★ '+g.s+'</small></div>').join('')+'</div>'+
+   '<div class="wb2-h">Premium ranks</div>'+
+   '<div class="wb2-p5">'+PREMIUM_RANKS.map((x,i)=>'<div class="'+(i<=pr?'on':'')+'">'+premiumBadge(i)+'<small>'+x[0]+'</small><small>'+(i<=pr?'✓ Unlocked':'🔒 '+x[1]+'+')+'</small></div>').join('')+'</div>'+
+   '<p class="wb2-dev">This device: <b></b></p>';
+  card.querySelector('.wb2-name').textContent=data.name;card.querySelector('.wb2-dev b').textContent=devName();
+  const ok=document.createElement('button');ok.className='btn main wb-go';ok.textContent='🔄 Restart game';
+  ok.onclick=()=>{ok.disabled=true;launch(data.name,()=>location.reload())};
+  card.append(ok);m.append(card);document.body.append(m)}
 function launch(name,done){const o=document.createElement('div');o.className='launch';o.innerHTML='<i></i><i></i><i></i><div><span>💡</span><b></b><small>Get ready to play</small></div>';o.querySelector('b').textContent='Hi, '+name;document.body.append(o);
   setTimeout(()=>{done();o.classList.add('out');setTimeout(()=>o.remove(),450)},1150)}
 let xpBusy=false;
@@ -1731,7 +1757,7 @@ function bkBind(){
   $('bkCopy').onclick=async()=>{
     const t=now(),until=(data.bkAt||0)+BK_GAP,locked=until>t,has=!!data.bkCode&&locked,b=$('bkCopy');
     if(has&&now()>data.bkAt+bkLife())return toast('This code has expired. Your next code can be created on '+fmtDate(until)+'.');
-    if(has){if(data.bkCopied)return toast('This code was already copied. It can be copied only once.');try{await bkRefresh()}catch{}const ok=await copyText(data.bkCode,'Backup code copied. Keep it private!');if(ok){data.bkCopied=true;save();page('backup')}return}
+    if(has){if(data.bkCopied)return toast('This code was already copied. It can be copied only once.');try{await bkRefresh()}catch{}const ok=await copyText(data.bkCode,'Backup code copied. Keep it private!');if(ok){data.bkCopied=true;save();page('backup');goTransfer()}return}
     if(locked)return toast('Your next backup code can be created on '+fmtDate(until)+'.');
     if(nameLocked())return toast('Name changed on '+fmtDate(data.nameAt)+'. Backup opens on '+fmtDate(nameUntil())+'.');
     $('modeModal').hidden=false};
@@ -1741,6 +1767,14 @@ function bkBind(){
     const v=String($('xfIn').value||'').trim();if(!v)return say('Type the Transfer code shown on your new device.');
     const r=await api('/bk/transfer',{k:data.bkK,dk:dkey(),code:v});if(!r||!r.ok)return say(flowErr(r));oldStep(r.ac)};
   bkRefresh().then(ch=>{const u=$('bkUp');if(ch&&u)u.textContent=fmtDT(data.bkU)}).catch(()=>{})} // opening the profile always shows the newest code
+function waitBox(t){const m=document.createElement('div');m.className='pm-welcome pmwait';m.innerHTML='<div role="status"><i class="spin"></i><h2>Please wait</h2><p></p></div>';m.querySelector('p').textContent=t+'…';document.body.append(m);return m}
+let devModel='';try{navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>devModel=v.model||'').catch(()=>{})}catch{}
+function devName(){const u=navigator.userAgent;return devModel||(/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android phone':/Windows/.test(u)?'Windows computer':/Mac/.test(u)?'Mac':'This device')}
+function hiBox(at,rows){const old=at.parentNode.querySelector(':scope>.hi');if(old&&at.id)old.remove();const box=document.createElement('div');box.className='hi';for(const [k,v] of rows){const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=v;d.append(s,b);box.append(d)}at.id?at.before(box):at.append(box)}
+function goTransfer(){if(data.bkM==='self')return;const i=$('xfIn');if(!i)return;i.scrollIntoView({behavior:'smooth',block:'center'});i.classList.add('pmflash');setTimeout(()=>i.classList.remove('pmflash'),2600)}
+/* no accidental taps: a popup ignores touches for half a second after it opens */
+new MutationObserver(l=>{for(const m of l){for(const n of m.addedNodes)if(n.classList&&n.classList.contains('pm-welcome'))n._t=Date.now();if(m.type==='attributes'&&m.target.classList.contains('modal')&&!m.target.hidden)m.target._t=Date.now()}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('.pm-welcome,.modal');if(p&&p._t&&Date.now()-p._t<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 function copied(text){const d=document.createElement('div');d.className='pm-copied';d.setAttribute('role','status');d.textContent='✓ '+text;document.body.append(d);setTimeout(()=>d.remove(),1600)}
 setInterval(()=>{const left=data.bkAt+bkLife()-now(),t=$('bkLeft'),p=$('svLife');if(p)p.textContent='It works only once. Time left: '+(left>0?Math.floor(left/6e4)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0'):'expired');
   if(t&&left>0)t.textContent=Math.floor(left/6e4)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0')+' left'},1000);
@@ -1750,9 +1784,10 @@ function pickMode(m){
   const box=document.createElement('div');box.className='pm-welcome';box.style.alignItems='center';
   box.innerHTML='<div role="dialog" aria-modal="true"><h2>Confirm your choice</h2><p>You chose <b>'+(m==='self'?'This device only':'Move to a new device')+'</b>.</p><button type="button" class="btn main">Confirm</button><button type="button" class="btn">Cancel</button></div>';
   const [ok,no]=box.querySelectorAll('button');no.onclick=()=>box.remove();ok.onclick=()=>{box.remove();mkCode(m)};document.body.append(box)}
-async function mkCode(m){$('modeModal').hidden=true;data.bkM=m;
+async function mkCode(m){$('modeModal').hidden=true;data.bkM=m;const w=waitBox('Creating your backup code');
   try{const code=await bkCreate();data.bkCopied=false;save();page('backup');$('svName').textContent=data.name;$('svId').textContent=idOf(data.uid);$('saveModal').hidden=false}
-  catch(e){toast(e.message||'Could not create the code. Please try again.')}}
+  catch(e){toast(e.message||'Could not create the code. Please try again.')}
+  finally{w.remove()}}
 /* ---------- change name: once every 2 months (60 days) ---------- */
 const NAME_GAP=60*864e5;
 const fmtDate=t=>new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -1786,7 +1821,7 @@ const backupPanel=()=>{
     :locked?`<div class="bkst"><b>Next backup code: ${fmtDate(until)}</b>A code for this month already exists, so a new one cannot be created until then.</div>`
     :nameLocked()?`<div class="bkst"><b>&#128274; Backup closed until ${fmtDate(nameUntil())}</b>You changed your name on ${fmtDate(data.nameAt)}. Backup and restore stay closed for 2 months after a name change.</div>`
     :`<div class="bkst"><b>Ready to create</b>You can create 1 backup code every 30 days. The month starts when you create it.</div>`;
-  return `<div class="panel bkp"><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Paste the Transfer code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Paste Transfer code (TC-…)" aria-label="Transfer code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Generate acceptance code</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</div>`};
+  return `<div class="panel bkp"><section class="bkcard"><h2 class="bkt">💾 Backup</h2><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div></section><section class="bkcard rst"><h2 class="bkt">♻️ Restore</h2><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Paste the Transfer code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Paste Transfer code (TC-…)" aria-label="Transfer code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Generate acceptance code</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</section><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div></div>`};
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
@@ -1931,7 +1966,7 @@ $$('#shareSheet a').forEach(a=>a.addEventListener('click',()=>setTimeout(closeSh
 $('rsOk').onclick=confirmRestore;$('rsCancel').onclick=()=>{closeRestore();toast('Cancelled. Nothing was changed.')};$('xfOk').onclick=async()=>{$('xfOk').disabled=true;const r=await api('/bk/transfer',{k:data.bkK,dk:dkey(),code:xfRD,commit:true,g:gPack()});$('xfOk').disabled=false;
   if(!r||!r.ok){$('xferModal').hidden=true;return toast(r?'This code expired. Get a new code on your new device.':NONET)}resetDevice()};$('mdSelf').onclick=()=>pickMode('self');$('mdMove').onclick=()=>pickMode('move');$('mdNo').onclick=()=>{$('modeModal').hidden=true};$('svNameCopy').onclick=()=>svCopy(data.name,'Name copied');$('svIdCopy').onclick=()=>svCopy(idOf(data.uid),'Player ID copied');
 $('svCode').onclick=async()=>{if(!data.bkCode||data.bkCopied||now()>data.bkAt+bkLife()){$('saveModal').hidden=true;return toast('This code cannot be copied again.')}
-  if(await svCopy(data.bkCode,'Code successfully copied')){data.bkCopied=true;save();$('saveModal').hidden=true;page('backup')}};$('svOk').onclick=()=>{$('saveModal').hidden=true};$('xdCopy').onclick=()=>copyText($('xdCode').textContent,'Reset-confirmed code copied.');$('xdClose').onclick=()=>location.reload();$('xfNo').onclick=()=>{$('xferModal').hidden=true};
+  if(await svCopy(data.bkCode,'Code successfully copied')){data.bkCopied=true;save();setTimeout(goTransfer,700);$('saveModal').hidden=true;page('backup')}};$('svOk').onclick=()=>{$('saveModal').hidden=true};$('xdCopy').onclick=()=>copyText($('xdCode').textContent,'Reset-confirmed code copied.');$('xdClose').onclick=()=>location.reload();$('xfNo').onclick=()=>{$('xferModal').hidden=true};
 $('nmOk').onclick=confirmName;$('nmCancel').onclick=()=>$('nameModal').hidden=true;
 $('rewardBtn').onclick=hintViaAd;$('timeBtn').onclick=timeAd;
 ['pagehide','visibilitychange'].forEach(e=>addEventListener(e,()=>{if(e==='pagehide'||document.visibilityState==='hidden')save()}));
@@ -2316,7 +2351,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v67', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v71', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2341,10 +2376,27 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       var r=await fetch(manifestUrl+'?check='+Date.now(),{cache:'no-store',credentials:'same-origin'});
       if(!r.ok) return;
       var x=await r.json(); if(!validManifest(x)||tried(x.version)) return;
-      info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+(x.size?' ('+(x.size/1024).toFixed(0)+' KB)':'');
+      info=x; version.textContent=String(x.name||'New update').slice(0,60)+' · '+appName(x.version)+(function(p){var n=p?p.size:x.size;return n?' ('+Math.ceil(n/1024)+' KB)':'';})(x.patches&&x.patches[CURRENT]);
       if(Array.isArray(x.notes)){var ul=document.getElementById('pmuList')||document.createElement('ul');ul.id='pmuList';ul.textContent='';x.notes.slice(0,15).forEach(function(n){var li=document.createElement('li');li.textContent=String(n).slice(0,120);ul.appendChild(li);});message.after(ul);}
       showWhenFree();
     }catch(e){/* Offline or unsupported: game continues normally. */}
+  }
+  async function hash(b){var d=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(d),function(x){return x.toString(16).padStart(2,'0');}).join('');}
+  /* Sirf badlav download karke purani file par lagata hai. Koi bhi gadbad = null (full download). */
+  async function patched(){
+    try{
+      var p=info.patches&&info.patches[CURRENT];if(!p)return null;
+      var u=new URL('puzzle-master.html',location.href).href,base=null;
+      var hit='caches' in window?await caches.match(u,{ignoreSearch:true}):null;
+      if(hit){var b=await hit.arrayBuffer();if(await hash(b)===p.base)base=b;}
+      if(!base){var f=await fetch(u,{cache:'force-cache'});if(f.ok){var c=await f.arrayBuffer();if(await hash(c)===p.base)base=c;}}
+      if(!base)return null;
+      var r=await fetch(new URL(p.file,u).href+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;
+      progress(50,'Downloading changes ('+Math.ceil(p.size/1024)+' KB)');
+      var ops=await r.json(),old=new TextDecoder('utf-8',{ignoreBOM:true}).decode(base);
+      var out=new TextEncoder().encode(ops.map(function(o){return typeof o==='string'?o:old.slice(o[0],o[0]+o[1]);}).join(''));
+      return await hash(out)===info.sha256?out:null;
+    }catch(e){return null;}
   }
   async function download(){
     if(busy||!info)return;busy=true;start.disabled=true;
@@ -2354,12 +2406,15 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
     progress(0,'Connecting…');
     try{
       var url=new URL(info.file,location.href); if(url.origin!==location.origin)throw new Error('Update source is not trusted.');
+      var bytes=await patched();
+      if(!bytes){
       var r=await fetch(url.href+'?v='+encodeURIComponent(info.version)+'&t='+Date.now(),{cache:'no-store',credentials:'same-origin'});
       if(!r.ok)throw new Error('Download failed ('+r.status+').');
       var chunks=[],loaded=0,reader=r.body&&r.body.getReader?r.body.getReader():null;
       if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;progress(Math.min(95,loaded/6500),'Downloaded '+(loaded/1024).toFixed(0)+' KB');}}
       else{var ab=await r.arrayBuffer();chunks=[new Uint8Array(ab)];loaded=ab.byteLength;progress(99,'Download complete; verifying…');}
-      var bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
+      bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
+      }
       var text=new TextDecoder().decode(bytes); // complete file of the announced version?
       if(!/<\/html>\s*$/i.test(text)||text.indexOf("CURRENT='"+info.version+"'")<0)throw new Error('The new file is not ready yet. Please try again later.');
       if('caches' in window){
@@ -2526,7 +2581,28 @@ html body #home .who .rduo{overflow:visible}
 html body #home .who .rchip{box-sizing:border-box;max-width:100%;border-radius:14px}
 html body #home .who .rchip em{min-width:0;white-space:normal}
 #board.water .tube{touch-action:manipulation}
+/* ===== v70: modern Welcome back + centered popups ===== */
+.pm-welcome.wb2>div{max-width:410px;padding:12px;border:1px solid #ffffff2e;border-radius:26px;background:linear-gradient(170deg,#2b1070,#130846 55%,#090329);box-shadow:0 24px 70px #000b;text-align:center;animation:wb2in .35s ease-out}
+@keyframes wb2in{from{transform:scale(.94);opacity:0}}
+.pm-welcome.wb2>div>div{margin:0 0 8px;padding:0;border-radius:0;background:none}
+.pm-welcome.wb2>div>.wb2-hero{position:relative;overflow:hidden;padding:12px 10px 14px;border-radius:20px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--pc) 40%,transparent),transparent 65%),#ffffff0f;border:1px solid color-mix(in srgb,var(--pc) 70%,transparent)}
+.wb2-kick{display:block;letter-spacing:.22em;font-size:.68rem;font-weight:800;color:#ffd23f}
+.wb2-crest{display:block;width:80px;height:80px;margin:4px auto 2px;filter:drop-shadow(0 0 14px var(--pc))}.wb2-crest svg{width:100%;height:100%}
+.wb2-prem{display:inline-block;margin-top:2px;padding:3px 12px;border-radius:99px;font-size:.78rem;color:#1b0a3a;background:linear-gradient(90deg,#ffe58a,var(--pc))}
+.pm-welcome.wb2 .wb2-name{margin:4px 0 6px;font-size:1.5rem;color:#fff;overflow-wrap:anywhere}
+.wb2-rank{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 4px;border-radius:99px;font-weight:800;font-size:.85rem;color:#14083d;background:var(--rc)}.wb2-rank i{width:26px;height:26px;display:block}.wb2-rank svg{width:100%;height:100%}
+.pm-welcome.wb2>div>.wb2-stats{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:6px}
+.wb2-stats>div{padding:8px 4px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff1c;min-width:0}.wb2-stats b{display:block;font-size:.95rem;color:#ffd23f;overflow-wrap:anywhere}.wb2-stats small{font-size:.62rem;color:#c3c8f5;letter-spacing:.06em;text-transform:uppercase}
+.pm-welcome.wb2>div>.wb2-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wb2-g{padding:8px 4px;border-radius:16px;background:color-mix(in srgb,var(--c) 12%,#150a45);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.wb2-gi{display:block;width:54px;height:54px}.wb2-gi svg{width:100%;height:100%}.wb2-g b{font-size:.74rem;line-height:1.15}.wb2-g em{font-style:normal;font-weight:800;font-size:.8rem;color:var(--c);line-height:1.1}.wb2-g small{font-size:.64rem;color:#d7dbff}
+.wb2-bar{width:86%;height:5px;border-radius:5px;background:#0006;overflow:hidden;margin:2px 0}.wb2-bar i{display:block;height:100%;background:var(--c)}
+.pm-welcome.wb2>div>.wb2-h{margin:2px 0 6px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#ffd23f}
+.pm-welcome.wb2>div>.wb2-p5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wb2-p5>div{opacity:.4;filter:grayscale(.6);min-width:0}.wb2-p5>div.on{opacity:1;filter:none}.wb2-p5 svg{width:100%;height:auto;max-height:50px}.wb2-p5 small{display:block;font-size:.56rem;line-height:1.15;color:#fff}
+.pm-welcome.wb2 .wb2-dev{margin:4px 0 0;font-size:.72rem;line-height:1.3;color:#aeb4ee}
+.modal,#premium{align-items:center!important;padding-top:20px!important}.modal>.card,#premium .card{margin:auto}.modal .card,#premium .card{animation:pop .3s!important}
 </style>
-<script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=60" defer></script>
+<script src="https://pm-block.ganiesamir147.workers.dev/notice.js?v=61" defer></script>
 </body>
 </html>
