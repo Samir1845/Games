@@ -2355,7 +2355,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v79', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v80', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2616,6 +2616,12 @@ html body .lb-row .lb-rankicon{min-width:0}
 html body .lb-row .lb-rankicon svg{width:32px!important;height:32px!important}
 html body .lb-row .lb-person b{display:block!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;font-size:.9rem!important}
 html body .lb-row .lb-stars{font-size:.85rem}
+</style>
+<style id="pm-rsbtn">
+/* restore popup: buttons kabhi na dabein */
+#restoreModal .card>*{flex-shrink:0!important}
+#restoreModal #rsOk,#restoreModal #rsCancel{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:auto!important;min-height:56px!important;padding:14px 16px!important;line-height:1.3!important;font-size:1.05rem!important;font-weight:900;border-radius:18px!important;overflow:visible!important;white-space:normal}
+#restoreModal #rsOk{color:#2a1600!important;background:linear-gradient(180deg,#ffe066,#ffab00)!important;box-shadow:0 5px 0 #a86500,0 8px 22px #ffb30055!important;margin:6px 0 14px!important}
 </style>
 </body>
 </html>
