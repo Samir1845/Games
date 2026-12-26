@@ -1,5 +1,5 @@
 {
- "version": "pm-v77",
+ "version": "pm-v1",
  "name": "Bigger update",
  "file": "puzzle-master.html",
  "sha256": "5421b75ddf7a9721f01d7ca123df9027b47e8f3cfd1f1bcaca2880701848c0a5",
@@ -11,14 +11,34 @@
   "Update system upgrade"
  ],
  "patches": {
+  "pm-v71": {
+   "file": "patch-pm-v71-pm-v77.json",
+   "base": "bce5e503ad0ac5b7e648d8f0aee7ed67f8daf19fa26f42e249b9b90eb55abb6c",
+   "size": 1891
+  },
+  "pm-v72": {
+   "file": "patch-pm-v72-pm-v77.json",
+   "base": "b80d6d7bae8ed6ecaf7ca4242c7d3611f46e33685dccb93e5e1791a3f74a315c",
+   "size": 1707
+  },
+  "pm-v73": {
+   "file": "patch-pm-v73-pm-v77.json",
+   "base": "c98f81c0303611063e2e89c0d8230dd6fcd5631b1357e8ab55ebbc035e381f79",
+   "size": 516
+  },
   "pm-v74": {
    "file": "data:application/json;base64,W1swLDYzMjQ2NF0sIiAgdmFyIENVUlJFTlQ9J3BtLXY3NycsIG1hbmlmZXN0VXJsPSdwdXp6bGUtdXBkYXRlLmpzb24nOyIsWzYzMjUyMSw1MjI0XSwiICAgICAgdmFyIG9mZnNldD0wO2J5dGVzPW5ldyBVaW50OEFycmF5KGxvYWRlZCk7IixbNjM3Nzg5LDE5ODA4XV0=#",
    "base": "b740f0b7040f3aae99f5c109712814a7cc887c2b4a0eafdcc9a6c97a87784fe5",
    "size": 152
   },
   "pm-v75": {
+   "file": "data:application/json;base64,W1swLDYzMjQ2NF0sIiAgdmFyIENVUlJFTlQ9J3BtLXY3NycsIG1hbmlmZXN0VXJsPSdwdXp6bGUtdXBkYXRlLmpzb24nOyIsWzYzMjUyMSw1MjI0XSwiICAgICAgdmFyIG9mZnNldD0wO2J5dGVzPW5ldyBVaW50OEFycmF5KGxvYWRlZCk7IixbNjM3Nzg5LDE5ODA4XV0=#",
+   "base": "f6135fa65f2613160df7dd6ab63b92755394a76299009a335ea9552ea9fb93d8",
+   "size": 152
+  },
+  "pm-v76": {
    "file": "data:application/json;base64,W1swLDYzMjQ2NF0sIiAgdmFyIENVUlJFTlQ9J3BtLXY3NycsIG1hbmlmZXN0VXJsPSdwdXp6bGUtdXBkYXRlLmpzb24nOyIsWzYzMjUyMSwyNTA4MF1d#",
-   "base": "fe769f60e44426e2aa956de282b6605b5d8d59bfef2e0b83e3a877d20074e90b",
+   "base": "2404af5a92004fd86ca0080e327f867d0a6ba0fc1a814fe9a35977f354f8d7be",
    "size": 87
   }
  }
