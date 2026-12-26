@@ -1333,6 +1333,7 @@ function codeDrop(list){if($('drop'))return;const seen=(dcGet('pm_drops')||'').s
   add('h3','🎟️ '+d.amt+' coins redeem code');add('h2',d.code);add('p','Valid till '+new Date(d.until).toLocaleString('en-IN')+'. Redeem it on the Redeem Codes page.');
   add('button','Copy code',()=>copyText(d.code,'Code copied'));add('button','Redeem now',()=>{close();redeemOpen()});add('button','Close',close);document.body.append(w)}
 async function coinSync(){await coinCall('get')}
+window.coinSync=coinSync;
 function coinPaint(){
   if(!coinInfo)return;
   let p=$('coinPill');
@@ -1380,6 +1381,7 @@ function redeemDraw(){
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name first.');return}
   el(s,'h3','','Redeem a code');
   const lk=coinInfo.lock||{},till=t=>t?' until '+new Date(t).toLocaleDateString('en-IN'):'';
+  if(lk.red&&lk.gen){el(s,'p','shint','🔒 Your redeem page is blocked'+till(lk.redUntil));return}
   if(lk.red)el(s,'p','shint','🔒 Redeem is blocked'+till(lk.redUntil));
   else{const code=el(s,'input','sbuy');code.placeholder='Paste code here';code.maxLength=20;
     el(s,'button','sbuy','📋 Paste',async()=>{try{code.value=await navigator.clipboard.readText()}catch(e){toast('Long press the box to paste')}});
@@ -2632,7 +2634,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v87', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v88', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2951,7 +2953,7 @@ document.addEventListener('click',function(e){var c=e.target.closest&&e.target.c
   if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
 var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_plock',(x.cfg||{}).plock||'')}catch(e){}try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
 var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-setInterval(function(){if(!document.hidden)get()},61000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
+setInterval(function(){if(!document.hidden){get();if(window.coinSync)window.coinSync()}},61000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
 </script>
 <style>
 .pmlock textarea{box-sizing:border-box;width:100%;margin-top:10px;border-radius:12px;padding:10px;font:inherit}.pmlock a{display:block;margin-top:12px;color:#ffd566}
