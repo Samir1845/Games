@@ -772,6 +772,25 @@ button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hov
 .sbuy{width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:99px;background:#ffd23f;color:#24124f;font:900 1rem system-ui}
 .pmlock button{min-width:110px;margin:10px 6px 0;padding:13px 20px;border:2px solid #fff6;border-radius:99px;background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font:900 1rem system-ui;transition:transform .15s,background .15s}.pmlock button:active{background:linear-gradient(90deg,#22c55e,#0ea5a0);transform:scale(.93)}
 </style>
+<style id="pm-v40">
+.stitle{margin:12px 0 0;font-size:1.25rem;text-align:center}
+.stabs.sfour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:12px 0}.stabs.sfour button{min-width:0;padding:11px 2px}
+.smine{display:block;width:100%;margin:0 0 14px;padding:13px;border:2px solid #ffd23f;border-radius:99px;background:#ffffff14;color:#ffd23f;font:900 1rem system-ui}
+.sitem{position:relative}.stick{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center;font:900 1.05rem system-ui;box-shadow:0 0 10px #22c55e;border:2px solid #fff}
+.sowned{display:block;width:max-content;margin:6px auto 4px;padding:3px 10px;border-radius:99px;background:#22c55e33;color:#86efac;font-size:.76rem}.sitem .sact,.sitem .snum{display:block}
+.sitem .spv-icon{font-size:2.2rem;line-height:1.3}.sitem .spv-font,.sitem .spv-frame{margin:2px 10px 8px}
+.sask .spin{margin:0 auto 6px}.sask p{font-weight:600;line-height:1.5;margin:8px 0}
+.pframe{border:3px solid transparent;border-radius:24px;padding:14px 10px}.pframe .pname{margin:8px 0 0}
+#home .top #menuBtn{width:56px;height:56px;min-width:56px;min-height:56px;padding:0;border-radius:50%;font-size:2rem;line-height:1;flex:none}
+#coinPill{min-height:52px;font-size:1.05rem}
+/* menu button sits on the same line as the shop button */
+main{position:relative}
+main:has(>#coinPill):has(>#home:not([hidden])) #menuBtn{position:absolute!important;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:5}
+main:has(>#coinPill):has(>#home:not([hidden]))>#home{position:static}
+main:has(>#coinPill):has(>#home:not([hidden]))>#coinPill{margin-top:2px}
+main:has(>#coinPill) #home>.top{margin-top:8px!important}
+main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
+</style>
 </head>
 <body>
 <div id="pmMaintenance" hidden role="alertdialog" aria-modal="true" aria-labelledby="pmMaintenanceTitle">
@@ -1042,7 +1061,7 @@ window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(!$('start').hidden||atHome)return;backNav();if($('home').hidden)guard()});
 function show(id){
   if(id!=='page')clearInterval(lbRefreshTimer);
-  clearTimeout(splashT);clearTimeout(winT);
+  clearTimeout(splashT);clearTimeout(winT);clearTimeout(autoT2);
   ['start','home','levels','game','page'].forEach(s=>$(s).hidden=s!==id);
   ['win','lose','premium','splash','shareSheet','restoreModal','xferModal','nameModal'].forEach(s=>$(s).hidden=true);
   $('drawer').classList.remove('open');$('seo').hidden=!(id==='start'||id==='home');if(id!=='start'&&id!=='home')guard();scrollMain(0);
@@ -1215,7 +1234,7 @@ const dcSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function dcPick(){
   const ids=['bulb','water','word'],g={power:'bulb',color:'water',word:'word'}[String(dcCfg.dcgame||'').trim().toLowerCase()],l=parseInt(dcCfg.dclevel,10);
   if(+dcCfg.dcday===dcDay&&g&&l>=1)return{gid:g,l:Math.min(TOTAL,l),day:dcDay,key:dcDay+':'+dcCfg.dcv};
-  let x=(dcDay*2654435761)>>>0;x^=x>>>15; // a different game and level each day, same for everyone
+  let x=(dcDay*2654435761)>>>0;x=(x^(x>>>15))>>>0; // a different game and level each day, same for everyone
   return{gid:ids[dcDay%3],l:5+x%56,day:dcDay,key:dcDay+':0'};
 }
 function dcWin(){dcSet('pm_dcwin',pmDc.key);pmDc=null;home();dcCard();toast('Challenge complete! Collect your reward')}
@@ -1246,17 +1265,51 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
   if(up&&++lvPend>=5)queueLeaderboardSync();
   if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa?pb:-1,ch=level%CH1===0?level/CH1:0;if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
   $('stars').innerHTML=starsHtml(stars,3,48,true);
-  const got=up?coinWin(stars):0;winCoins(got);
+  let got=0;try{got=up?coinWin(stars):0;winCoins(got)}catch(e){console.error(e)} // coins must never stop the win screen
   $('sum').textContent=(got?`+${got} 🪙 · `:'')+text+` · ${rem}s left`+(level%CH1===0&&level<TOTAL&&p.done===level?` · Chapter ${chOf(level)+1} unlocked!`:'')+(rankOf(p.done)>r0?` · New ${GAMES[gid].title} rank: ${RANKS[rankOf(p.done)][0]}!`:'')+(overall()>o0?` · Overall rank up: ${RANKS[overall()][0]}!`:'');
   $('next').hidden=level>=TOTAL;$('next').textContent=level%CH1===0?'Start Chapter '+(level/CH1+1):'Next level';
   [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
-  winT=setTimeout(()=>{$('win').hidden=false;if(got)setTimeout(flyCoins,150)},600);
+  winT=setTimeout(()=>{$('win').hidden=false;if(got)setTimeout(flyCoins,150);autoNext()},300);
 }
 
+// after the stars and coins are seen, the next level splash opens by itself
+let autoT2;
+function autoNext(){
+  clearTimeout(autoT2);
+  const nx=$('next');let n=3;
+  if(nx.hidden)return;
+  const label=nx.textContent;
+  (function step(){
+    if($('win').hidden||done===false)return;
+    if(document.hidden||adBusy||['cheer','psplash','store'].some(i=>$(i))||document.querySelector('.sask,.pm-welcome,.pmfull')){autoT2=setTimeout(step,500);return}
+    if(!n){nx.textContent=label;nx.click();return}
+    nx.textContent=label+' in '+n--+'…';autoT2=setTimeout(step,900);
+  })();
+}
 /* ---------- coins (balance lives on the server) ---------- */
-function winCoins(n){let b=$('winCoin');if(!b){b=document.createElement('button');b.id='winCoin';b.type='button';b.onclick=()=>storeOpen('mine');$('sum').before(b)}
+// up to 10,000 the exact number; above that 87K+; from 10 lakh 1 Million+
+function fmtC(n){n=Math.floor(+n||0);return n>=1e6?Math.floor(n/1e6)+' Million+':n>=1e4?Math.floor(n/1e3)+'K+':''+n}
+function popBox(title,text,buttons){const w=document.createElement('div');w.className='sask';const c=document.createElement('div');w.append(c);
+  if(!buttons){const sp=document.createElement('i');sp.className='spin';c.append(sp)}
+  const h=document.createElement('h3');h.textContent=title;c.append(h);
+  if(text){const t=document.createElement('p');t.textContent=text;c.append(t)}
+  (buttons||[]).forEach(([label,fn,cls])=>{const b=document.createElement('button');b.type='button';b.className='sbuy'+(cls?' '+cls:'');b.textContent=label;b.onclick=()=>{w.remove();if(fn)fn()};c.append(b)});
+  document.body.append(w);return w}
+async function coinBuy(){
+  if(coinBusy)return;
+  if(!coinInfo){toast('Please check your internet');return}
+  popBox('Buy 1 hint?',coinInfo.price+' coins will be cut.',[['Yes, buy',async()=>{
+    if(coinBusy)return;coinBusy=true;const w=popBox('Please wait…');
+    const price=coinInfo.price;let r=null;try{r=await coinCall('buy')}finally{coinBusy=false;w.remove()}
+    if(!r||!r.ok){toast(codeErr(r));return}
+    data.hint.left=Math.min(99,data.hint.left+1);save();hintLabel();if($('store'))storeDraw();
+    const locked=!$('premium').hidden;if(locked)closePrem();
+    popBox('✅ Hint added',price+' coins cut.',[['OK']]);
+  },'prem'],['No']]);
+}
+function winCoins(n){let b=$('winCoin');if(!b){b=document.createElement('button');b.id='winCoin';b.type='button';b.onclick=()=>storeOpen('icon');$('sum').before(b)}
   b.hidden=!n;if(!n)return;const to=coinInfo.bal+coinPend,t0=performance.now()+600;
-  (function step(t){const k=Math.max(0,Math.min(1,((t||0)-t0)/900));b.textContent='🛒 My Store   🪙 '+Math.round(to-n+n*k)+'  (+'+n+')';if(k<1)requestAnimationFrame(step)})()}
+  (function step(t){const k=Math.max(0,Math.min(1,((t||0)-t0)/900));b.textContent='🛒 My Store   🪙 '+fmtC(to-n+n*k)+'  (+'+n+')';if(k<1)requestAnimationFrame(step)})()}
 let lvPend=0,awayAt=0;
 let coinInfo=null,coinBusy=false,coinPend=0;
 try{coinPend=+localStorage.getItem('pm_pend')||0;if(coinPend)lvPend=1}catch(e){}
@@ -1281,10 +1334,10 @@ async function coinSync(){await coinCall('get')}
 function coinPaint(){
   if(!coinInfo)return;
   let p=$('coinPill');
-  if(!p){p=document.createElement('button');p.id='coinPill';p.type='button';p.onclick=()=>storeOpen('mine');document.querySelector('main').prepend(p);p.dataset.v=coinInfo.bal}
+  if(!p){p=document.createElement('button');p.id='coinPill';p.type='button';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p);p.dataset.v=coinInfo.bal}
   const from=+p.dataset.v||0,to=coinInfo.bal+coinPend;p.dataset.v=to;
   if(to>from){const f=document.createElement('div');f.className='coinFly';f.textContent='+'+(to-from)+' 🪙';document.body.append(f);setTimeout(()=>f.remove(),1500)}
-  const t0=performance.now();(function step(){if(+p.dataset.v!==to)return;const k=Math.min(1,(performance.now()-t0)/900);p.textContent='🪙 '+Math.round(from+(to-from)*k)+'  🛒';if(k<1)requestAnimationFrame(step)})();
+  const t0=performance.now();(function step(){if(+p.dataset.v!==to)return;const k=Math.min(1,(performance.now()-t0)/900);p.textContent='🪙 '+fmtC(from+(to-from)*k)+'  🛒';if(k<1)requestAnimationFrame(step)})();
   let h=$('coinPrem');if(!h){h=document.createElement('button');h.id='coinPrem';h.type='button';h.className='sbuy';h.onclick=coinBuy;$('rewardBtn').before(h)}
   h.textContent='Buy 1 hint · 🪙 '+coinInfo.price;h.hidden=!coinInfo.shop;
   if($('store'))storeDraw();
@@ -1307,7 +1360,7 @@ async function redeem(code){
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'code',code});
   if(r&&r.ok){coinInfo=r;coinPaint();toast('Code redeemed');redeemDraw()}else toast(codeErr(r));
 }
-const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
+const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
 async function redeemOpen(){
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
@@ -1317,21 +1370,29 @@ function redeemDraw(){
   const s=$('redeem');if(!s)return;s.textContent='';
   const el=(p,t,c,x,fn)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(fn)e.onclick=fn;p.append(e);return e};
   const day=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
-  const head=el(s,'div','shead');el(head,'button','','← Back',()=>s.remove());el(head,'b','',coinInfo?'🪙 '+coinInfo.bal:'🪙 …');
+  const head=el(s,'div','shead');el(head,'button','','← Back',()=>s.remove());el(head,'b','',coinInfo?'🪙 '+fmtC(coinInfo.bal):'🪙 …');
   el(s,'h2','','🎟️ Redeem Codes');
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name first.');return}
   el(s,'h3','','Redeem a code');
   const code=el(s,'input','sbuy');code.placeholder='Paste code here';code.maxLength=20;
   el(s,'button','sbuy','📋 Paste',async()=>{try{code.value=await navigator.clipboard.readText()}catch(e){toast('Long press the box to paste')}});
+  const lk=coinInfo.lock||{};
   el(s,'button','sbuy','Redeem and collect coins',()=>code.value.trim()&&redeem(code.value));
+  if(lk.red)el(s,'p','shint','🔒 The admin has blocked player-code redeem for you.');
+  if(coinInfo.p2p===false)el(s,'p','shint','🔴 Player codes are OFF right now.');
   if(coinInfo.redAt)el(s,'p','','Next player code can be redeemed on '+day(coinInfo.redAt));
   el(s,'h3','','Make a code for a friend');
-  if(coinInfo.genAt)el(s,'p','','You can make the next code on '+day(coinInfo.genAt));
+  if(lk.gen||coinInfo.p2p===false)el(s,'p','shint',lk.gen?'🔒 The admin has blocked code making for you.':'Making codes is OFF right now.');
+  else if(coinInfo.genAt)el(s,'p','','You can make the next code on '+day(coinInfo.genAt));
   else{const a=el(s,'input','sbuy');a.type='number';a.placeholder='Coins (minimum 100)';
     el(s,'button','sbuy','Generate code',async()=>{const v=parseInt(a.value,10);if(!(v>=100)){toast('Minimum 100 coins');return}
       if(genAsk!==v){genAsk=v;toast('Tap again: '+v+' coins will be cut');return}genAsk=0;
       const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'pgen',amt:v});
       if(r&&r.ok){coinInfo=r;coinPaint();redeemDraw();toast('Code is ready')}else toast(codeErr(r))});}
+  const lockCard=(at,text)=>{const d=document.createElement('div');d.className='shint';d.textContent='🔒 '+text;at.replaceWith(d)};
+  const kids=[...s.children],ri=kids.findIndex(e=>e.textContent==='Redeem and collect coins'),gi=kids.findIndex(e=>e.textContent==='Make a code for a friend');
+  if(lk.red&&ri>0){lockCard(kids[ri],'Redeem is locked by admin')}
+  if(lk.gen&&gi>0){kids.slice(gi+1).forEach(e=>e.remove());const d=el(s,'div','shint','🔒 Code making is locked by admin')}
   el(s,'h3','','My records');
   for(const x of coinInfo.mine||[]){
     const c=el(s,'div','sitem');el(c,'b','',x.code);
@@ -1342,10 +1403,12 @@ function redeemDraw(){
 }
 function wear(){
   const w=worn();let css='';
-  if(w.icon!=null)css+=`.avatar.av svg{display:none}.avatar.av::after{content:'${ICONS[w.icon]}';font-size:2em;line-height:1}`;
-  if(w.font!=null)css+=`.pname,.myname{font-family:'${FONTS[w.font]}',system-ui!important}`;
-  if(w.frame!=null){const c=FRAMES[w.frame][1];css+=`#home .who,#drawer .mhead{border:3px solid ${c}!important;box-shadow:0 0 18px ${c},inset 0 0 12px ${c}66${w.frame<20?'!important':';animation:vipglow 1.2s ease-in-out infinite alternate'}}`+(w.frame<20?'':`@keyframes vipglow{to{box-shadow:0 0 34px ${c},0 0 8px #fff,inset 0 0 22px ${c}}}`)}
-  if(w.frame!=null)css+=`.avatar.av{border:3px solid ${FRAMES[w.frame][1]}!important;box-shadow:0 0 16px ${FRAMES[w.frame][1]}!important}`;
+  if(w.icon!=null&&ICONS[w.icon])css+=`.avatar.av{container-type:size;display:grid!important;place-items:center}.avatar.av svg{display:none!important}.avatar.av::after{content:'${ICONS[w.icon]}';display:block;font:400 24px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:60cqmin;text-align:center;white-space:nowrap}`;
+  if(w.font!=null&&FONTS[w.font])css+=`html body .pname,html body .myname,html body #drawer .mhead .mwho b{font-family:'${FONTS[w.font]}',system-ui!important}.pname[data-sub]::after{font-family:system-ui,sans-serif}`;
+  if(w.frame!=null&&FRAMES[w.frame]){const c=FRAMES[w.frame][1],vip=w.frame>=20,at='html body #home .top .who,html body #drawer .mhead,html body #pBody .pframe';
+    css+=`${at}{border:3px solid ${c}!important;box-shadow:0 0 18px ${c},inset 0 0 12px ${c}66${vip?'':'!important'}${vip?';animation:vipglow 1.2s ease-in-out infinite alternate':''}}`;
+    if(vip)css+=`@keyframes vipglow{to{box-shadow:0 0 34px ${c},0 0 8px #fff,inset 0 0 22px ${c}}}`;
+    css+=`html body .avatar.av{border:3px solid ${c}!important;box-shadow:0 0 12px ${c}!important}`}
   $('wearCss').textContent=css;
 }
 function storeOpen(tab){
@@ -1355,46 +1418,63 @@ function storeOpen(tab){
   storeDraw();coinCall('get');
 }
 function storeDraw(){
-  const s=$('store'),w=worn(),own=(coinInfo&&coinInfo.own)||[],y=s.scrollTop;s.textContent='';
+  const s=$('store'),w=worn(),own=(coinInfo&&coinInfo.own)||[],y=s.scrollTop,mine=storeTab==='mine';s.textContent='';
   const el=(p,t,c,x,fn)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(fn)e.onclick=fn;p.append(e);return e};
-  const head=el(s,'div','shead');el(head,'button','','← Back',()=>s.remove());el(head,'b','',coinInfo?'🪙 '+coinInfo.bal:'🪙 …');
-  const tabs=el(s,'div','stabs');
-  [['mine','🎒 My Collection'],['icon','Icons'],['font','Fonts'],['frame','Frames'],['hint','Hints']].forEach(([k,n])=>el(tabs,'button',k===storeTab?'on':'',n,()=>{storeTab=k;storeDraw()}));
+  const go=k=>{storeTab=k;s.scrollTop=0;storeDraw();s.scrollTop=0};
+  const head=el(s,'div','shead');el(head,'button','','← Back',()=>mine?go('icon'):s.remove());el(head,'b','',coinInfo?'🪙 '+fmtC(coinInfo.bal):'🪙 …');
+  el(s,'h2','stitle',mine?'🎒 My Collection':'🛍️ Store');
+  if(coinInfo&&coinInfo.lock&&coinInfo.lock.shop){el(s,'div','shint','🔒 Your shop is locked by admin');return}
+  if(mine){const sub=el(s,'div','stabs sfour');[['all','All'],['icon','Icons'],['font','Fonts'],['frame','Frames']].forEach(([k,n])=>el(sub,'button',k===mineTab?'on':'',n,()=>{mineTab=k;storeDraw()}))}
+  else{const tabs=el(s,'div','stabs sfour');[['icon','Icons'],['font','Fonts'],['frame','Frames'],['hint','Hints']].forEach(([k,n])=>el(tabs,'button',k===storeTab?'on':'',n,()=>go(k)));
+    el(s,'button','smine','🎒 My Collection  ›',()=>{mineTab='all';go('mine')})}
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name to use the store.');return}
   if(storeTab==='hint'){const c=el(s,'div','shint');el(c,'div','spv','💡');el(c,'h3','','Premium Hint');el(c,'p','','You have '+data.hint.left+' hints');el(c,'button','sbuy prem','✨ Get 1 Hint  🪙 '+coinInfo.price,coinBuy);return}
-  if(coinInfo.sale)el(s,'div','sbuy','⚡ SALE '+coinInfo.sale+'% OFF · ends '+new Date(coinInfo.saleEnd).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
-  if(storeTab==='mine'){const sub=el(s,'div','stabs');[['all','All'],['icon','Icons'],['font','Fonts'],['frame','Frames']].forEach(([k,n])=>el(sub,'button',k===mineTab?'on':'',n,()=>{mineTab=k;storeDraw()}))}
-  const grid=el(s,'div','sgrid');
-  const list=storeTab==='mine'?own.map(x=>x.split(':')).filter(([t])=>SHOP[t]&&(mineTab==='all'||t===mineTab)).map(([t,i])=>[t,+i]):SHOP[storeTab].map((v,i)=>[storeTab,i]);
-  list.forEach(([t,i])=>{const v=SHOP[t][i];if(v===undefined)return;
-    const id=t+':'+i,has=own.includes(id),on=w[t]===i;if(!has&&(storeTab==='mine'||(coinInfo.hide||[]).includes(id)))return;
+  if(!mine&&coinInfo.sale)el(s,'div','sbuy','⚡ SALE '+coinInfo.sale+'% OFF · ends '+new Date(coinInfo.saleEnd).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+  const card=(grid,t,i)=>{const v=SHOP[t][i];if(v===undefined)return;
+    const id=t+':'+i,has=own.includes(id),on=has&&w[t]===i;if(!has&&(mine||(coinInfo.hide||[]).includes(id)))return;
     const b=el(grid,'button','sitem'+(isVip(t,i)?' vip':'')+(on?' on':''),'',()=>itemTap(t,i,has));
-    const pv=el(b,'div','spv',t==='icon'?v:t==='font'?(data.name||'Player'):v[0]);
+    if(on)el(b,'span','stick','✓');
+    const pv=el(b,'div','spv spv-'+t,t==='icon'?v:t==='font'?(data.name||'Player'):v[0]);
     if(t==='font')pv.style.fontFamily=`'${v}',system-ui`;
     if(t==='frame')pv.style.cssText=`border:3px solid ${v[1]};box-shadow:0 0 12px ${v[1]};border-radius:14px;padding:6px`;
-    el(b,'small','',on?'✓ Using (tap to remove)':has?'Tap to use':(isVip(t,i)?'★ Premium · ':'')+'🪙 '+itemCost(t,i));
-    const full=fullCost(t,i),now=itemCost(t,i);if(!has&&now<full){el(b,'s','',' '+full);el(b,'b','',' -'+Math.round(100-now*100/full)+'%')}el(b,'small','',' #'+(i+1));
-  });
-  if(!grid.childElementCount)el(s,'p','','Nothing bought yet.');
+    if(has){el(b,'span','sowned','✓ Owned');el(b,'small','sact',on?'Using · tap to remove':'Tap to use')}
+    else{el(b,'small','',(isVip(t,i)?'★ Premium · ':'')+'🪙 '+fmtC(itemCost(t,i)));const full=fullCost(t,i),now=itemCost(t,i);if(now<full){el(b,'s','',' '+full);el(b,'b','',' -'+Math.round(100-now*100/full)+'%')}}
+    el(b,'small','snum',' #'+(i+1));
+  };
+  if(mine){
+    const mineList=own.map(x=>x.split(':')).filter(([t])=>SHOP[t]).map(([t,i])=>[t,+i]);let shown=0;
+    [['icon','Icons'],['font','Fonts'],['frame','Frames']].forEach(([t,n])=>{if(mineTab!=='all'&&mineTab!==t)return;
+      const list=mineList.filter(x=>x[0]===t);if(!list.length)return;shown+=list.length;
+      if(mineTab==='all')el(s,'h3','',n+' ('+list.length+')');const grid=el(s,'div','sgrid');list.forEach(([t,i])=>card(grid,t,i))});
+    if(!shown)el(s,'p','','Nothing bought yet.');
+  }else{const grid=el(s,'div','sgrid');SHOP[storeTab].forEach((v,i)=>card(grid,storeTab,i))}
   s.scrollTop=y;
 }
-function ask(msg,yes,no,go){const w=document.createElement('div');w.className='sask';const c=document.createElement('div');w.append(c);const b=document.createElement('b');b.textContent=msg;c.append(b);
-  [[yes,go],[no,null]].forEach(([t,f])=>{const x=document.createElement('button');x.type='button';x.className='sbuy';x.textContent=t;x.onclick=()=>{w.remove();if(f)f()};c.append(x)});document.body.append(w)}
-function useItem(t,i){const w=worn();if(w[t]===i)delete w[t];else w[t]=i;try{localStorage.setItem('pm_wear',JSON.stringify(w))}catch(e){}wear();coinPaint();queueLeaderboardSync();toast(w[t]===i?'Applied to your profile':'Removed')}
+// every change: please wait, then only one Restart button, so the whole game shows the new look
+function useItem(t,i){
+  if(coinBusy)return;coinBusy=true;const wait=popBox('Please wait…');
+  setTimeout(()=>{coinBusy=false;wait.remove();
+    const w=worn(),off=w[t]===i;if(off)delete w[t];else w[t]=i;
+    try{localStorage.setItem('pm_wear',JSON.stringify(w))}catch(e){toast('Could not save. Please try again.');return}
+    wear();if($('store'))storeDraw();queueLeaderboardSync();
+    popBox(off?'✓ Removed':'✓ Ready to apply','Restart the game to apply it everywhere.',[['🔄 Restart',()=>location.reload(),'prem']]);
+  },900);
+}
 function itemTap(t,i,has){
   if(has)return useItem(t,i);
-  ask('Buy this for '+itemCost(t,i)+' coins?','Yes, buy','No',async()=>{
-    if(coinBusy)return;coinBusy=true;
-    const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'item',item:t+':'+i});coinBusy=false;
+  const cost=itemCost(t,i);
+  popBox('Buy this item?',cost+' coins will be cut.',[['Yes, buy',async()=>{
+    if(coinBusy)return;coinBusy=true;const wait=popBox('Please wait…');
+    let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'item',item:t+':'+i})}finally{coinBusy=false;wait.remove()}
     if(!r||!r.ok){toast(codeErr(r));return}
-    coinInfo=r;coinPaint();
-    ask('🎉 Bought! Restart the game to use it?','Restart now','Later',()=>{useItem(t,i);location.reload()});
-  });
+    coinInfo=r;coinPaint();if($('store'))storeDraw();
+    popBox('🎉 Unlocked!',cost+' coins cut. It is now marked Owned. Tap it to use.',[['OK']]);
+  },'prem'],['No']]);
 }
 if(navigator.share){const o=navigator.share.bind(navigator);try{navigator.share=d=>o(d).then(v=>{coinCall('share');return v})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#shareSheet button,#shareSheet a');if(b&&!/close|✕|×/i.test(b.id+b.textContent+(b.getAttribute('aria-label')||'')))setTimeout(()=>coinCall('share'),1500)},true);
 wear();
-{const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='sbuy';b.textContent='🛍️ My Store';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('mine')};n.after(b);const q=b.cloneNode();q.textContent='🎟️ Redeem Codes';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
+{const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='sbuy';b.textContent='🛍️ My Store';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('icon')};n.after(b);const q=b.cloneNode();q.textContent='🎟️ Redeem Codes';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
 
 /* ---------- daily hints (shared by all games) ---------- */
 const now=()=>{const r=Date.now();let sn=data.seen||0;if(sn>r+2*DAY)sn=r; // clock was once set far ahead: heal it so hints and other timers never stay stuck
@@ -2022,7 +2102,7 @@ const backupPanel=()=>{
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
-    return `<span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2>`+
+    return `<div class="pframe"><span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2></div>`+
     `<div class="panel"><h3>Player progress</h3><p>${starSvg(1,16)} ${tot} total stars · ${all.reduce((n,x)=>n+x.p.done,0)} levels completed across all games</p></div>`+
     `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button></div>`+
     all.map(({g,p,s},idx)=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="profile-game-rank pgr-${idx}"><div class="pgr-head"><div><h3>${g.title}</h3><span class="pgr-rank" style="--rank-color:${r[2]}">${r[0]}</span></div><div class="pgr-emblem" style="--rank-color:${r[2]}"><svg viewBox="0 0 100 100">${badge(ri)}</svg></div></div><div class="pgr-stat">${p.done>=TOTAL?'All levels complete':'Current level: '+(p.done+1)+' · Chapter '+chOf(Math.min(p.done+1,TOTAL))}</div><div class="pgr-stat">Completed: <b>${p.done} / ${TOTAL}</b></div><div class="pgr-stars">${starSvg(1,19)} <b>${s}</b> stars</div><div class="pgr-track"><i style="width:${p.done/TOTAL*100}%"></i></div><div class="pgr-foot"><span>INDIVIDUAL RANK</span><b>${p.done}/500</b></div></div>`}).join('')+
@@ -2156,9 +2236,9 @@ function counted(key,go){ // every 3rd tap shows a video ad, then continues
   if(adSt[key]>=3){saveAdSt();
     showAd('interstitial',(r,shown,cut)=>{if(cut){saveAdSt();return toast('Please watch the full ad to continue')}if(shown)adSt[key]=0;saveAdSt();go()})}else{saveAdSt();go()}}
 
-$('next').onclick=()=>counted('w',()=>play(level+1)); // every 3rd completed level: video ad
+$('next').onclick=()=>{clearTimeout(autoT2);counted('w',()=>play(level+1))}; // every 3rd completed level: video ad
 $('retry').onclick=()=>counted('l',()=>play(level,true));
-$('winBack').onclick=()=>counted('w',toLevels);
+$('winBack').onclick=()=>{clearTimeout(autoT2);counted('w',toLevels)};
 
 $('sheetX').onclick=closeShare;
 $('shareSheet').addEventListener('click',ev=>{if(ev.target===$('shareSheet'))closeShare()});
@@ -2551,7 +2631,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v84', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v85', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2867,7 +2947,7 @@ document.addEventListener('click',function(e){var c=e.target.closest&&e.target.c
   if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
 var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
 var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-setInterval(function(){if(!document.hidden)get()},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
+setInterval(function(){if(!document.hidden)get()},61000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
 </script>
 <style>
 .pmlock textarea{box-sizing:border-box;width:100%;margin-top:10px;border-radius:12px;padding:10px;font:inherit}.pmlock a{display:block;margin-top:12px;color:#ffd566}
