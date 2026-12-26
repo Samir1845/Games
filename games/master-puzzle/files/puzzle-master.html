@@ -1246,16 +1246,17 @@ function dcPick(){
   let x=(dcDay*2654435761)>>>0;x=(x^(x>>>15))>>>0; // a different game and level each day, same for everyone
   return{gid:ids[dcDay%3],l:5+x%56,day:dcDay,key:dcDay+':0'};
 }
-function dcWin(){dcSet('pm_dcwin',pmDc.key);pmDc=null;home();dcCard();toast('Challenge complete! Collect your reward')}
-let dcBusy=false;
-async function dcCollect(c){
-  if(dcBusy)return;dcBusy=true;
-  try{
-    const r=await coinCall('daily');
-    if(!r||!r.ok){toast('Please check your internet');return}
+function dcWin(){const c=pmDc;dcSet('pm_dcwin',c.key);pmDc=null;home();dcCard();dcCollect(c)}
+function dcCollect(c){
+  rewardBox('🏆 Challenge complete!',async()=>{
+    if(lvPend)await syncLeaderboard();
+    if(!data.uid||!data.name||!navigator.onLine)return null;
+    const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'daily'});
+    if(!r||!r.ok)return null;
     const n=Math.max(1,Math.min(5,parseInt(dcCfg.dchint,10)||1));
-    data.hint.left+=n;dcSet('pm_dc',c.key);save();hintLabel();dcCard();toast('+'+r.daily+' coins and +'+n+' hint');
-  }finally{dcBusy=false}
+    data.hint.left+=n;dcSet('pm_dc',c.key);save();hintLabel();dcCard();
+    return{coins:r.daily,hints:n,done:()=>{coinInfo=r;coinPaint();codeDrop(r.drop)}};
+  });
 }
 function dcCard(){let b=$('dcCard');const off=(dcCfg.dcoff||'').trim().toLowerCase()==='off',c=dcPick();
   if(!dcDay||off||dcGet('pm_dc')===c.key){if(b)b.remove();return}
@@ -1327,11 +1328,41 @@ function flyCoins(){const a=$('stars').getBoundingClientRect(),el=$('winCoin');i
   for(let i=0;i<10;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:9999;pointer-events:none;font-size:22px;left:'+(a.left+a.width/2)+'px;top:'+(a.top+a.height/2)+'px';document.body.append(c);if(!c.animate){c.remove();continue}
     const x=b.left+b.width/2-a.left-a.width/2,y=b.top-a.top,s=(i-4.5)*18;c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+s+'px,-40px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.9}],{duration:800,delay:i*50,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
 function coinWin(stars){if(!coinInfo)return 0;const n=stars*(coinInfo.star??5)*(coinInfo.x2End>Date.now()?2:1);coinPend+=n;keepPend();coinPaint();return n}
+/* ---------- reward box popup: tap, wait for the server, claim ---------- */
+document.head.insertAdjacentHTML('beforeend','<style>.rbbox{display:block;margin:6px auto;border:0;background:none;font-size:5rem;line-height:1.2;animation:rbb 1.2s ease-in-out infinite}.rbbox.wait{animation:rbs .35s linear infinite}.rbbox.open{animation:rbp .5s ease-out}.rbitem{margin:8px 0;font-size:1.4rem;color:#ffe58a;animation:rbp .5s ease-out}#rdnote{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 16px)}#rdnote p{white-space:pre-line;overflow-wrap:anywhere}@keyframes rbb{50%{transform:translateY(-10px) scale(1.08)}}@keyframes rbs{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes rbp{from{transform:scale(.2);opacity:0}70%{transform:scale(1.2)}}</style>');
+function flyTo(icon,from,el){if(!el)return;const b=el.getBoundingClientRect(),x0=from.left+from.width/2,y0=from.top+from.height/2,x=b.left+b.width/2-x0,y=Math.max(20,b.top+b.height/2)-y0;
+  for(let i=0;i<12;i++){const c=document.createElement('span');c.textContent=icon;c.style.cssText='position:fixed;z-index:2147483640;pointer-events:none;font-size:26px;left:'+x0+'px;top:'+y0+'px';document.body.append(c);if(!c.animate){c.remove();continue}
+    c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+(Math.random()*200-100)+'px,'+(Math.random()*120-60)+'px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.5)',opacity:.9}],{duration:900,delay:i*55,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
+function rewardBox(title,load){
+  if($('rbox'))return;const w=document.createElement('div');w.id='rbox';w.className='sask';const c=document.createElement('div');w.append(c);
+  const add=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x)e.textContent=x;if(t==='button')e.type='button';c.append(e);return e};
+  const head=add('h3','',title),box=add('button','rbbox','🎁'),msg=add('p','','Tap the box to open'),later=add('button','sbuy','Later');later.onclick=()=>w.remove();
+  let busy=false;
+  box.onclick=async()=>{if(busy)return;busy=true;later.hidden=true;box.className='rbbox wait';msg.textContent='Opening your box… please wait';
+    const t0=Date.now();let r=null;try{r=await load()}catch(e){}await new Promise(k=>setTimeout(k,Math.max(0,1200-(Date.now()-t0))));
+    if(!r){busy=false;box.className='rbbox';later.hidden=false;msg.textContent='Please check your internet. Tap the box to try again';return}
+    box.className='rbbox open';box.textContent='🎉';box.disabled=true;head.textContent='You got';msg.remove();later.remove();
+    const ci=r.coins?add('div','rbitem','🪙 +'+r.coins+' coins'):null,hi=r.hints?add('div','rbitem','💡 +'+r.hints+' hint'+(r.hints>1?'s':'')):null;
+    const claim=add('button','sbuy prem','Claim');
+    claim.onclick=()=>{const a=ci&&ci.getBoundingClientRect(),b=hi&&hi.getBoundingClientRect();w.remove();if(r.done)r.done();
+      if(a)flyTo('🪙',a,$('coinPill'));
+      if(b){const t=document.createElement('div');t.textContent='💡 '+data.hint.left;t.style.cssText='position:fixed;z-index:2147483600;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);padding:10px 16px;border-radius:99px;background:#ffce3c;color:#2b1c00;font:900 1.1rem system-ui';document.body.append(t);flyTo('💡',b,t);setTimeout(()=>t.remove(),2600)}}};
+  document.body.append(w)}
+window.pmRewardBox=rewardBox;
+/* tell the player when their code is used, expired or cancelled */
+const rdDay=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+function rdNotice(){
+  if(!coinInfo||$('rdnote')||$('rbox')||($('game')&&!$('game').hidden))return;const seen=dcGet('pm_rdseen').split(',');
+  const x=(coinInfo.mine||[]).find(x=>x.sent&&x.status!==0&&x.used_at>Date.now()-30*864e5&&!seen.includes(x.code));if(!x)return;
+  const used=x.status===1,title=used?'✅ Your code was used':x.expired?'⌛ Your code expired':'❌ Your code was cancelled';
+  const text=used?'Code: '+x.code+'\nUsed by: '+(x.un||'player')+(x.userId?'\nPlayer ID: '+x.userId:'')+'\nCoins: '+x.amt+'\nDate: '+rdDay(x.used_at)
+    :'Code: '+x.code+'\nRefund: '+x.amt+' coins are back in your wallet\nDate: '+rdDay(x.used_at);
+  popBox(title,text,[['Tap to close',()=>{dcSet('pm_rdseen',dcGet('pm_rdseen').split(',').concat(x.code).slice(-60).join(','));rdNotice()},'prem']]).id='rdnote'}
 async function coinCall(op){
   if(op&&op!=='get'&&lvPend)await syncLeaderboard();
   if(!data.uid||!data.name||!navigator.onLine)return null;
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:op||'get'});
-  if(r&&r.ok){coinInfo=r;coinPaint();codeDrop(r.drop)}
+  if(r&&r.ok){coinInfo=r;coinPaint();codeDrop(r.drop);rdNotice()}
   return r;
 }
 function codeDrop(list){if($('drop'))return;const seen=(dcGet('pm_drops')||'').split(','),d=(list||[]).find(x=>!seen.includes(x.code+x.until));if(!d)return;
@@ -1400,11 +1431,14 @@ function redeemDraw(){
   else{const n=el(g,'input','rdin');n.type='number';n.placeholder='Coins (minimum 100)';el(g,'button','rdbtn','Generate',()=>makeCode(parseInt(n.value,10)))}
   el(s,'h3','','My records');
   const range=el(s,'select','rdsel');[7,30,90,365].forEach(n=>range.add(new Option('Last '+n+' days',n)));range.value=window.pmRange||7;range.onchange=()=>{window.pmRange=+range.value;redeemDraw()};
-  const list=(coinInfo.mine||[]).filter(x=>x.sent&&x.made>Date.now()-range.value*864e5);
-  if(!list.length)el(s,'p','','No codes made in this period.');
-  for(const x of list){const c=el(s,'div','rdcard');el(c,'b','',x.code);el(c,'div','',x.amt+' coins · made '+day(x.made));
-    el(c,'div','',x.status===1?'Used by '+(x.un||'player')+' · '+day(x.used_at):x.status===2?'Cancelled, coins returned':'Not used yet');
-    if(x.status===0)el(c,'button','rdbtn','Copy',()=>copyText(x.code,'Code copied'))}
+  const list=(coinInfo.mine||[]).filter(x=>(x.sent?x.made:x.used_at)>Date.now()-range.value*864e5);
+  if(!list.length)el(s,'p','','No records in this period.');
+  for(const x of list){const c=el(s,'div','rdcard');el(c,'b','',x.code);
+    if(!x.sent){el(c,'div','','📥 You used this code');el(c,'div','',x.amt+' coins · from '+(x.mn||'player'));el(c,'div','',day(x.used_at));continue}
+    el(c,'div','',x.amt+' coins · made '+day(x.made));
+    if(x.status===1){el(c,'div','','✅ Used by '+(x.un||'player')+(x.userId?' ('+x.userId+')':''));el(c,'div','','Used on '+day(x.used_at))}
+    else if(x.status===2)el(c,'div','',(x.expired?'⌛ Expired':'❌ Cancelled')+' on '+day(x.used_at)+' · '+x.amt+' coins returned');
+    else{el(c,'div','','🟢 ACTIVE · expires '+day(x.expires||x.made+30*864e5));el(c,'button','rdbtn','Copy',()=>copyText(x.code,'Code copied'))}}
 }
 function rdPop(){$('rdpop')?.remove();const w=document.createElement('div');w.id='rdpop';const c=document.createElement('div');w.append(c);document.body.append(w);
   return{close:()=>w.remove(),show:(title,sub,btn,fn)=>{c.textContent='';const add=(t,x,k)=>{const e=document.createElement(t);e.textContent=x;if(k)e.className=k;c.append(e);return e};add('h3',title);if(sub)add('p',sub);if(btn)add('button',btn,'rdbtn').onclick=fn}}}
@@ -2647,7 +2681,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v91', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v93', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -3016,7 +3050,7 @@ function streakTick(sec,onHome){var b=$('skCard'),off=(C.skoff||'').trim().toLow
   b.append(el('div','',S.today?'✅ Today is complete. Come back tomorrow.':'Play today: '+mins+' of '+need+' minutes'));
   var bar=el('div'),fill=el('i');bar.style.cssText='height:8px;margin-top:6px;border-radius:6px;background:#0005;overflow:hidden';fill.style.cssText='display:block;height:100%;background:#4ade80;width:'+(S.today?100:Math.round(100*mins/need))+'%';bar.append(fill);b.append(bar);
   if(S.box>0){var o=el('button','','🎁 Open reward box: '+S.hints+' hints');o.type='button';o.style.cssText='width:100%;margin-top:10px;padding:11px;border:0;border-radius:16px;background:#ffce3c;color:#2b1c00;font:800 1rem system-ui';
-    o.onclick=function(){if(busy||!window.pmAddHint)return;busy=true;o.disabled=true;send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(n){window.pmAddHint(n);var w=box('🎁 Reward box opened','You got '+n+' hints. A new streak starts with your next day.');btn(w,'Great',function(){w.w.remove()})}}).catch(function(){o.disabled=false}).then(function(){busy=false})};b.append(o)}}
+    o.onclick=function(){if(!window.pmAddHint||!window.pmRewardBox)return;window.pmRewardBox('🔥 Streak reward box',function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n}})})};b.append(o)}}
 var css=el('style');document.head.append(css);
 window.pmExtra=function(c){C=c;css.textContent=(c.hide||'').toLowerCase().split(',').map(function(x){return x.replace(/[^a-z]/g,'')}).filter(function(x){return x&&x!=='home'}).map(function(x){return '[data-page="'+x+'"]{display:none!important}'}).join('');tick()};
 setInterval(tick,5000)})();
