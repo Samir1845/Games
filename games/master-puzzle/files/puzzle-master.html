@@ -766,6 +766,8 @@ button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hov
 .shead{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}.shead button,.stabs button{border:0;border-radius:99px;padding:9px 13px;background:#ffffff1c;color:#fff;font:800 .85rem system-ui}
 .stabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0}.stabs button{white-space:nowrap}.stabs .on{background:linear-gradient(90deg,#ffb100,#ff4d8d)}
 .sbuy.prem,#winCoin{background:linear-gradient(180deg,#ffe58a,#ffb100);color:#2a1200;border:2px solid #fff3c4;box-shadow:0 5px 0 #a86400,0 10px 22px #ffb10055}
+.sask button.sbuy,#coinPrem:not([hidden]){display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;min-height:54px;font-size:1.05rem}
+#coinPrem:not([hidden]){background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:2px solid #ffd86b;box-shadow:0 5px 0 #4c1d95,0 10px 22px #db277755}
 .sbuy.prem:active{transform:translateY(4px);box-shadow:0 1px 0 #a86400}
 #winCoin{display:block;margin:8px auto;max-width:100%;padding:12px 18px;border-radius:99px;font:900 1rem system-ui}#winCoin[hidden]{display:none}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sitem{min-width:0;min-height:100px;border:2px solid #ffffff2a;border-radius:18px;padding:10px;background:#ffffff12;color:#fff;font:800 .9rem system-ui}.sitem.vip{border-color:#ffd23f;background:linear-gradient(150deg,#ffb10040,#ff4d8d30)}.sitem.on{border-color:#4ade80;box-shadow:0 0 14px #4ade80}.spv{font-size:1.6rem;margin-bottom:8px;overflow-wrap:anywhere}
@@ -1263,7 +1265,7 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
   const p=data.g[gid],r0=rankOf(p.done),o0=overall(),d0=p.done;p.stars[level]=Math.max(stars,p.stars[level]||0);p.done=Math.max(p.done,level);save();
   const d1=p.done,up=d1>d0;
   if(up&&++lvPend>=5)queueLeaderboardSync();
-  if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa?pb:-1,ch=level%CH1===0?level/CH1:0;if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
+  if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa&&pb>(+localStorage.getItem('pm_prseen')||0)?pb:-1,ch=level%CH1===0?level/CH1:0;if(pm>=0)localStorage.setItem('pm_prseen',pm);if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
   $('stars').innerHTML=starsHtml(stars,3,48,true);
   let got=0;try{got=up?coinWin(stars):0;winCoins(got)}catch(e){console.error(e)} // coins must never stop the win screen
   $('sum').textContent=(got?`+${got} 🪙 · `:'')+text+` · ${rem}s left`+(level%CH1===0&&level<TOTAL&&p.done===level?` · Chapter ${chOf(level)+1} unlocked!`:'')+(rankOf(p.done)>r0?` · New ${GAMES[gid].title} rank: ${RANKS[rankOf(p.done)][0]}!`:'')+(overall()>o0?` · Overall rank up: ${RANKS[overall()][0]}!`:'');
@@ -1358,7 +1360,10 @@ const itemCost=(t,i)=>{const f=fullCost(t,i),c=coinInfo||{};return Math.min(Math
 const isVip=(t,i)=>t==='icon'?(i>=14&&i<20)||i>=30:t==='frame'&&i>=20;
 async function redeem(code){
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'code',code});
-  if(r&&r.ok){coinInfo=r;coinPaint();toast('Code redeemed');redeemDraw()}else toast(codeErr(r));
+  if(r&&r.ok){const n=r.bal-(coinInfo?coinInfo.bal:r.bal),m=(r.mine||[]).find(x=>!x.sent&&x.code===code.trim().toUpperCase());
+    popBox('🎁 '+fmtC(n)+' coins','From '+(m?m.mn||'a player':'Admin'),[['Claim',()=>{coinInfo=r;coinPaint();redeemDraw();
+      for(let i=0;i<14;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:99999;left:50%;top:55%;font-size:26px;pointer-events:none';document.body.append(c);
+        c.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()*220-110)+'px,'+(Math.random()*120-60)+'px)',offset:.35},{transform:'translate(35vw,-48vh) scale(.5)'}],{duration:900+i*40,easing:'ease-in'}).onfinish=()=>c.remove()}},'prem']])}else toast(codeErr(r));
 }
 const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
@@ -1374,27 +1379,23 @@ function redeemDraw(){
   el(s,'h2','','🎟️ Redeem Codes');
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name first.');return}
   el(s,'h3','','Redeem a code');
-  const code=el(s,'input','sbuy');code.placeholder='Paste code here';code.maxLength=20;
-  el(s,'button','sbuy','📋 Paste',async()=>{try{code.value=await navigator.clipboard.readText()}catch(e){toast('Long press the box to paste')}});
-  const lk=coinInfo.lock||{};
-  el(s,'button','sbuy','Redeem and collect coins',()=>code.value.trim()&&redeem(code.value));
-  if(lk.red)el(s,'p','shint','🔒 The admin has blocked player-code redeem for you.');
-  if(coinInfo.p2p===false)el(s,'p','shint','🔴 Player codes are OFF right now.');
+  const lk=coinInfo.lock||{},till=t=>t?' until '+new Date(t).toLocaleDateString('en-IN'):'';
+  if(lk.red)el(s,'p','shint','🔒 Redeem is blocked'+till(lk.redUntil));
+  else{const code=el(s,'input','sbuy');code.placeholder='Paste code here';code.maxLength=20;
+    el(s,'button','sbuy','📋 Paste',async()=>{try{code.value=await navigator.clipboard.readText()}catch(e){toast('Long press the box to paste')}});
+    el(s,'button','sbuy','Redeem and collect coins',()=>code.value.trim()&&redeem(code.value))}
   if(coinInfo.redAt)el(s,'p','','Next player code can be redeemed on '+day(coinInfo.redAt));
   el(s,'h3','','Make a code for a friend');
-  if(lk.gen||coinInfo.p2p===false)el(s,'p','shint',lk.gen?'🔒 The admin has blocked code making for you.':'Making codes is OFF right now.');
+  if(lk.gen||coinInfo.p2p===false)el(s,'p','shint',lk.gen?'🔒 Making codes is blocked'+till(lk.genUntil):'Making codes is OFF right now.');
   else if(coinInfo.genAt)el(s,'p','','You can make the next code on '+day(coinInfo.genAt));
   else{const a=el(s,'input','sbuy');a.type='number';a.placeholder='Coins (minimum 100)';
     el(s,'button','sbuy','Generate code',async()=>{const v=parseInt(a.value,10);if(!(v>=100)){toast('Minimum 100 coins');return}
       if(genAsk!==v){genAsk=v;toast('Tap again: '+v+' coins will be cut');return}genAsk=0;
       const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'pgen',amt:v});
       if(r&&r.ok){coinInfo=r;coinPaint();redeemDraw();toast('Code is ready')}else toast(codeErr(r))});}
-  const lockCard=(at,text)=>{const d=document.createElement('div');d.className='shint';d.textContent='🔒 '+text;at.replaceWith(d)};
-  const kids=[...s.children],ri=kids.findIndex(e=>e.textContent==='Redeem and collect coins'),gi=kids.findIndex(e=>e.textContent==='Make a code for a friend');
-  if(lk.red&&ri>0){lockCard(kids[ri],'Redeem is locked by admin')}
-  if(lk.gen&&gi>0){kids.slice(gi+1).forEach(e=>e.remove());const d=el(s,'div','shint','🔒 Code making is locked by admin')}
   el(s,'h3','','My records');
-  for(const x of coinInfo.mine||[]){
+  const range=el(s,'select','sbuy');[7,30,90,365].forEach(n=>range.add(new Option('Last '+n+' days',n)));range.value=window.pmRange||365;range.onchange=()=>{window.pmRange=+range.value;redeemDraw()};
+  for(const x of (coinInfo.mine||[]).filter(x=>(x.used_at||x.made)>Date.now()-range.value*864e5)){
     const c=el(s,'div','sitem');el(c,'b','',x.code);
     el(c,'div','',(x.sent?'Sent ':'Received ')+x.amt+' coins · '+day(x.made));
     el(c,'div','',x.status===1?(x.sent?'Redeemed by '+(x.un||'player'):'From '+(x.mn||'player'))+' · '+day(x.used_at):x.status===2?'Cancelled, coins returned':'Not used yet');
@@ -1554,7 +1555,7 @@ function bulbStart(a){
 }
 function bulbPaint(){const lit=powered(cur);els.forEach((e,i)=>e.classList.toggle('on',lit.has(i)));$('right').textContent=moves;return lit.size}
 function bulbCheck(){
-  bulbPaint();if(done||!bulbs.every(i=>els[i].classList.contains('on')))return;
+  if(bulbPaint()<N*N||done)return;
   let s=moves<=par*1.2?3:moves<=par*1.8?2:1;if(used)s=Math.max(1,s-1);
   win(s,`${moves} moves in ${bulbTime(level)-left} seconds`);
 }
@@ -2631,7 +2632,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v85', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v87', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2936,6 +2937,9 @@ function apply(){
   if(off.noNew&&!name){if(!newWall)newWall=full('New players are closed','We are not accepting new players right now. Please come back later.')}else if(newWall){newWall.remove();newWall=null}
   var n=document.getElementById('pmbanner'),home=document.getElementById('home');
   if(banner&&home&&!home.hidden){if(!n){n=el('div');n.id='pmbanner';document.body.append(n)}if(n.textContent!==banner)n.textContent=banner}else if(n)n.remove()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#drawer button,#drawer a,[data-page],#coinPill,#winCoin');if(!b)return;
+  var list=(localStorage.getItem('pm_plock')||'').split(',').filter(Boolean),t=((b.getAttribute('data-page')||'')+' '+b.textContent+(/coinPill|winCoin/.test(b.id)?' store':'')).toLowerCase();
+  if(list.some(function(n){return t.indexOf(n)>=0})){e.preventDefault();e.stopImmediatePropagation();full('Page is locked','The admin has locked this page.',true)}},true);
 var MENU='#menuBtn,#drawer [data-page],#home .who';
 document.addEventListener('click',function(e){if(!off.g_menu||!e.target.closest||!e.target.closest(MENU))return;e.preventDefault();e.stopImmediatePropagation();
   if(!document.querySelector('.pmfull'))full('Menu is locked','The admin has locked the menu for now. You can still play the games.',true)},true);
@@ -2945,7 +2949,7 @@ function menuLock(){var d=document.getElementById('drawer'),b=document.getElemen
 window.pmLocked=function(t){if(!off[ids[t]])return false;full(t+' is locked','The admin has locked this game. Please play another game.',true);return true};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.game-card');if(!c)return;var t=c.getAttribute('data-g')||(c.querySelector('b')||{}).textContent;
   if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
-var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
+var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_plock',(x.cfg||{}).plock||'')}catch(e){}try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
 var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 setInterval(function(){if(!document.hidden)get()},61000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
 </script>
