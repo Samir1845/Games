@@ -1,6 +1,6 @@
 /* Puzzle Master: game hamesha server se (network-first), offline ho to aakhri saved copy.
    localStorage / IndexedDB (player progress) ko nahi chhota. */
-const CACHE = 'puzzle-master-sw-fix1';
+const CACHE = 'puzzle-master-sw-fix2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -17,7 +17,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const key = req.url.split('?')[0];
     try {
-      const res = await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' });
+      let res = await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' });
+      /* Cloudflare Pages .html ko redirect karta hai; redirected response navigation me ERR_FAILED deta hai. */
+      if (res.redirected) res = new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
       if (res.ok) {
         const copy = res.clone();
         e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}));
