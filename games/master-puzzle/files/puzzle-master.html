@@ -2355,7 +2355,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v75', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v77', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2418,7 +2418,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
       var chunks=[],loaded=0,reader=r.body&&r.body.getReader?r.body.getReader():null;
       if(reader){while(true){var part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;progress(Math.min(95,loaded/6500),'Downloaded '+(loaded/1024).toFixed(0)+' KB');}}
       else{var ab=await r.arrayBuffer();chunks=[new Uint8Array(ab)];loaded=ab.byteLength;progress(99,'Download complete; verifying…');}
-      bytes=new Uint8Array(loaded),offset=0;for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
+      var offset=0;bytes=new Uint8Array(loaded);for(var i=0;i<chunks.length;i++){bytes.set(chunks[i],offset);offset+=chunks[i].byteLength;}
       }
       var text=new TextDecoder().decode(bytes); // complete file of the announced version?
       if(!/<\/html>\s*$/i.test(text)||text.indexOf("CURRENT='"+info.version+"'")<0)throw new Error('The new file is not ready yet. Please try again later.');
