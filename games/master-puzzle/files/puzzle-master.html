@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
 <link rel="preconnect" href="https://bancadeltempoidea.org" crossorigin>
 <link rel="dns-prefetch" href="https://www.google-analytics.com">
+<script>(function(){var f=window.fetch.bind(window),p=null,at=0;window.fetch=function(u,o){if(typeof u!=='string'||u.indexOf('/bk/status?t=')<0)return f(u,o);if(!p||Date.now()-at>10000){var id='';try{id=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}at=Date.now();p=f(u.split('&u=')[0]+'&u='+id,o);p.catch(function(){p=null})}return p.then(function(r){return r.clone()})}})();</script>
 <script>
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments)}
@@ -753,15 +754,20 @@ button:active:not(:disabled){transform:scale(.97)}@media(hover:hover){button:hov
 .w2-h{margin:10px 0 0;color:#ffd23f}.pm-welcome.wb>div>.w2-prem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.w2-prem>div{opacity:.4;min-width:0}.w2-prem>div.on{opacity:1}.w2-prem svg{width:100%;height:auto;max-height:52px}.w2-prem small{display:block;font-size:.62rem;line-height:1.2}
 </style>
 <style id="wearCss"></style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Pacifico&family=Bangers&family=Orbitron:wght@800&family=Press+Start+2P&family=Creepster&family=Righteous&family=Permanent+Marker&family=Dancing+Script:wght@700&family=Audiowide&family=Bungee&family=Monoton&family=Fredoka:wght@700&family=Cinzel:wght@800&family=Satisfy&family=Russo+One&family=Luckiest+Guy&family=Caveat:wght@700&family=Black+Ops+One&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Sigmar+One&family=Shadows+Into+Light&family=Bungee+Shade&family=Courgette&family=Faster+One&family=Rubik+Glitch&family=Indie+Flower&family=Chewy&family=Shrikhand&family=Lobster&family=Pacifico&family=Bangers&family=Orbitron:wght@800&family=Press+Start+2P&family=Creepster&family=Righteous&family=Permanent+Marker&family=Dancing+Script:wght@700&family=Audiowide&family=Bungee&family=Monoton&family=Fredoka:wght@700&family=Cinzel:wght@800&family=Satisfy&family=Russo+One&family=Luckiest+Guy&family=Caveat:wght@700&family=Black+Ops+One&family=Great+Vibes&display=swap">
 <style>
-#coinPill{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:7;border:2px solid #ffd23f;border-radius:99px;padding:9px 14px;background:#24124f;color:#ffd23f;font:900 .95rem system-ui;box-shadow:0 4px 14px #0008}
-.coinFly{position:fixed;left:24px;bottom:120px;z-index:2147483600;color:#ffd23f;font:900 1.8rem system-ui;text-shadow:0 2px 8px #000;pointer-events:none;animation:coinUp 1.5s ease-out forwards}@keyframes coinUp{from{transform:translateY(80px) scale(.6);opacity:0}30%{opacity:1}to{transform:translateY(-140px) scale(1.2);opacity:0}}
+#coinPill{order:-1;align-self:flex-end;display:block;margin:0 0 8px auto;flex:0 0 auto;border:2px solid #ffd23f;border-radius:99px;padding:9px 14px;background:#24124f;color:#ffd23f;font:900 .95rem system-ui;box-shadow:0 4px 14px #0008}
+.coinFly{position:fixed;right:24px;top:90px;z-index:2147483600;color:#ffd23f;font:900 1.8rem system-ui;text-shadow:0 2px 8px #000;pointer-events:none;animation:coinUp 1.5s ease-out forwards}@keyframes coinUp{from{transform:translateY(220px) scale(.6);opacity:0}30%{opacity:1;transform:translateY(140px) scale(1.4)}to{transform:translateY(-50px) scale(.8);opacity:0}}
 #redeem h3{margin:18px 0 8px}#redeem .sitem{margin-bottom:10px;min-height:0;user-select:text}input.sbuy{box-sizing:border-box;background:#fff;color:#111}
-#redeem{z-index:41!important}
+#redeem{z-index:41!important;padding-top:calc(44px + env(safe-area-inset-top,0px))!important}
+.shint{text-align:center;padding:26px 18px;border-radius:26px;border:2px solid #ffd23f;background:linear-gradient(160deg,#ffb10033,#ff4d8d33);box-shadow:0 0 24px #ffd23f55}.shint .spv{font-size:3.4rem}
+.sask{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:20px;background:#000b;color:#fff;font:800 1.05rem system-ui;text-align:center}.sask>div{width:min(340px,100%);padding:22px;border-radius:24px;border:2px solid #ffd23f;background:#24124f}.sask .sbuy{margin:12px 0 0}
 #store,#redeem{position:fixed;inset:0;z-index:40;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 40px;background:linear-gradient(160deg,#1b1046,#3b1670);color:#fff;font:600 .95rem system-ui}
 .shead{display:flex;justify-content:space-between;align-items:center;font-size:1.2rem}.shead button,.stabs button{border:0;border-radius:99px;padding:9px 13px;background:#ffffff1c;color:#fff;font:800 .85rem system-ui}
 .stabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0}.stabs button{white-space:nowrap}.stabs .on{background:linear-gradient(90deg,#ffb100,#ff4d8d)}
+.sbuy.prem,#winCoin{background:linear-gradient(180deg,#ffe58a,#ffb100);color:#2a1200;border:2px solid #fff3c4;box-shadow:0 5px 0 #a86400,0 10px 22px #ffb10055}
+.sbuy.prem:active{transform:translateY(4px);box-shadow:0 1px 0 #a86400}
+#winCoin{display:block;margin:8px auto;max-width:100%;padding:12px 18px;border-radius:99px;font:900 1rem system-ui}#winCoin[hidden]{display:none}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sitem{min-width:0;min-height:100px;border:2px solid #ffffff2a;border-radius:18px;padding:10px;background:#ffffff12;color:#fff;font:800 .9rem system-ui}.sitem.vip{border-color:#ffd23f;background:linear-gradient(150deg,#ffb10040,#ff4d8d30)}.sitem.on{border-color:#4ade80;box-shadow:0 0 14px #4ade80}.spv{font-size:1.6rem;margin-bottom:8px;overflow-wrap:anywhere}
 .sbuy{width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:99px;background:#ffd23f;color:#24124f;font:900 1rem system-ui}
 .pmlock button{min-width:110px;margin:10px 6px 0;padding:13px 20px;border:2px solid #fff6;border-radius:99px;background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font:900 1rem system-ui;transition:transform .15s,background .15s}.pmlock button:active{background:linear-gradient(90deg,#22c55e,#0ea5a0);transform:scale(.93)}
@@ -944,19 +950,19 @@ async function syncLeaderboard(){ // permanent cloud save; the server also build
   cloudBusy=true;
   try{
     await syncPlayer();
-    const body={uid:data.uid,dk:dkey(),adm:data.adm|0,g:gPack(),data:{hint:data.hint}},key=JSON.stringify(body);
+    const body={uid:data.uid,dk:dkey(),adm:data.adm|0,g:gPack(),data:{hint:data.hint,wear:hasWear()?worn():undefined}},key=JSON.stringify(body);
     if(key===lbLastPayload){await coinSync();return}
     const r=await api('/bk/save',body);
     if(!r||body.uid!==data.uid)return;
-    if(r.ok){lbLastPayload=key;coinSync();const f={r:r.r,p:r.p};if(JSON.stringify(f)!==JSON.stringify(data.fix||{r:null,p:null})){data.fix=f;save();names()}}
+    if(r.ok){putWear(r.wear);lbLastPayload=key;coinPend=0;lvPend=0;keepPend();coinSync();const f={r:r.r,p:r.p};if(JSON.stringify(f)!==JSON.stringify(data.fix||{r:null,p:null})){data.fix=f;save();names()}}
     else if(r.error==='admin')applyCloud(r.save);else if(r.error==='blocked'){accessBlocked=true;accessScreen('Account blocked',r.reason||'Your access has been restricted by the administrator.')}else if(r.error==='deleted'){freshAfterRemoval()};
   }finally{cloudBusy=false}
 }
-setInterval(()=>{lbLastPayload='';queueLeaderboardSync()},60000);
 setTimeout(queueLeaderboardSync,3000);
 function queueLeaderboardSync(){clearTimeout(lbSyncTimer);lbSyncTimer=setTimeout(syncLeaderboard,900);}
 window.addEventListener('online',queueLeaderboardSync);
-window.addEventListener('visibilitychange',()=>{if(!document.hidden)queueLeaderboardSync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();if(lvPend)syncLeaderboard()}else if(awayAt&&Date.now()-awayAt>300000){queueLeaderboardSync();checkAdminControl()}});
+window.addEventListener('pagehide',()=>{if(lvPend)syncLeaderboard()});
 
 if(healedHint)save();
 
@@ -1237,50 +1243,71 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
   if(pmDc)return dcWin();
   const p=data.g[gid],r0=rankOf(p.done),o0=overall(),d0=p.done;p.stars[level]=Math.max(stars,p.stars[level]||0);p.done=Math.max(p.done,level);save();
   const d1=p.done,up=d1>d0;
+  if(up&&++lvPend>=5)queueLeaderboardSync();
   if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa?pb:-1,ch=level%CH1===0?level/CH1:0;if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
   $('stars').innerHTML=starsHtml(stars,3,48,true);
-  $('sum').textContent=text+` · ${rem}s left`+(level%CH1===0&&level<TOTAL&&p.done===level?` · Chapter ${chOf(level)+1} unlocked!`:'')+(rankOf(p.done)>r0?` · New ${GAMES[gid].title} rank: ${RANKS[rankOf(p.done)][0]}!`:'')+(overall()>o0?` · Overall rank up: ${RANKS[overall()][0]}!`:'');
+  const got=up?coinWin(stars):0;winCoins(got);
+  $('sum').textContent=(got?`+${got} 🪙 · `:'')+text+` · ${rem}s left`+(level%CH1===0&&level<TOTAL&&p.done===level?` · Chapter ${chOf(level)+1} unlocked!`:'')+(rankOf(p.done)>r0?` · New ${GAMES[gid].title} rank: ${RANKS[rankOf(p.done)][0]}!`:'')+(overall()>o0?` · Overall rank up: ${RANKS[overall()][0]}!`:'');
   $('next').hidden=level>=TOTAL;$('next').textContent=level%CH1===0?'Start Chapter '+(level/CH1+1):'Next level';
   [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
-  winT=setTimeout(()=>$('win').hidden=false,600);
+  winT=setTimeout(()=>{$('win').hidden=false;if(got)setTimeout(flyCoins,150)},600);
 }
 
 /* ---------- coins (balance lives on the server) ---------- */
-let coinInfo=null,coinBusy=false;
+function winCoins(n){let b=$('winCoin');if(!b){b=document.createElement('button');b.id='winCoin';b.type='button';b.onclick=()=>storeOpen('mine');$('sum').before(b)}
+  b.hidden=!n;if(!n)return;const to=coinInfo.bal+coinPend,t0=performance.now()+600;
+  (function step(t){const k=Math.max(0,Math.min(1,((t||0)-t0)/900));b.textContent='🛒 My Store   🪙 '+Math.round(to-n+n*k)+'  (+'+n+')';if(k<1)requestAnimationFrame(step)})()}
+let lvPend=0,awayAt=0;
+let coinInfo=null,coinBusy=false,coinPend=0;
+try{coinPend=+localStorage.getItem('pm_pend')||0;if(coinPend)lvPend=1}catch(e){}
+function keepPend(){try{localStorage.setItem('pm_pend',coinPend)}catch(e){}}
+function flyCoins(){const a=$('stars').getBoundingClientRect(),el=$('winCoin');if(!el||el.hidden)return;const b=el.getBoundingClientRect();if(!a.width||!b.width)return;
+  for(let i=0;i<10;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:9999;pointer-events:none;font-size:22px;left:'+(a.left+a.width/2)+'px;top:'+(a.top+a.height/2)+'px';document.body.append(c);if(!c.animate){c.remove();continue}
+    const x=b.left+b.width/2-a.left-a.width/2,y=b.top-a.top,s=(i-4.5)*18;c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+s+'px,-40px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.9}],{duration:800,delay:i*50,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
+function coinWin(stars){if(!coinInfo)return 0;const n=stars*(coinInfo.star??5)*(coinInfo.x2End>Date.now()?2:1);coinPend+=n;keepPend();coinPaint();return n}
 async function coinCall(op){
+  if(op&&op!=='get'&&lvPend)await syncLeaderboard();
   if(!data.uid||!data.name||!navigator.onLine)return null;
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:op||'get'});
-  if(r&&r.ok){coinInfo=r;coinPaint()}
+  if(r&&r.ok){coinInfo=r;coinPaint();codeDrop(r.drop)}
   return r;
 }
+function codeDrop(list){if($('drop'))return;const seen=(dcGet('pm_drops')||'').split(','),d=(list||[]).find(x=>!seen.includes(x.code+x.until));if(!d)return;
+  const w=document.createElement('div');w.id='drop';w.className='sask';const c=document.createElement('div');w.append(c);
+  const add=(t,x,fn)=>{const e=document.createElement(t);e.textContent=x;if(fn){e.type='button';e.className='sbuy prem';e.onclick=fn}c.append(e)},close=()=>{dcSet('pm_drops',seen.concat(d.code+d.until).slice(-30).join(','));w.remove()};
+  add('h3','🎟️ '+d.amt+' coins redeem code');add('h2',d.code);add('p','Valid till '+new Date(d.until).toLocaleString('en-IN')+'. Redeem it on the Redeem Codes page.');
+  add('button','Copy code',()=>copyText(d.code,'Code copied'));add('button','Redeem now',()=>{close();redeemOpen()});add('button','Close',close);document.body.append(w)}
 async function coinSync(){await coinCall('get')}
 function coinPaint(){
   if(!coinInfo)return;
   let p=$('coinPill');
-  if(!p){p=document.createElement('button');p.id='coinPill';p.type='button';p.onclick=()=>storeOpen('icon');document.body.append(p);p.dataset.v=coinInfo.bal}
-  const from=+p.dataset.v||0,to=coinInfo.bal;p.dataset.v=to;
+  if(!p){p=document.createElement('button');p.id='coinPill';p.type='button';p.onclick=()=>storeOpen('mine');document.querySelector('main').prepend(p);p.dataset.v=coinInfo.bal}
+  const from=+p.dataset.v||0,to=coinInfo.bal+coinPend;p.dataset.v=to;
   if(to>from){const f=document.createElement('div');f.className='coinFly';f.textContent='+'+(to-from)+' 🪙';document.body.append(f);setTimeout(()=>f.remove(),1500)}
-  const t0=performance.now();(function step(){if(+p.dataset.v!==to)return;const k=Math.min(1,(performance.now()-t0)/900);p.textContent='🪙 '+Math.round(from+(to-from)*k)+' 🛒';if(k<1)requestAnimationFrame(step)})();
+  const t0=performance.now();(function step(){if(+p.dataset.v!==to)return;const k=Math.min(1,(performance.now()-t0)/900);p.textContent='🪙 '+Math.round(from+(to-from)*k)+'  🛒';if(k<1)requestAnimationFrame(step)})();
   let h=$('coinPrem');if(!h){h=document.createElement('button');h.id='coinPrem';h.type='button';h.className='sbuy';h.onclick=coinBuy;$('rewardBtn').before(h)}
   h.textContent='Buy 1 hint · 🪙 '+coinInfo.price;h.hidden=!coinInfo.shop;
   if($('store'))storeDraw();
 }
 /* ---------- store: profile icons, name fonts, frames ---------- */
-const ICONS='🦊 🐼 🐯 🦁 🐸 🐵 🐨 🦄 🐺 🦅 🐙 🦖 🤖 👽 🐉 🔥 ⚡ 💎 👑 🏆 🐰 🐻 🐷 🐔 🐧 🦉 🐝 🦋 🐢 🐬 🚀 🎮 🎸 ⚽ 🌈 🦚 🐲 🧙 🥷 🦸'.split(' ');
-const FONTS='Lobster|Pacifico|Bangers|Orbitron|Press Start 2P|Creepster|Righteous|Permanent Marker|Dancing Script|Audiowide|Bungee|Monoton|Fredoka|Cinzel|Satisfy|Russo One|Luckiest Guy|Caveat|Black Ops One|Great Vibes'.split('|');
+const ICONS='🦊 🐼 🐯 🦁 🐸 🐵 🐨 🦄 🐺 🦅 🐙 🦖 🤖 👽 🐉 🔥 ⚡ 💎 👑 🏆 🐰 🐻 🐷 🐔 🐧 🦉 🐝 🦋 🐢 🐬 🚀 🎮 🎸 ⚽ 🌈 🦚 🐲 🧙 🥷 🦸 🔱 🏰 🪐 ☄️ 🌋 🦂 🐊 🦈 💠 🎖️ 🦓 🦒 🐘 🦘 🦩 🦜 🐳 🎯 🛸 🌟'.split(' ');
+const FONTS='Lobster|Pacifico|Bangers|Orbitron|Press Start 2P|Creepster|Righteous|Permanent Marker|Dancing Script|Audiowide|Bungee|Monoton|Fredoka|Cinzel|Satisfy|Russo One|Luckiest Guy|Caveat|Black Ops One|Great Vibes|Kaushan Script|Sigmar One|Shadows Into Light|Bungee Shade|Courgette|Faster One|Rubik Glitch|Indie Flower|Chewy|Shrikhand'.split('|');
 const FRAMES=[['Neon','#22d3ee'],['Rose','#fb7185'],['Emerald','#34d399'],['Violet','#a78bfa'],['Sunset','#fb923c'],['Ice','#e0f2fe'],['Ruby','#ef4444'],['Gold','#fbbf24'],['Galaxy','#e879f9'],['Royal','#fde047'],
-...'Mint:#6ee7b7,Coral:#ff7f6e,Sky:#38bdf8,Lime:#a3e635,Berry:#db2777,Ocean:#0ea5e9,Peach:#fdba74,Plum:#9333ea,Steel:#94a3b8,Candy:#f9a8d4,Inferno:#ff3b00,Aurora:#00ffc6,Phoenix:#ff9500,Thunder:#ffee00,Sakura:#ff77c8,Cosmos:#7c3aed,Dragon:#ff1744,Diamond:#b9f2ff,Legend:#ffd700,Shadow:#8b5cf6'.split(',').map(x=>x.split(':'))];
+...'Mint:#6ee7b7,Coral:#ff7f6e,Sky:#38bdf8,Lime:#a3e635,Berry:#db2777,Ocean:#0ea5e9,Peach:#fdba74,Plum:#9333ea,Steel:#94a3b8,Candy:#f9a8d4,Inferno:#ff3b00,Aurora:#00ffc6,Phoenix:#ff9500,Thunder:#ffee00,Sakura:#ff77c8,Cosmos:#7c3aed,Dragon:#ff1744,Diamond:#b9f2ff,Legend:#ffd700,Shadow:#8b5cf6,Emperor:#ff0080,Titan:#00e5ff,Nova:#76ff03,Eclipse:#d500f9,Mythic:#ff6d00,Celestial:#18ffff,Immortal:#ffff00,Zeus:#2979ff,Supreme:#ff1744,Infinity:#ffffff,Crimson:#dc143c,Jade:#00a86b,Amber:#ffbf00,Indigo:#6366f1,Magma:#ff4500,Glacier:#a5f3fc,Toxic:#39ff14,Bubblegum:#ff69b4,Silver:#e5e7eb,Solar:#ffd000'.split(',').map(x=>x.split(':'))];
 const SHOP={icon:ICONS,font:FONTS,frame:FRAMES};
-let storeTab='icon',askBuy='';
+let storeTab='mine',mineTab='all';
+const hasWear=()=>{try{return !!localStorage.getItem('pm_wear')}catch(e){return false}};
+function putWear(x){if(x&&!hasWear()){try{localStorage.setItem('pm_wear',JSON.stringify(x))}catch(e){}wear()}}
+function shopReload(){try{localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
 const worn=()=>{try{return JSON.parse(localStorage.getItem('pm_wear'))||{}}catch(e){return{}}};
-const fullCost=(t,i)=>{const [b,s]={icon:[2000,250],font:[2000,200],frame:[3000,500]}[t],c=coinInfo||{};return Math.round(((c.prices||{})[t+':'+i]??b+s*i)*(c.rate??100)/100)};
+const fullCost=(t,i)=>{const c=coinInfo||{},top=t==='icon'?40:t==='frame'?30:99,base=i>=top?5000+1000*(i-top):{icon:2000+250*i,font:2000+200*i,frame:3000+500*i}[t];return Math.round(((c.prices||{})[t+':'+i]??base)*(c.rate??100)/100)};
 const itemCost=(t,i)=>{const f=fullCost(t,i),c=coinInfo||{};return Math.min(Math.round(f*(100-(c.sale||0))/100),(c.isale||{})[t+':'+i]??f)};
 const isVip=(t,i)=>t==='icon'?(i>=14&&i<20)||i>=30:t==='frame'&&i>=20;
 async function redeem(code){
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'code',code});
   if(r&&r.ok){coinInfo=r;coinPaint();toast('Code redeemed');redeemDraw()}else toast(codeErr(r));
 }
-const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
+const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
 async function redeemOpen(){
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
@@ -1315,12 +1342,14 @@ function redeemDraw(){
 }
 function wear(){
   const w=worn();let css='';
-  if(w.icon!=null)css+=`#home .who .av svg,#drawer .mhead .av svg{display:none}#home .who .av::after,#drawer .mhead .av::after{content:'${ICONS[w.icon]}';font-size:2rem;line-height:1}`;
-  if(w.font!=null)css+=`.pname{font-family:'${FONTS[w.font]}',system-ui!important}`;
+  if(w.icon!=null)css+=`.avatar.av svg{display:none}.avatar.av::after{content:'${ICONS[w.icon]}';font-size:2em;line-height:1}`;
+  if(w.font!=null)css+=`.pname,.myname{font-family:'${FONTS[w.font]}',system-ui!important}`;
   if(w.frame!=null){const c=FRAMES[w.frame][1];css+=`#home .who,#drawer .mhead{border:3px solid ${c}!important;box-shadow:0 0 18px ${c},inset 0 0 12px ${c}66${w.frame<20?'!important':';animation:vipglow 1.2s ease-in-out infinite alternate'}}`+(w.frame<20?'':`@keyframes vipglow{to{box-shadow:0 0 34px ${c},0 0 8px #fff,inset 0 0 22px ${c}}}`)}
+  if(w.frame!=null)css+=`.avatar.av{border:3px solid ${FRAMES[w.frame][1]}!important;box-shadow:0 0 16px ${FRAMES[w.frame][1]}!important}`;
   $('wearCss').textContent=css;
 }
 function storeOpen(tab){
+  if(lvPend)syncLeaderboard();
   storeTab=tab;let s=$('store');
   if(!s){s=document.createElement('div');s.id='store';document.body.append(s)}
   storeDraw();coinCall('get');
@@ -1330,12 +1359,14 @@ function storeDraw(){
   const el=(p,t,c,x,fn)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(fn)e.onclick=fn;p.append(e);return e};
   const head=el(s,'div','shead');el(head,'button','','← Back',()=>s.remove());el(head,'b','',coinInfo?'🪙 '+coinInfo.bal:'🪙 …');
   const tabs=el(s,'div','stabs');
-  [['icon','Icons'],['font','Fonts'],['frame','Frames'],['hint','Hints & Codes'],['mine','My Store']].forEach(([k,n])=>el(tabs,'button',k===storeTab?'on':'',n,()=>{storeTab=k;storeDraw()}));
+  [['mine','🎒 My Collection'],['icon','Icons'],['font','Fonts'],['frame','Frames'],['hint','Hints']].forEach(([k,n])=>el(tabs,'button',k===storeTab?'on':'',n,()=>{storeTab=k;storeDraw()}));
   if(!coinInfo){el(s,'p','','Connect to the internet and set your name to use the store.');return}
-  if(storeTab==='hint'){const h=el(s,'div','sgrid');el(h,'button','sitem','💡 1 Hint · 🪙 '+coinInfo.price,coinBuy);el(s,'button','sbuy','🎟️ Open Redeem Codes page',redeemOpen);return}
+  if(storeTab==='hint'){const c=el(s,'div','shint');el(c,'div','spv','💡');el(c,'h3','','Premium Hint');el(c,'p','','You have '+data.hint.left+' hints');el(c,'button','sbuy prem','✨ Get 1 Hint  🪙 '+coinInfo.price,coinBuy);return}
   if(coinInfo.sale)el(s,'div','sbuy','⚡ SALE '+coinInfo.sale+'% OFF · ends '+new Date(coinInfo.saleEnd).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}));
+  if(storeTab==='mine'){const sub=el(s,'div','stabs');[['all','All'],['icon','Icons'],['font','Fonts'],['frame','Frames']].forEach(([k,n])=>el(sub,'button',k===mineTab?'on':'',n,()=>{mineTab=k;storeDraw()}))}
   const grid=el(s,'div','sgrid');
-  for(const t of storeTab==='mine'?['icon','font','frame']:[storeTab])SHOP[t].forEach((v,i)=>{
+  const list=storeTab==='mine'?own.map(x=>x.split(':')).filter(([t])=>SHOP[t]&&(mineTab==='all'||t===mineTab)).map(([t,i])=>[t,+i]):SHOP[storeTab].map((v,i)=>[storeTab,i]);
+  list.forEach(([t,i])=>{const v=SHOP[t][i];if(v===undefined)return;
     const id=t+':'+i,has=own.includes(id),on=w[t]===i;if(!has&&(storeTab==='mine'||(coinInfo.hide||[]).includes(id)))return;
     const b=el(grid,'button','sitem'+(isVip(t,i)?' vip':'')+(on?' on':''),'',()=>itemTap(t,i,has));
     const pv=el(b,'div','spv',t==='icon'?v:t==='font'?(data.name||'Player'):v[0]);
@@ -1347,28 +1378,21 @@ function storeDraw(){
   if(!grid.childElementCount)el(s,'p','','Nothing bought yet.');
   s.scrollTop=y;
 }
-async function itemTap(t,i,has){
-  if(!has){
-    if(coinBusy)return;
-    if(askBuy!==t+i){askBuy=t+i;toast('Tap again to buy for '+itemCost(t,i)+' coins');return}askBuy='';
-    coinBusy=true;
+function ask(msg,yes,no,go){const w=document.createElement('div');w.className='sask';const c=document.createElement('div');w.append(c);const b=document.createElement('b');b.textContent=msg;c.append(b);
+  [[yes,go],[no,null]].forEach(([t,f])=>{const x=document.createElement('button');x.type='button';x.className='sbuy';x.textContent=t;x.onclick=()=>{w.remove();if(f)f()};c.append(x)});document.body.append(w)}
+function useItem(t,i){const w=worn();if(w[t]===i)delete w[t];else w[t]=i;try{localStorage.setItem('pm_wear',JSON.stringify(w))}catch(e){}wear();coinPaint();queueLeaderboardSync();toast(w[t]===i?'Applied to your profile':'Removed')}
+function itemTap(t,i,has){
+  if(has)return useItem(t,i);
+  ask('Buy this for '+itemCost(t,i)+' coins?','Yes, buy','No',async()=>{
+    if(coinBusy)return;coinBusy=true;
     const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'item',item:t+':'+i});coinBusy=false;
-    if(!r||!r.ok){toast(r&&r.error==='low'?'Not enough coins':r&&r.error==='shop'?'Shop is closed':'Please check your internet');return}
-    coinInfo=r;
-  }
-  const w=worn();if(has&&w[t]===i)delete w[t];else w[t]=i;
-  try{localStorage.setItem('pm_wear',JSON.stringify(w))}catch(e){}
-  wear();coinPaint();
+    if(!r||!r.ok){toast(codeErr(r));return}
+    coinInfo=r;coinPaint();
+    ask('🎉 Bought! Restart the game to use it?','Restart now','Later',()=>{useItem(t,i);location.reload()});
+  });
 }
-async function coinBuy(){
-  if(coinBusy)return;coinBusy=true;
-  try{
-    const r=await coinCall('buy');
-    if(r&&r.ok){data.hint.left++;save();hintLabel();toast('+1 hint');if(!$('premium').hidden){$('premium').hidden=true;resume()}}
-    else toast(r&&r.error==='low'?'Not enough coins':r&&r.error==='shop'?'Shop is closed':'Please check your internet');
-  }finally{coinBusy=false}
-}
-
+if(navigator.share){const o=navigator.share.bind(navigator);try{navigator.share=d=>o(d).then(v=>{coinCall('share');return v})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#shareSheet button,#shareSheet a');if(b&&!/close|✕|×/i.test(b.id+b.textContent+(b.getAttribute('aria-label')||'')))setTimeout(()=>coinCall('share'),1500)},true);
 wear();
 {const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='sbuy';b.textContent='🛍️ My Store';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('mine')};n.after(b);const q=b.cloneNode();q.textContent='🎟️ Redeem Codes';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
 
@@ -1742,9 +1766,8 @@ async function checkAdminControl(){
   }finally{accessCheckBusy=false}
 }
 setTimeout(()=>checkAdminControl(),350);
-setInterval(()=>checkAdminControl(),90000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAdminControl()});
-setTimeout(syncPlayer,4000);setInterval(syncPlayer,30000);
+setInterval(()=>{if(!document.hidden)checkAdminControl()},300000);
+setTimeout(syncPlayer,4000);setInterval(()=>{if(!document.hidden)syncPlayer()},300000);
 const bkFp=()=>{ // fingerprint of everything a code holds: name + levels + stars. If it changes, the code is rebuilt.
   const g=[];for(const id in data.g){const p=data.g[id];let x='';for(let l=1;l<=p.done;l++)x+=Math.min(3,Math.max(0,p.stars[l]|0));g.push(p.done+':'+x)}
   const t=JSON.stringify([data.name,data.nameAt||0,g]);let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)};
@@ -1841,7 +1864,7 @@ async function keyRestore(key,id){
   const r=await api('/bk/recover',{key,id,dk:dkey(),cur:data.uid,device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||navigator.userAgent});
   if(!r)return bkErr(NONET);if(!r.ok)return bkErr('This code did not work. Check the Player ID and the code.');
   data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.bkCode='';data.bkK='';
-  applyCloud(r.save||{g:{},adm:0,r:null,p:null});page('backup');welcomeBack()}
+  applyCloud(r.save||{g:{},adm:0,r:null,p:null});shopReload();page('backup');welcomeBack()}
 function suggestName(after,names,pick){const old=$('nameSug');if(old)old.remove();const list=[].concat(names||[]).filter(Boolean);if(!list.length)return;
   const m=document.createElement('div');m.id='nameSug';m.className='nsug';m.setAttribute('role','dialog');m.innerHTML='<div class="nsug-card"><div class="nsug-face">🙈</div><h3>Oh, someone has that name</h3><p>These are free right now. Tap the one you like.</p><div class="nsug-list"></div><button type="button" class="nsug-x">I will type my own</button></div>';
   for(const n of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{m.remove();pick(n);after.classList.add('picked');setTimeout(()=>after.classList.remove('picked'),900)};m.querySelector('.nsug-list').append(b)}
@@ -1853,7 +1876,7 @@ function applyRestore(d){
   for(const id in data.g){const [dn,x]=d.g[id],p=data.g[id];p.done=Math.min(TOTAL,Math.max(p.done,dn));for(let l=1;l<=dn;l++){const v=+x[l-1];if(v>(p.stars[l]|0))p.stars[l]=v}} // only ever adds, never removes
   data.uid=d.u;data.name=d.n;data.nameAt=d.a||0;
   if(d.i>(data.bkAt||0))data.bkAt=d.i;data.bkCode='';data.bkK='';data.bkF='';
-  data.used=data.used.concat(d.k).slice(-6);data.rel='';data.relK='';save();names()}
+  data.used=data.used.concat(d.k).slice(-6);data.rel='';data.relK='';save();names();shopReload()}
 function welcomeBack(){
   const top=overall(),pr=myPrem(),m=document.createElement('div');m.className='pm-welcome wb wb2';
   let levels=0,stars=0;
@@ -2033,7 +2056,9 @@ const LB_PLAYER_LOGOS=["data:image/webp;base64,UklGRh4PAABXRUJQVlA4IBIPAAAQNwCdA
 const LB_WINGS=(()=>{const w='<path d="M46 50C30 52 14 40 4 14C17 24 27 26 36 27C26 24 19 17 16 8C27 18 38 20 46 24C40 19 36 12 36 6C45 16 54 24 52 40Z"/>';return `<svg class="lb-wings" viewBox="0 0 120 70" aria-hidden="true"><g>${w}</g><g transform="translate(120 0) scale(-1 1)">${w}</g><path d="M46 17L44 3l9 7 7-10 7 10 9-7-2 14Z"/></svg>`})();
 const LB_LAUREL=side=>`<svg class="lb-leaf ${side}" viewBox="0 0 30 100" aria-hidden="true"><path d="M27 97C8 80 4 45 15 6" fill="none" stroke="currentColor" stroke-width="2"/>${[[21,86],[14,72],[10,57],[9,42],[11,27],[14,13]].map(([x,y])=>`<ellipse cx="${x-4}" cy="${y}" rx="3.5" ry="8" transform="rotate(-38 ${x-4} ${y})"/><ellipse cx="${x+6}" cy="${y-4}" rx="3" ry="7" transform="rotate(35 ${x+6} ${y-4})"/>`).join('')}</svg>`;
 let lbTopOpen=0;
+function markMine(){const l=$('lbList');if(l)l.querySelectorAll('b,strong,span').forEach(e=>{if(!e.children.length&&e.textContent===data.name)e.classList.add('myname')})}
 function renderLeaderboardRows(rows){
+  queueMicrotask(markMine);
   const list=$('lbList');if(!list)return;
   if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="lb-empty">🏆<br><b>No players yet</b><br>Be among the first to join the global leaderboard.</div>';return;}
   const ranked=rows.map(x=>({x,r:lbPlayerRank(x)}));
@@ -2526,7 +2551,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v83', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v84', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
@@ -2618,7 +2643,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
     if(!ready)return download();
     try{sessionStorage.setItem('pmTried',info.version);}catch(e){}
     start.disabled=true;location.reload();});
-  setInterval(function(){if(!document.hidden)check();},30000);
+  setInterval(function(){if(!document.hidden)check();},300000);
   window.addEventListener('online',check);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
@@ -2725,7 +2750,7 @@ html body #game:has(#board.word) .stats>div:first-child::before,html body #game:
   }catch(e){window.pmStatusErr=true;if(window.pmStatusOk)show('Connecting to game server','We could not verify the game status. Please check your internet connection and try again.','🌐',true);}
   finally{busy=false;retry.disabled=false;}}
  var pop=document.getElementById('pmMaintenancePop');document.getElementById('pmMaintenanceOk').onclick=function(){pop.hidden=true;};
- retry.addEventListener('click',async function(){if(busy)return;retry.textContent='Checking…';await check();retry.textContent='Try again';pop.hidden=box.hidden;});check();setInterval(function(){if(!document.hidden)check();},180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
+ retry.addEventListener('click',async function(){if(busy)return;retry.textContent='Checking…';await check();retry.textContent='Try again';pop.hidden=box.hidden;});check();setInterval(function(){if(!document.hidden)check();},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('online',check);
 })();
 </script>
 
@@ -2840,9 +2865,9 @@ function menuLock(){var d=document.getElementById('drawer'),b=document.getElemen
 window.pmLocked=function(t){if(!off[ids[t]])return false;full(t+' is locked','The admin has locked this game. Please play another game.',true);return true};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.game-card');if(!c)return;var t=c.getAttribute('data-g')||(c.querySelector('b')||{}).textContent;
   if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
-function get(){var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
+var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
 var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-setInterval(get,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
+setInterval(function(){if(!document.hidden)get()},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
 </script>
 <style>
 .pmlock textarea{box-sizing:border-box;width:100%;margin-top:10px;border-radius:12px;padding:10px;font:inherit}.pmlock a{display:block;margin-top:12px;color:#ffd566}
