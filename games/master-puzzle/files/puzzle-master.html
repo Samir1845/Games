@@ -877,7 +877,7 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.4 · Lock Center</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.6 · Menu Locks</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1941,15 +1941,16 @@ function lockShow(k,full){
   o.innerHTML='<div style="width:100%;max-width:330px;text-align:center;padding:30px 22px;border-radius:26px;background:#211448;border:1px solid #ffffff33;color:#fff"><div style="font-size:3rem">🔒</div><h2 style="margin:10px 0">'+LKT[k][1]+'</h2><p>'+LKT[k][2]+'</p></div>';
   if(!full){const b=document.createElement('button');b.textContent='Back';b.style.cssText='margin-top:14px;width:100%;border:0;border-radius:99px;padding:12px;font-weight:800;background:#ffce3c;color:#2a1000';b.onclick=()=>o.remove();o.firstChild.append(b)}
   document.body.append(o);return true}
-const lkOf=b=>b.dataset.page==='backup'?'backup':/redeem/i.test(b.textContent)?'redeem':/\b(shop|store)\b/i.test(b.textContent)?'shop':'';
+const lkOf=b=>b.id==='coinPill'?'shop':b.dataset.page==='backup'?'backup':/redeem/i.test(b.textContent)?'redeem':/\b(shop|store)\b/i.test(b.textContent)?'shop':'';
 function lockPaint(){
   for(const [k,s] of [['shop','#store'],['redeem','#redeem'],['backup','.bkp']]){const p=document.querySelector(s);
     if(p&&p.getClientRects().length&&isLk(k)){if(k==='backup')home();else p.remove();lockShow(k)}}
-  document.querySelectorAll('button').forEach(b=>{if(b.closest('#pmLock'))return;const k=lkOf(b);b.classList.toggle('pmLk',!!k&&isLk(k))});
+  document.querySelectorAll('button').forEach(b=>{if(b.closest('#pmLock'))return;const k=lkOf(b);const pl=(localStorage.getItem('pm_plock')||'').split(',').filter(Boolean),t=((b.dataset.page||'')+' '+b.textContent+(b.id==='coinPill'?' store':'')).toLowerCase();
+    b.classList.toggle('pmLk',(!!k&&isLk(k))||(!!b.closest('#drawer,#coinPill,[data-page]')&&pl.some(n=>t.includes(n))))});
   const o=document.getElementById('pmLock'),full=isLk('game')?'game':!data.name&&isLk('new')?'new':'';
   if(full){if(!o&&!$('game').hidden&&!done){clearInterval(timer);timer=0;pausedAt=pausedAt||Date.now()}lockShow(full,true)}
   else if(o&&(!isLk(o.dataset.k)||o.dataset.k==='game'||o.dataset.k==='new')){o.remove();resume()}}
-document.head.insertAdjacentHTML('beforeend','<style>.pmLk::after{content:"🔒 Locked";margin-left:6px;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;background:#c81e3a;color:#fff}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.pmLk::after{content:"🔒";margin-left:auto;padding-left:6px;font-size:1.25rem}</style>');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#pmLock'))return;const k=lkOf(b);if(k&&lockShow(k)){e.preventDefault();e.stopImmediatePropagation()}},true);
 setInterval(lockPaint,500);
 let accessBlocked=false,accessCheckBusy=false,accessOverlay=null,accessChecked=false;
@@ -3007,9 +3008,11 @@ document.addEventListener('click',function(e){if(!off.g_menu||!e.target.closest|
 function menuLock(){var d=document.getElementById('drawer'),b=document.getElementById('menuBtn'),on=!!off.g_menu;
   if(on&&d&&d.classList.contains('open')){var x=document.getElementById('menuX');if(x)x.click()}
   if(b){var t=on?'\uD83D\uDD12':'\u2630';if(b.textContent!==t)b.textContent=t}}
-window.pmLocked=function(t){if(!off[ids[t]])return false;full(t+' is locked','The admin has locked this game. Please play another game.',true);return true};
+document.head.insertAdjacentHTML('beforeend','<style>.game-card.pmGL{position:relative!important}.game-card.pmGL::after{content:"\\1F512";position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;font-size:5rem;background:#07031fb8;border-radius:inherit;pointer-events:none}</style>');
+setInterval(function(){document.querySelectorAll('.game-card').forEach(function(c){c.classList.toggle('pmGL',!!off[ids[c.getAttribute('data-g')]])})},500);
+window.pmLocked=function(t){if(!off[ids[t]])return false;full('Locked right now',t+' is locked. Please play another game.',true);return true};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.game-card');if(!c)return;var t=c.getAttribute('data-g')||(c.querySelector('b')||{}).textContent;
-  if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full(t+' is locked','The admin has locked this game. Please play another game.',true)}},true);
+  if(off[ids[t]]){e.preventDefault();e.stopImmediatePropagation();full('Locked right now',t+' is locked. Please play another game.',true)}},true);
 var lastGet=0;function get(){if(Date.now()-lastGet<60000)return;lastGet=Date.now();var u='';try{u=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}fetch(API+'?t='+Date.now()+'&u='+u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x.ok){off=x.off||{};try{localStorage.setItem('pm_plock',(x.cfg||{}).plock||'')}catch(e){}try{localStorage.setItem('pm_off',JSON.stringify(off))}catch(e){}banner=x.banner||'';apply();if(window.pmExtra)window.pmExtra(x.cfg||{});if(window.pmDaily)window.pmDaily(x.day,x.cfg);if(window.pmStreak)window.pmStreak(x.streak)}}).catch(function(){})}
 var wait=0;new MutationObserver(function(){if(!wait)wait=setTimeout(function(){wait=0;apply()},60)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 setInterval(function(){if(!document.hidden){get();if(window.coinSync)window.coinSync()}},61000);var pmChk=function(){if(!document.hidden&&window.coinSync)window.coinSync()};setTimeout(pmChk,4000);setInterval(pmChk,20000);document.addEventListener('visibilitychange',pmChk);document.addEventListener('visibilitychange',function(){if(!document.hidden)get()});get()})();
