@@ -1521,6 +1521,7 @@ function wear(){
     `html body .avatar.av::after{content:'${txt}';display:block;text-align:center;white-space:nowrap;color:#fff;font:900 24px/1.1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";font-size:58cqmin${img?`;width:100%;height:100%;border-radius:50%;background:url("${img}") center/cover`:''}}`;
   if(w.font!=null&&FONTS[w.font]){loadFont(w.font);css+=`html body .pname,html body .myname,html body #drawer .mhead .mwho b,html body .rduo .rchip em,html body .pgr-rank,html body .wb2-name,html body .launch b{font-family:'${FONTS[w.font]}',system-ui!important}.pname[data-sub]::after{font-family:system-ui,sans-serif}`}
   const f=frameOf(w.frame);
+  css+=`:root{--fa:${f?f[1]:'#a855f7'};--fb:${f?f[3]||f[1]:'#38bdf8'}}`;
   if(f)css+=`html body #home .top .who,html body #drawer .mhead,html body #pBody .pframe{${ringCss(f,'#24124f')}}`+
     `html body .avatar.av{${ringCss(f,'#1b1046')};border-width:3px!important}`+
     `html body .rduo .rchip,html body .pgr-rank{${ringCss(f,'#1d0f45')};border-width:2px!important;border-radius:99px!important}`+
@@ -2527,10 +2528,8 @@ try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p
 (function(){
   const main=document.querySelector('main');
   function place(){const p=$('coinPill');if(!p)return;
-    const t=[...document.querySelectorAll('#home>.top,#page>.top,#levels>.top')].find(x=>x.getClientRects().length);
-    p.classList.toggle('float',!!t);if(!t)return;
-    p.classList.toggle('right',t.parentNode.id==='page');
-    const r=(t.querySelector('.sound')||t.firstElementChild).getBoundingClientRect(),y=(r.top-main.getBoundingClientRect().top+(r.height-38)/2)+'px';if(p.style.top!==y)p.style.top=y}
+    const t=[...document.querySelectorAll('#home>.top,#page>.top,#levels>.top')].find(x=>!x.parentNode.hidden)||main;
+    if(p.parentNode!==t){if(t===main)main.prepend(p);else t.append(p)}}
   new MutationObserver(place).observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',place);
   try{const c=JSON.parse(localStorage.getItem('pm_dcc'));if(c&&window.pmDaily)window.pmDaily(c[0],c[1])}catch(e){}
@@ -3155,5 +3154,29 @@ html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pT
 html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) :is(input,textarea,select){width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #7c6cf0;background:#1b1868;color:#fff}
 </style>
 <style>html body #home#home>.top #menuBtn,html body #home#home>.top .sound{margin:0!important;align-self:center!important;position:static!important;transform:none!important}</style>
+<style>
+/* coins live inside the header row, so they can never sit anywhere else */
+html body main .top>#coinPill#coinPill{position:static!important;transform:none!important;order:0;align-self:center!important;justify-self:center;margin:0!important;height:38px;min-height:38px!important;padding:4px 12px!important;font-size:.85rem!important;white-space:nowrap}
+html body main #home>.top>#coinPill#coinPill{grid-area:1/2}
+html body main #page>.top,html body main #levels>.top{display:flex!important;justify-content:space-between;align-items:center}
+html body main #page>.top>#coinPill#coinPill{margin-left:auto!important}
+</style>
+<style>html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) #coinPill#coinPill#coinPill{display:none!important}</style>
+<style>
+/* home screen, light follows the chosen frame */
+html body main #home#home>.top #menuBtn,html body main #home#home>.top .sound{position:relative;border-radius:50%!important;border:2px solid var(--fa,#a855f7)!important;background:radial-gradient(circle,#3b1d8f,#14104f)!important;color:#fff!important;box-shadow:0 0 12px var(--fb,#38bdf8),inset 0 0 8px var(--fa,#a855f7)!important}
+html body main #home#home>.top #menuBtn::before{content:'👑';position:absolute;top:-11px;left:-2px;font-size:.8rem;transform:rotate(-18deg)}
+html body main .top>#coinPill#coinPill{border:2px solid #ffd23f!important;background:linear-gradient(#3a2408,#1b0f33)!important;color:#ffe066!important;box-shadow:0 0 14px #ffb300aa,inset 0 0 10px #ffb30055!important}
+html body main #home#home>.top .who{position:relative;overflow:visible!important;box-shadow:0 0 16px 2px var(--fa,#a855f7),0 0 34px var(--fb,#38bdf8),inset 0 0 22px var(--fa,#a855f7)!important}
+html body main #home#home>.top .who::before{content:'👑';position:absolute;left:24px;top:-6px;font-size:1.35rem;z-index:3}
+html body main #home#home #dcCard{position:relative;padding:14px 34px 14px 14px!important;border:2px solid var(--fa,#f0f)!important;background:linear-gradient(100deg,#c2410c,#6d1b7b 45%,#3b0ca3)!important;box-shadow:0 0 16px var(--fb,#a855f7)}
+html body main #home#home #dcCard::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-55%);font-size:1.8rem}
+html body main #home#home .game-card{border:2px solid #ffffffaa!important;border-radius:22px!important;box-shadow:0 0 16px var(--glow),inset 0 0 26px #ffffff40!important}
+html body main #home#home .game-card[data-g="Power Connect"]{--glow:#ff2d8a;background:linear-gradient(115deg,#ff9500,#ff2d55 55%,#c300e0)!important}
+html body main #home#home .game-card[data-g="Color Pour"]{--glow:#1fb6ff;background:linear-gradient(115deg,#00a2ff,#1747e6 55%,#3a12b8)!important}
+html body main #home#home .game-card[data-g="Word Swipe"]{--glow:#20e3a2;background:linear-gradient(115deg,#12c46b,#07907c 55%,#0b4f8a)!important}
+html body main #home#home .game-card .play{border:2px solid #ffffffbb!important;border-radius:99px!important;box-shadow:0 0 10px var(--glow)}
+html body main #home#home .game-card .play::after{content:'  ›';white-space:pre}
+</style>
 </body>
 </html>
