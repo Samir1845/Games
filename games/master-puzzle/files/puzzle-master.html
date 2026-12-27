@@ -886,6 +886,10 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button class="btn" id="rewardBtn" hidden style="background:linear-gradient(90deg,#22c55e,#0ea5a0);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;box-shadow:0 8px 22px #22c55e66"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="#fff"/></svg>Watch ad for 1 hint</button>
   <button class="btn closeBtn" id="premX"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Close</button>
   </div></div>
+<script>(function(){var err='',t0=Date.now();addEventListener('error',function(e){if(e.message&&e.message!=='Script error.')err=e.message+' (line '+e.lineno+')'});
+var iv=setInterval(function(){var b=document.getElementById('boot');if(!b){if(Date.now()-t0>60000)clearInterval(iv);return}
+if(!/(^|[^0-9])0%/.test(b.textContent))return;var n=document.getElementById('bootHelp');if(!n){n=document.createElement('p');n.id='bootHelp';n.style.cssText='position:fixed;left:16px;right:16px;bottom:40px;text-align:center;color:#fff;font:600 14px system-ui;z-index:2147483647';b.appendChild(n)}
+var s=Math.round((Date.now()-t0)/1000);if(s<5)return;n.textContent=err?'Error: '+err:(document.readyState==='loading'?'Downloading game… ':'Starting game… ')+s+'s'},1000)})();</script>
 <div id="boot" role="status" aria-live="polite" aria-busy="true" aria-label="Loading Puzzle Master: Mind Games"><div class="bgfx" aria-hidden="true"><i class="borb bo1"></i><i class="borb bo2"></i><i class="borb bo3"></i><i class="bstars"></i></div><div class="bcard"><div class="bulbwrap" aria-hidden="true"><i class="bring br1"></i><i class="bring br2"></i><svg class="lit" viewBox="0 0 100 100" id="bootIcon"></svg></div><h1><span class="b1">Puzzle Master</span><span class="b2">Mind Games</span></h1><div class="bchips" aria-hidden="true"><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6v12h4"/></svg>Power Connect</span><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v13a4 4 0 0 0 8 0V3"/><path d="M8 12h8" stroke="#ff7ab8"/></svg>Color Pour</span><span class="bchip"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 17l4-10 4 10M9.4 13.5h5.2"/></svg>Word Swipe</span></div><div class="bbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bootBar"></i></div><p id="bootMsg">Warming up the bulb&hellip;</p><p id="bootPct">0%</p></div></div>
 <div class="modal cen" id="restoreModal" hidden role="dialog" aria-modal="true" aria-labelledby="rsTitle"><div class="card rs">
 <div class="rshead"><svg id="rsBadge" class="rkbig" viewBox="0 0 100 100"></svg><div><small id="rsTitle">&#10003; Backup code verified</small><h2 id="rsName"></h2><span id="rsRank"></span></div></div>
@@ -2717,7 +2721,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v95', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v98', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
