@@ -877,7 +877,7 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.8 · Redeem Limit</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.0 · Backup Care</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1954,6 +1954,9 @@ function lockPaint(){
 document.head.insertAdjacentHTML('beforeend','<style>.pmLk::after{content:"🔒";margin-left:auto;padding-left:6px;font-size:1.25rem}</style>');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#pmLock'))return;const k=lkOf(b);if(k&&lockShow(k)){e.preventDefault();e.stopImmediatePropagation()}},true);
 setInterval(lockPaint,500);
+try{if(localStorage.getItem('pm_gb')){
+  document.body.insertAdjacentHTML('beforeend','<div id="pmGive" style="position:fixed;inset:0;z-index:2147483646;background:#09051bf2;display:flex;align-items:center;justify-content:center;padding:22px"><div style="max-width:330px;text-align:center;padding:28px 22px;border-radius:26px;background:#211448;color:#fff"><div style="font-size:3rem">🔄</div><h2>ID taken back</h2><p>The backup owner has taken the ID back. Your own profile is restored.</p><button style="width:100%;border:0;border-radius:99px;padding:12px;font-weight:800;background:#ffce3c;color:#2a1000">OK</button></div></div>');
+  document.querySelector('#pmGive button').onclick=()=>{localStorage.removeItem('pm_gb');document.getElementById('pmGive').remove()}}}catch{}
 let accessBlocked=false,accessCheckBusy=false,accessOverlay=null,accessChecked=false;
 function accessScreen(title,detail,checking=false){
   if(!accessOverlay){accessOverlay=document.createElement('div');accessOverlay.id='pmAccessGate';accessOverlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(90% 45% at 100% 0,#3b1a8f,transparent),#09051b;display:flex;align-items:center;justify-content:center;padding:22px;color:#f7f3ff;font:16px/1.5 system-ui;text-align:center';document.body.append(accessOverlay)}
@@ -1967,6 +1970,8 @@ function serverDown(){
 function hideAccessScreen(){if(accessOverlay)accessOverlay.style.display='none'}
 function freshAfterRemoval(){
   data.name='';data.uid=newUid();data.nameAt=0;data.adm=0;data.fix=null;data.g={bulb:{done:0,stars:{}},water:{done:0,stars:{}},word:{done:0,stars:{}}};data.hint={left:3,resetAt:0};data.bkAt=0;data.bkCode='';data.bkK='';data.bkF='';data.bkU=0;data.rel='';data.used=[];save();synced='';lbLastPayload='';
+  try{localStorage.removeItem('pm_wear')}catch{}
+  setTimeout(()=>location.reload(),100); // open on the start screen
 }
 function applyBk(k,at){ // backup rules always follow the server (admin allow / block / cancel)
   if(!k)return;if(k.unlock)lockClear();if((data.bkAt||0)>at)return;
@@ -1988,6 +1993,9 @@ async function checkAdminControl(){
     if(!r){if(!accessChecked){serverDown();return false}hideAccessScreen();return true}
     if(r.error==='blocked'){accessBlocked=true;accessChecked=true;accessScreen('Account blocked',r.reason||'Your access to Puzzle Master has been restricted by the administrator.');return false}
     if(r.error==='transfer'){accessBlocked=false;accessChecked=true;hideAccessScreen();return true}
+    if(r.error==='giveback'){data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.hint={left:3,resetAt:0};data.bkCode='';data.bkAt=0;
+      try{localStorage.removeItem('pm_wear');localStorage.setItem('pm_gb','1')}catch{}
+      applyCloud(r.save||{g:{},adm:0,r:null,p:null});synced='';setTimeout(()=>location.reload(),100);return true}
     if(r.error==='deleted'||r.error==='owner'){accessBlocked=false;freshAfterRemoval();accessChecked=true;hideAccessScreen();return true}
     if(r.ok){accessBlocked=false;accessChecked=true;hideAccessScreen();applyBk(r.bk,at);if(r.save)applyCloud(r.save);syncPlayer();return true}
     accessChecked=true;hideAccessScreen();return true;
@@ -2054,18 +2062,18 @@ async function restorePreview(){ // runs when Restore is pressed: checks everyth
   try{
     const req={code:raw,name:nfc(data.name),id:idt,fp:devFp(),dk:dkey(),cur:data.uid},r=await api('/bk/check',req);
     if(!r)return bkErr(NONET);
-    if(!r.ok)return bkErr(restoreError(r));
+    if(!r.ok){if(!rsShut(r))bkErr(restoreError(r));return}
     let d;try{d=bkClean(r.d)}catch{return bkErr('This backup could not be read.')}
     bkPending=d;bkPending.req=req;showRestore(d)}
   finally{wb.remove();bkWorking=false;const b2=$('bkRestore');if(b2)b2.disabled=false}}
 const restoreError=r=>({
-  blocked:()=>blockMsg(r.until),
+  blocked:()=>'Wrong code. Restore is off until '+fmtDT(r.until)+'.',
   wrong:()=>'This code could not be opened. Check the full code, the Player ID. '+r.left+' '+(r.left===1?'try':'tries')+' left.',
   needid:()=>'This is a "Move to new device" code. Type the Player ID from your old device in the first box.',
   device:()=>'This is a "This device only" code. It cannot be used on another device.',
   samedevice:()=>'This is a code for another device. It cannot be used on this phone.',
   used:()=>'This backup code was already used. Every code works only once.',
-  expired:()=>'This backup code has expired (a code lasts only 5 minutes).'
+  expired:()=>'This backup code has expired (Move: 5 minutes, This device: 1 hour).'
 ,restore_blocked:()=>'Restore is blocked by the admin until '+fmtDate(r.until)+'.'}[r.error]||(()=>'Restore failed. Please try again.'))();
 function showRestore(d){
   let lv=0,tot=0;
@@ -2093,11 +2101,20 @@ async function confirmRestore(){
   if(r.rel){page('backup');return newStep1(d.k,r.rel)}
   if(r.h)d.h=r.h;applyRestore(d);page('backup');welcomeBack()}
 let rkBusy=false;
+const rsUntil=()=>{let t=0;try{t=+localStorage.getItem('pm_rs')||0}catch{}return Math.max(t,data.srvR||0)};
+function rsLock(){ // closed restore card: lock icon, only an admin R key can be entered
+  const c=document.querySelector('.bkcard.rst'),u=rsUntil();if(!c||u<=Date.now())return;
+  c.innerHTML='<div style="text-align:center;font-size:3rem">🔒</div><h2 class="bkt" style="text-align:center">Restore locked</h2><p class="bkn">Opens on '+fmtDT(u)+'. Have an admin R key? Enter it below.</p><input id="rkId" placeholder="Player ID" autocomplete="off" style="width:100%;margin-bottom:8px;padding:12px;border-radius:10px"><input id="rkKey" placeholder="RK- key" autocomplete="off" style="width:100%;margin-bottom:8px;padding:12px;border-radius:10px"><button class="btn" id="bkRestore">Use R key</button><p class="err" id="bkErr" role="alert" hidden></p>';
+  $('bkRestore').onclick=()=>{const k=$('rkKey').value.trim();if(!/^RK/i.test(k))return bkErr('Enter the R key from the admin.');keyRestore(k,$('rkId').value)}}
+function rsShut(r){ // server closed restore: remember it and show the lock
+  if(!r||!/^(blocked|restore_blocked)$/.test(r.error)||!(r.until>Date.now()))return false;
+  if(r.error==='restore_blocked'){data.srvR=r.until;save()}else{try{localStorage.setItem('pm_rs',r.until)}catch{}}rsLock();return true}
 async function keyRestore(key,id){
   if(rkBusy)return;rkBusy=true;const wb=waitBox('Bringing all your data'),btn=$('bkRestore');if(btn)btn.disabled=true;
   try{
     const r=await api('/bk/recover',{key,id,dk:dkey(),cur:data.uid,device:(navigator.userAgent.match(/\(([^)]*)\)/)||[])[1]||navigator.userAgent});
-    if(!r)return bkErr(NONET);if(!r.ok)return bkErr('This code did not work. Check the Player ID and the code.');
+    if(!r)return bkErr(NONET);if(!r.ok){if(rsShut(r))return;return bkErr(r.error==='expired'?'This R key has expired. Ask the admin for a new one.':restoreError(r))}
+    try{localStorage.removeItem('pm_rs')}catch{}data.srvR=0;
     data.uid=r.uid;data.name=r.name;data.nameAt=r.nameAt;data.bkCode='';data.bkK='';
     applyCloud(r.save||{g:{},adm:0,r:null,p:null});save();shopReload();
     try{await Promise.race([coinSync(),new Promise(k=>setTimeout(k,8000))])}catch(e){}
@@ -2199,7 +2216,7 @@ function bkBind(){
     if(locked)return toast('Your next backup code can be created on '+fmtDate(until)+'.');
     if(nameLocked())return toast('Name changed on '+fmtDate(data.nameAt)+'. Backup opens on '+fmtDate(nameUntil())+'.');
     $('modeModal').hidden=false};
-  $('bkRestore').onclick=restorePreview;
+  $('bkRestore').onclick=restorePreview;rsLock();
   const xg=$('xfGo');if(xg)xg.onclick=async()=>{
     const e=$('xfErr'),say=m=>{e.textContent=m;e.hidden=!m};say('');
     const v=String($('xfIn').value||'').trim();if(!v)return say('Type the Transfer code shown on your new device.');
@@ -2252,7 +2269,7 @@ async function confirmName(){
   if(!r.ok)return err(r.error==='locked'?'Name is locked until '+fmtDate(r.until)+'.':r.error==='owner'?'This Player ID now belongs to another device.':'Could not change the name. Please try again.');
   data.name=r.name;data.nameAt=r.nameAt;save();$('nameModal').hidden=true;names();toast('Name changed to '+n);page('profile')}
 const dangerBox=`<div class="bkwarn" role="alert"><b>⚠️ Keep your code secret</b><ul><li>🔒 Never share your code or Player ID</li><li>⏱️ Works once, expires in 5 minutes (This device code: 1 hour)</li><li>📅 Only 1 code every 30 days</li><li>✍️ Restore needs your Player ID and code</li></ul></div>`;
-const howBox=`<details class="bkhow"><summary>📖 How to use</summary><ol><li><b>Same phone:</b> make a "This device only" code, then restore with your Player ID and code.</li><li><b>New phone:</b> make a "Move" code. On the new phone use your old Player ID and code.</li><li>Type the Transfer-complete code on the old phone under <b>Finish transfer</b>.</li><li>Confirm on the old phone. It resets to zero and restarts.</li></ol><p>5 wrong tries or a name change closes backup for 2 months.</p></details>`;
+const howBox=`<details class="bkhow"><summary>📖 How to use</summary><ol><li><b>Same phone:</b> make a "This device only" code, then restore with your Player ID and code.</li><li><b>New phone:</b> make a "Move" code. On the new phone use your old Player ID and code.</li><li>Type the new phone’s <b>TC</b> code on the old phone under <b>Finish transfer</b>.</li><li>Type the old phone’s <b>AC</b> code on the new phone.</li><li>Type the new phone’s <b>LS</b> code on the old phone and confirm. It resets to zero.</li></ol><p>1 wrong code: restore is off for 1 hour. Using another profile’s code: off for 30 days. A name change closes backup for 2 months.</p></details>`;
 const backupPanel=()=>{
   const t=now(),until=(data.bkAt||0)+BK_GAP,locked=until>t,has=!!data.bkCode&&locked;
   const status=has?`<div class="bkst ok"><b>&#10003; Backup code ready</b>Created ${fmtDT(data.bkAt)} &middot; ${now()<data.bkAt+bkLife()?'valid until '+fmtDT(data.bkAt+bkLife())+' ('+lifeText()+' only) &middot; <b style="display:inline" id="bkLeft"></b>':'<b style="display:inline;color:#fca5a5">EXPIRED</b>'}.<br>Type: <b style="display:inline">${data.bkM==='self'?'This device only (1 step)':'Move to new device (2 steps)'}</b><br>Next new code: ${fmtDate(until)}</div>`
