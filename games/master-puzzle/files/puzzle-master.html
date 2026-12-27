@@ -878,7 +878,7 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.0 · Backup Care</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.1 · Royal Home</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -3178,5 +3178,63 @@ html body main #home#home .game-card[data-g="Word Swipe"]{--glow:#20e3a2;backgro
 html body main #home#home .game-card .play{border:2px solid #ffffffbb!important;border-radius:99px!important;box-shadow:0 0 10px var(--glow)}
 html body main #home#home .game-card .play::after{content:'  ›';white-space:pre}
 </style>
+<style id="royal-home">
+html body.pmh{overflow:hidden!important;height:100dvh;background:radial-gradient(120% 60% at 50% 20%,#24106a,#090730 70%,#05041f)!important}
+body.pmh #seo,body.pmh footer,body.pmh #toTop,body.pmh #leaderboardHome,body:not(.pmh) #pmNav,body:not(.pmh) #pmShop,body:not(.pmh) #pmTitle,body:not(.pmh) #pmGift{display:none!important}
+html body.pmh main{height:100dvh!important;min-height:0!important;margin:0 auto!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(6px + env(safe-area-inset-bottom,0px))!important}
+html body.pmh main>#coinPill{order:-1;align-self:center!important;margin:0!important;min-height:0!important;height:48px;flex:0 0 48px;max-width:calc(100% - 128px);background:linear-gradient(#2a1650,#140a35)!important;box-shadow:0 0 14px #ffb300aa}
+html body.pmh main #home#home{display:flex!important;flex-direction:column!important;flex:1;min-height:0;gap:1.1dvh;margin:0;padding:0}
+html body.pmh main #home#home>.top{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:1dvh;margin:0!important}
+html body.pmh main #menuBtn{top:calc(8px + env(safe-area-inset-top,0px))!important;left:10px!important}
+html body.pmh main #home .top .sound{position:absolute!important;top:calc(8px + env(safe-area-inset-top,0px));right:10px;margin:0}
+html body.pmh main #home #instBtn:not([hidden]){position:absolute!important;top:calc(64px + env(safe-area-inset-top,0px));right:10px;z-index:4}
+#pmTitle{text-align:center;line-height:1;margin-top:.6dvh}
+#pmTitle b{display:block;font:italic 900 min(8.6vw,4.6dvh)/1.1 Georgia,serif;color:#fff;text-shadow:0 3px 0 #3b2a9a,0 0 14px #7c5cff}
+#pmTitle b i{color:#ffc93c;text-shadow:0 3px 0 #8a3b00,0 0 14px #ffb300}
+#pmTitle small{display:inline-block;padding:.3dvh 18px;border-radius:99px;border:2px solid #c084fc;background:#2a1266;color:#fff;font:800 min(3.4vw,1.7dvh) system-ui}
+html body.pmh main #home#home .top .who{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:12px;width:100%!important;max-width:100%!important;height:auto!important;min-height:15dvh;margin:0!important;padding:1dvh 12px!important;border-radius:22px;text-align:left}
+html body.pmh main #home#home .who .avatar{grid-column:1;grid-row:1/3;width:min(23vw,12dvh)!important;height:min(23vw,12dvh)!important}
+html body.pmh main #home#home .who .pname{grid-column:2;grid-row:1;font-size:min(7vw,3.4dvh)!important}
+html body.pmh main #home#home .who .prem{display:none!important}
+html body.pmh main #home#home .who .rduo{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:.5dvh;min-width:0}
+html body.pmh main #home#home #cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;flex:1 1 0;min-height:0}
+html body.pmh main #home#home .game-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:.6dvh;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:1.2dvh 4px!important;overflow:hidden;border-radius:20px!important;text-align:center!important;box-shadow:inset 0 0 22px #0007,0 0 14px #7c5cff77}
+.pmh #cards [data-g="Power Connect"]{background:linear-gradient(170deg,#ff5a1f,#c4101c 50%,#5c0613)!important;border:2px solid #ff8a5c!important}
+.pmh #cards [data-g="Color Pour"]{background:linear-gradient(170deg,#1fb6ff,#1747d8 50%,#0a1466)!important;border:2px solid #5cc8ff!important}
+.pmh #cards [data-g="Word Swipe"]{background:linear-gradient(170deg,#2fd36b,#0b8a45 50%,#043d25)!important;border:2px solid #6dff9e!important}
+html body.pmh main #home#home .game-card>.lit{position:static!important;flex:1 1 0;min-height:0;width:80%!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.pmh main #home#home .game-card>.rk,.pmh #home .game-rankline,.pmh #home .game-card .progress{display:none!important}
+html body.pmh main #home#home .game-card-copy{display:flex!important;flex-direction:column;align-items:center;gap:.7dvh;width:100%;padding:0!important;margin:0!important}
+html body.pmh main #home#home .game-card-copy>b{font:italic 900 min(5.2vw,2.7dvh)/1.1 Georgia,serif!important;color:#fff;text-shadow:0 2px 4px #000a}
+html body.pmh main #home#home .game-tag{font-size:min(3vw,1.5dvh)!important;line-height:1.25;color:#fff!important;margin:0!important}
+html body.pmh main #home#home .game-card .play{display:grid!important;place-items:center;width:6dvh;height:6dvh;min-height:0;padding:0!important;margin:0!important;border-radius:50%!important;font-size:0!important;background:linear-gradient(#a855f7,#4c1d95)!important;border:3px solid #ffd23f!important}
+html body.pmh main #home#home .game-card .play::after{content:'▶'!important;font-size:2.4dvh;color:#fff}
+#pmShop{display:flex;align-items:center;gap:10px;flex:0 0 auto;height:10dvh;padding:0 12px;border-radius:22px;border:2px solid #c084fc;background:linear-gradient(110deg,#4c1d95,#1b0c52 60%,#701a9e);box-shadow:0 0 14px #a855f799;color:#fff}
+#pmShop>i{font:normal 4.6dvh system-ui}#pmShop span{flex:1;text-align:center}#pmShop b{display:block;font:italic 900 3.4dvh Georgia,serif}#pmShop small{display:block;color:#ffd23f;font:700 min(2.9vw,1.5dvh) system-ui}
+#pmShop em{font:800 min(3.4vw,1.7dvh) system-ui;font-style:normal;border:2px solid #ffd23f;border-radius:99px;padding:.8dvh 10px}
+#pmNav{display:grid;grid-template-columns:repeat(4,1fr);flex:0 0 auto;height:9.5dvh;border-radius:26px;border:2px solid #a855f7;background:#160b45;box-shadow:0 0 14px #a855f777}
+#pmNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:none;color:#fff;font:800 min(3.1vw,1.6dvh) system-ui;padding:0;min-width:0}
+#pmNav i{font:normal 3.8dvh system-ui}
+#pmGift{position:fixed;right:10px;top:calc(64px + 17dvh);z-index:41;width:44px;height:44px;border-radius:50%;border:2px solid #ffd23f;background:#4c1d95;font-size:1.3rem}
+body.pmh:not(.gifts) #dcCard,body.pmh:not(.gifts) #skCard{display:none!important}
+body.pmh.gifts #dcCard,body.pmh.gifts #skCard{position:fixed;left:12px;right:12px;width:auto!important;z-index:40;margin:0!important;max-height:38dvh;overflow:auto}
+body.pmh.gifts #dcCard{top:12dvh}body.pmh.gifts #skCard{top:52dvh}
+</style>
+<script>
+(function(){
+const home=document.getElementById('home'),B=document.body;
+const add=(tag,id,html)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;return e};
+const title=add('div','pmTitle','<b>Puzzle <i>Master</i></b><small>★ Mind Games ★</small>');
+home.querySelector('.top').prepend(title);
+const shop=add('button','pmShop','<i>🛒</i><span><b>Shop</b><small>Icons · Frames · Fonts &amp; more</small></span><em>Explore ›</em>');
+shop.type='button';shop.onclick=()=>{const p=document.getElementById('coinPill');if(p)p.click()};
+const nav=add('nav','pmNav',[['home','🏠','Home'],['leaderboard','🏆','Leaderboard'],['ranks','🎖️','Ranks'],['profile','👤','Profile']].map(x=>'<button type="button" data-go="'+x[0]+'"><i>'+x[1]+'</i>'+x[2]+'</button>').join(''));
+nav.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.go==='home')return;const t=document.querySelector('#drawer [data-page="'+b.dataset.go+'"]');if(t)t.click()};
+home.append(shop,nav);
+const gift=add('button','pmGift','🎁');gift.type='button';gift.setAttribute('aria-label','Daily rewards');gift.onclick=()=>B.classList.toggle('gifts');B.append(gift);
+const sync=()=>{B.classList.toggle('pmh',!home.hidden);if(home.hidden)B.classList.remove('gifts');gift.hidden=!document.querySelector('#dcCard,#skCard')};
+new MutationObserver(sync).observe(home,{attributes:true,childList:true,attributeFilter:['hidden']});sync();
+})();
+</script>
 </body>
 </html>
