@@ -877,7 +877,7 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.6 · Menu Locks</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.8 · Redeem Limit</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1463,7 +1463,7 @@ async function redeem(code){
     for(let i=0;i<14;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:99999;left:50%;top:55%;font-size:26px;pointer-events:none';document.body.append(c);
       c.animate([{transform:'translate(0,0)'},{transform:'translate('+(Math.random()*220-110)+'px,'+(Math.random()*120-60)+'px)',offset:.35},{transform:'translate(35vw,-48vh) scale(.5)'}],{duration:900+i*40,easing:'ease-in'}).onfinish=()=>c.remove()}});
 }
-const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
+const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Out of limit. Enter 100 to 1,000,000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
 async function redeemOpen(){if(lockShow('redeem'))return;
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
@@ -1505,6 +1505,7 @@ function rdPop(){$('rdpop')?.remove();const w=document.createElement('div');w.id
 let rdBusy=false;
 async function makeCode(v){
   if(!(v>=100)){toast('Minimum 100 coins');return}
+  if(v>1000000){toast('Out of limit. Maximum is 1,000,000 coins');return}
   if(rdBusy)return;rdBusy=true;const p=rdPop();p.show('⏳ Please wait','Creating your code…');let r=null;
   try{r=await coinCall('get')&&await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'pgen',amt:v})}catch(e){}rdBusy=false;
   if(!r||!r.ok){p.show('Could not create code',codeErr(r),'OK',p.close);return}
@@ -2090,7 +2091,7 @@ async function confirmRestore(){
   if(!r||!r.ok){closeRestore();return bkErr(r?restoreError(r):NONET)}
   const ta=$('bkText'),ib=$('bkId');if(ta)ta.value='';if(ib)ib.value='';closeRestore();
   if(r.rel){page('backup');return newStep1(d.k,r.rel)}
-  applyRestore(d);page('backup');welcomeBack()}
+  if(r.h)d.h=r.h;applyRestore(d);page('backup');welcomeBack()}
 let rkBusy=false;
 async function keyRestore(key,id){
   if(rkBusy)return;rkBusy=true;const wb=waitBox('Bringing all your data'),btn=$('bkRestore');if(btn)btn.disabled=true;
@@ -2110,6 +2111,9 @@ const XP='puzzleMaster_xfer';
 const xp=()=>{try{return JSON.parse(localStorage.getItem(XP))}catch{return null}};
 const xpSet=v=>{try{v?localStorage.setItem(XP,JSON.stringify(v)):localStorage.removeItem(XP)}catch{}};
 function applyRestore(d){
+  if(d.u!==data.uid){ // another profile: take only that account's data, never mix in this phone's
+    for(const id in data.g)data.g[id]={done:0,stars:{}};
+    data.hint=Object.assign({left:3,resetAt:0},d.h||{});data.adm=0;data.fix=null}
   for(const id in data.g){const [dn,x]=d.g[id],p=data.g[id];p.done=Math.min(TOTAL,Math.max(p.done,dn));for(let l=1;l<=dn;l++){const v=+x[l-1];if(v>(p.stars[l]|0))p.stars[l]=v}} // only ever adds, never removes
   data.uid=d.u;data.name=d.n;data.nameAt=d.a||0;
   if(d.i>(data.bkAt||0))data.bkAt=d.i;data.bkCode='';data.bkK='';data.bkF='';
