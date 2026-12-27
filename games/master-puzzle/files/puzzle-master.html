@@ -1288,7 +1288,7 @@ function dcCard(){let b=$('dcCard');const off=(dcCfg.dcoff||'').trim().toLowerCa
   b.textContent=won?'🎁 Challenge complete! Tap to collect reward':"📅 Today's Challenge: "+GAMES[c.gid].title+' · Level '+c.l+' · Win a bonus hint'+(coinInfo?' + '+coinInfo.daily+' coins':'');
   b.onclick=()=>{if(won)return dcCollect(c);if(window.pmLocked&&window.pmLocked(GAMES[c.gid].title))return;pmDc=c;gid=c.gid;play(c.l)}}
 window.pmAddHint=n=>{data.hint.left+=n;save()};
-window.pmDaily=(day,cfg)=>{dcDay=day|0;dcCfg=cfg||{};dcCard()};
+window.pmDaily=(day,cfg)=>{dcDay=day|0;dcCfg=cfg||{};dcCard();try{localStorage.setItem('pm_dcc',JSON.stringify([dcDay,dcCfg]))}catch(e){}};
 function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCounted.add(wk);adSt.w++;saveAdSt()}
   const rem=Math.max(0,Math.ceil((end-Date.now())/1000)),stars=rem>=10?3:rem>=7?2:1; // stars by time left: 10s+ = 3, 7-9s = 2, less = 1
   done=true;stop();track('level_complete',{game_id:gid,level:level,stars:stars});
@@ -2523,6 +2523,19 @@ document.addEventListener('visibilitychange',saveRun);
 })();
 history.replaceState({id:0},'');
 if(data.name)home();else show('start');
+try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p=document.createElement('button');p.id='coinPill';p.type='button';p.dataset.v=+v;p.textContent='🪙 '+fmtC(+v)+'  🛒';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p)}}catch(e){}
+(function(){
+  const main=document.querySelector('main');
+  function place(){const p=$('coinPill');if(!p)return;
+    const t=[...document.querySelectorAll('#home>.top,#page>.top,#levels>.top')].find(x=>x.getClientRects().length);
+    p.classList.toggle('float',!!t);if(!t)return;
+    p.classList.toggle('right',t.parentNode.id==='page');
+    const r=(t.querySelector('.sound')||t.firstElementChild).getBoundingClientRect(),y=(r.top-main.getBoundingClientRect().top+(r.height-38)/2)+'px';if(p.style.top!==y)p.style.top=y}
+  new MutationObserver(place).observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+  addEventListener('resize',place);
+  try{const c=JSON.parse(localStorage.getItem('pm_dcc'));if(c&&window.pmDaily)window.pmDaily(c[0],c[1])}catch(e){}
+  place();try{coinSync()}catch(e){}
+})();
 })();
 </script>
 <!-- Fit to iframe / landscape screens (layout only) -->
@@ -3112,18 +3125,35 @@ nav button:is([data-page],.mitem){border-radius:12px!important;width:100%}
 nav button.mitem i{display:flex;align-items:center;justify-content:center;font-size:1.3rem}
 .bkp .bkcard,.bkp .bkcard.rst,.bkp .pid,.bklk,.bkp input,.bkp textarea,.bkp .btn{border-radius:10px!important}
 .pfid{margin:6px 0 0;font-size:.85rem;color:#cbd5ff;overflow-wrap:anywhere}.pfid b{color:#22d3ee}
-#coinPill{align-self:center!important;margin:0 auto 6px!important;min-height:38px!important;height:38px;padding:4px 12px!important;font-size:.85rem!important;position:relative;z-index:3}
-main:has(>#coinPill) :is(#home,#page,#levels)>.top{margin-top:-44px!important;pointer-events:none;align-items:center}
-#home>.top,#page>.top,#levels>.top{display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:10px}
-:is(#home,#page,#levels)>.top>*{pointer-events:auto}
-#home>.top #menuBtn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:1.4rem!important}
+main{position:relative}
+html body #coinPill.float{position:absolute!important;margin:0!important;left:50%;transform:translateX(-50%);z-index:3;height:38px;min-height:38px!important;padding:4px 12px!important;font-size:.85rem!important;white-space:nowrap}
+html body #coinPill.float.right{left:auto;right:12px;transform:none}
+html body main #home#home>.top{display:grid!important;grid-template-columns:40px 1fr 40px;row-gap:10px;align-items:center;margin:8px 0 12px!important;min-height:96px}
+#home#home>.top #menuBtn{grid-area:1/1;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:1.4rem!important}
+#home#home>.top .sound{grid-area:1/3}
+#home#home>.top #instBtn{grid-area:3/3}
+#home#home>.top .who{grid-area:2/1/3/4;max-width:100%!important;width:100%;margin:0!important}
+#page>.top,#levels>.top{margin-top:8px!important;min-height:40px}
 .top .sound{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:1rem!important}
 #home>.top .who{order:5;flex:1 0 100%!important;max-width:100%!important;margin:0!important}
 .top .goHome{height:38px!important;min-height:38px!important;min-width:76px!important;padding:0 14px!important;border-radius:12px!important;border:1px solid #ffffff55!important;background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;font-weight:800}
 #page #pTitle{margin:4px 0 8px}
 </style>
-<script>
-try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p=document.createElement('button');p.id='coinPill';p.type='button';p.dataset.v=+v;p.textContent='🪙 '+fmtC(+v)+'  🛒';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p)}}catch(e){}
-</script>
+
+
+<style>
+/* More pages: no coins, compact square sections */
+html body main:has(>#page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])):not([hidden])) #coinPill{display:none!important}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) #pBody{gap:10px!important}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) .dhero{margin:0;padding:16px;border-radius:12px;border:1px solid #7c6cf0;background:linear-gradient(135deg,#2a1a7a,#14115a);text-align:center}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) .dhero svg{width:34px;height:34px}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) :is(.sec,.panel){margin:0;padding:14px;border-radius:12px;border:1px solid #4f46b8;background:#17145a;box-shadow:none}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) .sec{display:flex;gap:12px;align-items:flex-start;text-align:left}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) .sec .num{flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;background:#ffce3c;color:#1f1300}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) :is(.sec,.panel) h3{margin:2px 0 6px;font-size:1rem;color:#fff}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) :is(.sec,.panel,.dhero) p{margin:0 0 6px;font-size:.9rem;line-height:1.55;color:#d9d7ff}
+html body #page:has(>:is(#pTitle[data-kind=about],#pTitle[data-kind=contact],#pTitle[data-kind=terms],#pTitle[data-kind=privacy],#pTitle[data-kind=disclaimer])) :is(input,textarea,select){width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #7c6cf0;background:#1b1868;color:#fff}
+</style>
+<style>html body #home#home>.top #menuBtn,html body #home#home>.top .sound{margin:0!important;align-self:center!important;position:static!important;transform:none!important}</style>
 </body>
 </html>
