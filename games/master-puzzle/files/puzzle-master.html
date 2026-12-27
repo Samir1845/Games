@@ -173,10 +173,10 @@ a.contact{color:#fff;text-decoration:none}.premium{position:relative}.pclose{pos
 .mhead .avatar{width:56px;height:56px}.mwho{flex:1;min-width:0;display:flex;flex-direction:column}.mwho b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwho small{color:var(--gold);font-weight:700}
 #menuX{height:44px;min-width:44px;padding:0;font-size:1.2rem;background:linear-gradient(135deg,#ef4444,#f97316);box-shadow:0 4px 14px #ef444488}
 .msec{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#aab0ff;margin:12px 6px 2px}
-nav button[data-page]{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff14;transition:background .15s,transform .1s}
-nav button[data-page]:active{transform:scale(.97);background:#ffffff28}
-nav button[data-page] i{font-style:normal;width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:1.3rem;background:var(--c);box-shadow:0 4px 10px #0005}
-nav button[data-page] span{display:flex;flex-direction:column;font-weight:700}nav button[data-page] small{font-weight:400;font-size:.75rem;color:var(--mute)}
+nav button:is([data-page],.mitem){display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff14;transition:background .15s,transform .1s}
+nav button:is([data-page],.mitem):active{transform:scale(.97);background:#ffffff28}
+nav button:is([data-page],.mitem) i{font-style:normal;width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:1.3rem;background:var(--c);box-shadow:0 4px 10px #0005}
+nav button:is([data-page],.mitem) span{display:flex;flex-direction:column;font-weight:700}nav button:is([data-page],.mitem) small{font-weight:400;font-size:.75rem;color:var(--mute)}
 .mfoot{margin-top:auto;text-align:center;font-size:.75rem;color:var(--mute);padding:10px}
 .small:disabled{opacity:.5}#chTabs .small{background:linear-gradient(90deg,#6366f1,#a855f7)}#chTabs .small.hint{background:linear-gradient(90deg,#ffb100,#ffd23f)}
 
@@ -188,8 +188,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;m
 main{position:relative;z-index:1}
 .sound{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#6366f1 60%,#a855f7);box-shadow:0 6px 18px #6366f166,inset 0 1px 0 #fff6}
 .sound svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0005)}
-nav button[data-page] i{background:var(--c);box-shadow:0 4px 12px #0006,inset 0 1px 0 #ffffff66}
-nav button[data-page] i svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button:is([data-page],.mitem) i{background:var(--c);box-shadow:0 4px 12px #0006,inset 0 1px 0 #ffffff66}
+nav button:is([data-page],.mitem) i svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #menuX{height:42px;min-width:0;padding:0 14px 0 10px;display:flex;align-items:center;gap:4px;font-weight:800;font-size:.9rem;background:linear-gradient(135deg,#ffffff26,#ffffff0d);border:1px solid #ffd23f99;color:var(--gold);box-shadow:0 4px 14px #0005}
 #menuX svg,.closeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .closeBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:linear-gradient(90deg,#ffb100,#ffd23f);color:#2a1700;font-weight:800;box-shadow:0 8px 22px #ffb10066,inset 0 1px 0 #fff9}
@@ -299,11 +299,11 @@ nav button[data-page="profile"] i{box-shadow:0 0 0 2px #fecaca66,0 6px 18px #ef4
 /* Compact premium side menu: narrower panel while keeping labels readable */
 #drawer nav{width:min(360px,54vw)!important;min-width:240px!important;padding-left:12px!important;padding-right:12px!important}
 #drawer .mbrand{padding:10px 8px!important}
-#drawer nav button[data-page]{gap:9px!important;padding:9px 9px!important;min-height:66px!important}
-#drawer nav button[data-page] i{width:44px!important;height:44px!important;border-radius:13px!important;font-size:1.35rem!important}
-#drawer nav button[data-page] i svg{width:25px!important;height:25px!important}
-#drawer nav button[data-page] span{font-size:1rem!important;min-width:0}
-#drawer nav button[data-page] small{font-size:.72rem!important;line-height:1.2;overflow-wrap:anywhere}
+#drawer nav button:is([data-page],.mitem){gap:9px!important;padding:9px 9px!important;min-height:66px!important}
+#drawer nav button:is([data-page],.mitem) i{width:44px!important;height:44px!important;border-radius:13px!important;font-size:1.35rem!important}
+#drawer nav button:is([data-page],.mitem) i svg{width:25px!important;height:25px!important}
+#drawer nav button:is([data-page],.mitem) span{font-size:1rem!important;min-width:0}
+#drawer nav button:is([data-page],.mitem) small{font-size:.72rem!important;line-height:1.2;overflow-wrap:anywhere}
 #drawer nav button.menu-leaderboard{min-height:72px!important}
 #drawer nav button.menu-leaderboard i{width:48px!important;height:48px!important}
 @media(max-width:420px){#drawer nav{width:min(300px,72vw)!important;min-width:230px!important}}
@@ -481,11 +481,11 @@ button.icon.goHome:active,#drawer #menuX:active{transform:scale(.94)}
 #drawer .mbrand-crown{display:block;color:#ffcf3f;font-size:1.7rem;line-height:1;text-shadow:0 0 14px #ff9f1c}
 #drawer .mhead{padding:12px;border:1px solid #b65cffaa;border-radius:20px;background:linear-gradient(110deg,#321078,#1c0a59);box-shadow:0 5px 18px #05001c88}
 #drawer .msec{font-size:.78rem;font-weight:900;color:#e0a7ff;letter-spacing:.16em;margin:13px 6px 2px}
-#drawer nav button[data-page]{position:relative;min-height:76px;padding:12px 14px;gap:14px;border:1px solid #a83dff;border-radius:19px;background:linear-gradient(110deg,#4b0ca3,#28106d 70%,#42118a);box-shadow:inset 0 1px 0 #fff4,0 7px 15px #08001c88,0 0 12px #a855f733}
-#drawer nav button[data-page] i{width:54px;height:54px;border-radius:17px;font-size:1.65rem;box-shadow:0 5px 13px #0008,inset 0 1px 0 #ffffff70}
-#drawer nav button[data-page] i svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#drawer nav button[data-page] span{font-size:1.08rem;line-height:1.15}
-#drawer nav button[data-page] small{margin-top:4px;font-size:.83rem;color:#e5d7ff}
+#drawer nav button:is([data-page],.mitem){position:relative;min-height:76px;padding:12px 14px;gap:14px;border:1px solid #a83dff;border-radius:19px;background:linear-gradient(110deg,#4b0ca3,#28106d 70%,#42118a);box-shadow:inset 0 1px 0 #fff4,0 7px 15px #08001c88,0 0 12px #a855f733}
+#drawer nav button:is([data-page],.mitem) i{width:54px;height:54px;border-radius:17px;font-size:1.65rem;box-shadow:0 5px 13px #0008,inset 0 1px 0 #ffffff70}
+#drawer nav button:is([data-page],.mitem) i svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#drawer nav button:is([data-page],.mitem) span{font-size:1.08rem;line-height:1.15}
+#drawer nav button:is([data-page],.mitem) small{margin-top:4px;font-size:.83rem;color:#e5d7ff}
 #drawer nav button.menu-leaderboard{min-height:84px;border:2px solid #ffce3c;background:linear-gradient(110deg,#5c2600,#a64a00 50%,#4a1d00);box-shadow:0 0 8px #ffb000,0 0 22px #ff9d0066,inset 0 1px 0 #fff9}
 #drawer nav button.menu-leaderboard i{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,#ffe66d,#f59e0b 55%,#b45309);box-shadow:0 0 15px #ffc40099,inset 0 1px 0 #fff}
 #drawer nav button.menu-leaderboard span{color:#ffe56a;font-size:1.18rem}
@@ -493,7 +493,7 @@ button.icon.goHome:active,#drawer #menuX:active{transform:scale(.94)}
 #drawer nav button .menu-arrow{margin-left:auto;font-size:2.3rem;line-height:1;color:#ffd43b;text-shadow:0 0 10px #ffb000}
 #drawer nav button[data-page="ranks"]{border-color:#f7b942;background:linear-gradient(110deg,#38206f,#2c125f 65%,#5b267e)}
 #drawer nav button[data-page="ranks"] i{box-shadow:0 0 14px #ffbd3e88,inset 0 1px 0 #fff8}
-@media(max-height:720px){#drawer nav{gap:7px;padding-top:12px}#drawer nav button[data-page]{min-height:64px;padding:8px 11px}#drawer nav button[data-page] i{width:46px;height:46px}#drawer .mbrand{padding:8px;margin-bottom:5px}#drawer .mbrand-crown{font-size:1.3rem}}
+@media(max-height:720px){#drawer nav{gap:7px;padding-top:12px}#drawer nav button:is([data-page],.mitem){min-height:64px;padding:8px 11px}#drawer nav button:is([data-page],.mitem) i{width:46px;height:46px}#drawer .mbrand{padding:8px;margin-bottom:5px}#drawer .mbrand-crown{font-size:1.3rem}}
 </style>
 
 <style id="menu-player-header-refine">
@@ -868,8 +868,9 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <p class="msec">Play</p>
   <button data-page="home"><i style="--c:linear-gradient(135deg,#fbbf24,#f97316)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i><span>Home<small>Pick a game</small></span></button>
   <button data-page="leaderboard" class="menu-leaderboard"><i style="--c:linear-gradient(135deg,#ffe66d,#f59e0b 55%,#b45309)"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></i><span>Leaderboard<small>🏆 Check Top Players</small></span></button>
-  <button data-page="profile"><i style="--c:linear-gradient(135deg,#fda4af,#ef4444 55%,#991b1b)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></i><span>Profile<small>Your player details and progress</small></span></button>
   <button data-page="ranks"><i style="--c:linear-gradient(135deg,#facc15,#f97316 55%,#7c2d12)"><svg viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 13H5L3 7z"/><path d="M6 22h12"/></svg></i><span>Ranks<small>11 game ranks + 5 global ranks</small></span></button>
+  <p class="msec">My account</p>
+  <button data-page="profile"><i style="--c:linear-gradient(135deg,#fda4af,#ef4444 55%,#991b1b)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></i><span>Profile<small>Your player details and progress</small></span></button>
   <button data-page="backup" class="menu-backup"><i style="--c:linear-gradient(135deg,#34d399,#0ea5e9 60%,#4338ca)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 16V9M9 12l3-3 3 3"/></svg></i><span>Backup<small>🔐 Save or restore progress</small></span></button>
   <p class="msec">More</p>
   <button data-page="about"><i style="--c:linear-gradient(135deg,#fde047,#eab308)"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i><span>About Us<small>Who made this game</small></span></button>
@@ -1400,7 +1401,7 @@ function coinPaint(){
   if(!coinInfo)return;
   let p=$('coinPill');
   if(!p){p=document.createElement('button');p.id='coinPill';p.type='button';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p);p.dataset.v=coinInfo.bal}
-  const from=+p.dataset.v||0,to=coinInfo.bal+coinPend;p.dataset.v=to;
+  const from=+p.dataset.v||0,to=coinInfo.bal+coinPend;p.dataset.v=to;try{localStorage.setItem('pm_coin',to)}catch(e){}
   if(to>from){const f=document.createElement('div');f.className='coinFly';f.textContent='+'+(to-from)+' 🪙';document.body.append(f);setTimeout(()=>f.remove(),1500)}
   const t0=performance.now();(function step(){if(+p.dataset.v!==to)return;const k=Math.min(1,(performance.now()-t0)/900);p.textContent='🪙 '+fmtC(from+(to-from)*k)+'  🛒';if(k<1)requestAnimationFrame(step)})();
   let h=$('coinPrem');if(!h){h=document.createElement('button');h.id='coinPrem';h.type='button';h.className='sbuy';h.onclick=coinBuy;$('rewardBtn').before(h)}
@@ -1444,7 +1445,7 @@ const SHOP={icon:ICONS,font:FONTS,frame:FRAMES};
 let storeTab='mine',mineTab='all';
 const hasWear=()=>{try{return !!localStorage.getItem('pm_wear')}catch(e){return false}};
 function putWear(x){if(x&&!hasWear()){try{localStorage.setItem('pm_wear',JSON.stringify(x))}catch(e){}wear()}}
-function shopReload(){try{localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend');localStorage.removeItem('pm_prseen')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
+function shopReload(){try{localStorage.removeItem('pm_coin');localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend');localStorage.removeItem('pm_prseen')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
 const worn=()=>{try{return JSON.parse(localStorage.getItem('pm_wear'))||{}}catch(e){return{}}};
 const basePrice=(t,i)=>{
   if(t==='icon'&&i>=87)return 100000+10000*(i-87);if(t==='font'&&i>=45)return 40000+3000*(i-45);if(t==='frame'&&i>=65)return 80000+8000*(i-65);
@@ -1599,7 +1600,7 @@ function itemTap(t,i,has){
 if(navigator.share){const o=navigator.share.bind(navigator);try{navigator.share=d=>o(d).then(v=>{coinCall('share');return v})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#shareSheet button,#shareSheet a');if(b&&!/close|✕|×/i.test(b.id+b.textContent+(b.getAttribute('aria-label')||'')))setTimeout(()=>coinCall('share'),1500)},true);
 window.pmReady=1;wear();
-{const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='sbuy';b.textContent='🛍️ My Store';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('icon')};n.after(b);const q=b.cloneNode();q.textContent='🎟️ Redeem Codes';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
+{const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='mitem';b.innerHTML='<i style="--c:linear-gradient(135deg,#fde047,#f97316)">🛍️</i><span>My Store<small>Icons, fonts and frames</small></span>';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('icon')};const h=document.createElement('p');h.className='msec';h.textContent='Shop';document.querySelector('#drawer [data-page=about]').previousElementSibling.before(h);h.after(b);const q=b.cloneNode();q.innerHTML='<i style="--c:linear-gradient(135deg,#f472b6,#7c3aed)">🎟️</i><span>Redeem Codes<small>Make or use a code</small></span>';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
 
 /* ---------- daily hints (shared by all games) ---------- */
 const now=()=>{const r=Date.now();let sn=data.seen||0;if(sn>r+2*DAY)sn=r; // clock was once set far ahead: heal it so hints and other timers never stay stuck
@@ -1969,6 +1970,7 @@ function serverDown(){
   b.onclick=()=>{b.disabled=true;b.textContent='Please wait…';checkAdminControl()};c.append(b)}
 function hideAccessScreen(){if(accessOverlay)accessOverlay.style.display='none'}
 function freshAfterRemoval(){
+  try{localStorage.removeItem('pm_coin')}catch{}
   data.name='';data.uid=newUid();data.nameAt=0;data.adm=0;data.fix=null;data.g={bulb:{done:0,stars:{}},water:{done:0,stars:{}},word:{done:0,stars:{}}};data.hint={left:3,resetAt:0};data.bkAt=0;data.bkCode='';data.bkK='';data.bkF='';data.bkU=0;data.rel='';data.used=[];save();synced='';lbLastPayload='';
   try{localStorage.removeItem('pm_wear')}catch{}
   setTimeout(()=>location.reload(),100); // open on the start screen
@@ -2104,8 +2106,7 @@ let rkBusy=false;
 const rsUntil=()=>{let t=0;try{t=+localStorage.getItem('pm_rs')||0}catch{}return Math.max(t,data.srvR||0)};
 function rsLock(){ // closed restore card: lock icon, only an admin R key can be entered
   const c=document.querySelector('.bkcard.rst'),u=rsUntil();if(!c||u<=Date.now())return;
-  c.innerHTML='<div class="bklk"><i>🔒</i><div><b>Restore locked</b><span>Opens on '+fmtDT(u)+'</span></div></div><input id="rkId" placeholder="Player ID" aria-label="Player ID" autocomplete="off"><input id="rkKey" placeholder="Secret key" aria-label="Secret key" autocomplete="off"><button class="btn" id="bkRestore">🔓 Unlock</button><p class="err" id="bkErr" role="alert" hidden></p>';
-  $('bkRestore').onclick=()=>{const k=$('rkKey').value.trim();if(!/^RK/i.test(k))return bkErr('This key is not correct.');keyRestore(k,$('rkId').value)}}
+  c.innerHTML='<h2 class="bkt">♻️ Restore</h2><div class="bklk"><i>🔒</i><div><b>Restore locked</b><span>Opens on '+fmtDT(u)+'</span></div></div>'}
 function rsShut(r){ // server closed restore: remember it and show the lock
   if(!r||!/^(blocked|restore_blocked)$/.test(r.error)||!(r.until>Date.now()))return false;
   if(r.error==='restore_blocked'){data.srvR=r.until;save()}else{try{localStorage.setItem('pm_rs',r.until)}catch{}}rsLock();return true}
@@ -2277,11 +2278,11 @@ const backupPanel=()=>{
     :locked?`<div class="bkst"><b>Next backup code: ${fmtDate(until)}</b>A code for this month already exists, so a new one cannot be created until then.</div>`
     :nameLocked()?`<div class="bkst"><b>&#128274; Backup closed until ${fmtDate(nameUntil())}</b>You changed your name on ${fmtDate(data.nameAt)}. Backup and restore stay closed for 2 months after a name change.</div>`
     :`<div class="bkst"><b>Ready to create</b>You can create 1 backup code every 30 days. The month starts when you create it.</div>`;
-  return `<div class="panel bkp"><section class="bkcard"><h2 class="bkt">💾 Backup</h2><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${shut||has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${shut?'🔒 Backup locked':has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div></section><section class="bkcard rst"><h2 class="bkt">♻️ Restore</h2><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Paste the Transfer code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Paste Transfer code (TC-…)" aria-label="Transfer code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Generate acceptance code</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</section><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div></div>`};
+  return `<div class="panel bkp"><section class="bkcard"><h2 class="bkt">💾 Backup</h2><div class="pid"><small>Your Player ID (you need it to restore)</small><b>${idOf(data.uid)}</b><button class="btn" id="pidCopy">Copy ID</button></div>${status}<div class="sharebar" style="margin-top:12px"><button class="btn" id="bkCopy"${shut?' style="display:none"':''}${shut||has&&(data.bkCopied||now()>data.bkAt+bkLife())?' disabled':''}>${shut?'🔒 Backup locked':has?(now()>data.bkAt+bkLife()?'Code expired':data.bkCopied?'Code already copied (one time only)':'Copy backup code'):locked?'Next code on '+fmtDate(until):nameLocked()?'Backup opens '+fmtDate(nameUntil()):'Create backup code'}</button></div></section><section class="bkcard rst"><h2 class="bkt">♻️ Restore</h2><h4 class="bkh">Restore on a new device</h4><p class="bkn">Enter your Player ID and your code.${nameLocked()?' <b>Restore is closed until '+fmtDate(nameUntil())+' (name changed).</b>':''}</p><input id="bkId" placeholder="Your Player ID" aria-label="Player ID" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><textarea id="bkText" rows="3" placeholder="Paste your backup code here" aria-label="Backup code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="btn" id="bkRestore">Restore</button><p class="err" id="bkErr" role="alert" hidden></p>${data.bkK&&data.bkM!=='self'?`<h4 class="bkh">Finish transfer (old device only)</h4><p class="bkn">Already restored your code on a new device? Paste the Transfer code shown there. This device will go back to zero levels and start fresh from the entry screen.</p><input id="xfIn" placeholder="Paste Transfer code (TC-…)" aria-label="Transfer code" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="20"><button class="btn" id="xfGo">Generate acceptance code</button><p class="err" id="xfErr" role="alert" hidden></p>`:''}</section><div class="bkinfo"><h3>&#128274; Backup your progress</h3><p>Your progress is saved on this phone only. A backup code brings it back.</p>${dangerBox}${howBox}</div></div>`};
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
-    return `<div class="pframe"><span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2></div>`+
+    return `<div class="pframe"><span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2><p class="pfid">Player ID: <b>${idOf(data.uid)}</b></p></div>`+
     `<div class="panel"><h3>Player progress</h3><p>${starSvg(1,16)} ${tot} total stars · ${all.reduce((n,x)=>n+x.p.done,0)} levels completed across all games</p></div>`+
     `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button></div>`+
     all.map(({g,p,s},idx)=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="profile-game-rank pgr-${idx}"><div class="pgr-head"><div><h3>${g.title}</h3><span class="pgr-rank" style="--rank-color:${r[2]}">${r[0]}</span></div><div class="pgr-emblem" style="--rank-color:${r[2]}"><svg viewBox="0 0 100 100">${badge(ri)}</svg></div></div><div class="pgr-stat">${p.done>=TOTAL?'All levels complete':'Current level: '+(p.done+1)+' · Chapter '+chOf(Math.min(p.done+1,TOTAL))}</div><div class="pgr-stat">Completed: <b>${p.done} / ${TOTAL}</b></div><div class="pgr-stars">${starSvg(1,19)} <b>${s}</b> stars</div><div class="pgr-track"><i style="width:${p.done/TOTAL*100}%"></i></div><div class="pgr-foot"><span>INDIVIDUAL RANK</span><b>${p.done}/500</b></div></div>`}).join('')+
@@ -2985,13 +2986,13 @@ html body .lb-row .lb-stars{font-size:.85rem}
 #restoreModal #rsOk{color:#2a1600!important;background:linear-gradient(180deg,#ffe066,#ffab00)!important;box-shadow:0 5px 0 #a86500,0 8px 22px #ffb30055!important;margin:6px 0 14px!important}
 </style>
 <style>
-#drawer nav button[data-page]:not(.sel){border:1px solid #a83dff!important;background:linear-gradient(110deg,#4b0ca3,#2a1175)!important;box-shadow:0 7px 15px #08001c88!important}
-#drawer nav button[data-page].sel{border:3px solid #2ff5c8!important;background:linear-gradient(110deg,#047857,#0e7490 60%,#1d4ed8)!important;box-shadow:0 0 18px #2ff5c8aa,inset 0 1px 0 #fff5!important}
-#drawer nav button[data-page].sel::after{content:"\2713";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2ff5c8;color:#04241c;font:900 14px system-ui}
+#drawer nav button:is([data-page],.mitem):not(.sel){border:1px solid #a83dff!important;background:linear-gradient(110deg,#4b0ca3,#2a1175)!important;box-shadow:0 7px 15px #08001c88!important}
+#drawer nav button:is([data-page],.mitem).sel{border:3px solid #2ff5c8!important;background:linear-gradient(110deg,#047857,#0e7490 60%,#1d4ed8)!important;box-shadow:0 0 18px #2ff5c8aa,inset 0 1px 0 #fff5!important}
+#drawer nav button:is([data-page],.mitem).sel::after{content:"\2713";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2ff5c8;color:#04241c;font:900 14px system-ui}
 </style>
 <script>
 (function(){var d=document.getElementById('drawer'),home=document.getElementById('home'),cur='home';
-function paint(){if(home&&!home.hidden)cur='home';d.querySelectorAll('nav button[data-page]').forEach(function(b){var on=b.getAttribute('data-page')===cur;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function paint(){if(home&&!home.hidden)cur='home';d.querySelectorAll('nav button:is([data-page],.mitem)').forEach(function(b){var on=b.getAttribute('data-page')===cur;b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-page]');if(b)cur=b.getAttribute('data-page')},true);
 new MutationObserver(paint).observe(d,{attributes:true,attributeFilter:['class']});paint()})();
 </script>
@@ -3105,5 +3106,24 @@ setInterval(tick,5000)})();
 #modeModal .card,#saveModal .card{margin:auto;max-width:320px;padding:18px 16px;gap:8px;border:2px solid transparent;border-radius:20px;text-align:center;background:linear-gradient(#15126a,#0d0b45) padding-box,linear-gradient(135deg,#22d3ee,#a855f7,#ec4899) border-box;box-shadow:0 0 30px #7c3aed88;color:#fff}
 #saveModal #svCode{background:linear-gradient(90deg,#f000b8,#ff5d8f);color:#fff}
 </style>
+<style>
+nav .msec{margin:12px 0 4px!important;padding:6px 10px;border-radius:8px;background:#ffffff14;border-left:4px solid #ffce3c}
+nav button:is([data-page],.mitem){border-radius:12px!important;width:100%}
+nav button.mitem i{display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.bkp .bkcard,.bkp .bkcard.rst,.bkp .pid,.bklk,.bkp input,.bkp textarea,.bkp .btn{border-radius:10px!important}
+.pfid{margin:6px 0 0;font-size:.85rem;color:#cbd5ff;overflow-wrap:anywhere}.pfid b{color:#22d3ee}
+#coinPill{align-self:center!important;margin:0 auto 6px!important;min-height:38px!important;height:38px;padding:4px 12px!important;font-size:.85rem!important;position:relative;z-index:3}
+main:has(>#coinPill) :is(#home,#page,#levels)>.top{margin-top:-44px!important;pointer-events:none;align-items:center}
+#home>.top,#page>.top,#levels>.top{display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:10px}
+:is(#home,#page,#levels)>.top>*{pointer-events:auto}
+#home>.top #menuBtn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:1.4rem!important}
+.top .sound{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;font-size:1rem!important}
+#home>.top .who{order:5;flex:1 0 100%!important;max-width:100%!important;margin:0!important}
+.top .goHome{height:38px!important;min-height:38px!important;min-width:76px!important;padding:0 14px!important;border-radius:12px!important;border:1px solid #ffffff55!important;background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;font-weight:800}
+#page #pTitle{margin:4px 0 8px}
+</style>
+<script>
+try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p=document.createElement('button');p.id='coinPill';p.type='button';p.dataset.v=+v;p.textContent='🪙 '+fmtC(+v)+'  🛒';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p)}}catch(e){}
+</script>
 </body>
 </html>
