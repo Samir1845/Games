@@ -2214,7 +2214,7 @@ ICONS.push(...LB_AVATARS,...LB_PLAYER_LOGOS);
 .forEach(([a,b,d])=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs><radialGradient id="b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".5" stop-color="#ffc933"/><stop offset="1" stop-color="#b86e00"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#b)"/><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g)" stroke-width="5"/><g transform="translate(11 11) scale(.78)"><path d="${d}" fill="url(#g)" stroke="#5a3300" stroke-width="1.5"/></g></svg>`;
   ICONS.push('data:image/svg+xml,'+encodeURIComponent(s).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16)))});
 document.head.insertAdjacentHTML('beforeend','<style>img.lb-avatar,img.lb-player-logo{object-fit:cover!important;object-position:center;aspect-ratio:1;padding:0!important;border-radius:50%!important;box-sizing:border-box}.lb-avatar,.lb-player-logo,.avatar.av{box-sizing:border-box;aspect-ratio:1;overflow:hidden;border-radius:50%!important;padding:0!important;flex:none}.lbl.lb-avatar{font-size:2.6rem}.lbl.lb-player-logo{font-size:1.8rem}.lbl{background:radial-gradient(circle at 35% 28%,#8b5cf6,#2e1065 75%)}.avatar.av::after{aspect-ratio:1;max-width:100%}.lbr{animation:lbr 1.6s linear infinite}@keyframes lbr{50%{filter:brightness(1.35) saturate(1.5)}}.lbg,.lb-award-name.lbg{background:linear-gradient(100deg,#ffd700,#fff8c4,#ffae00,#ffd700)!important;background-size:200% auto!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;animation:lbg 2.4s linear infinite}@keyframes lbg{to{background-position:200% center}}</style>');
-const ring=c=>`box-shadow:0 0 0 2px #fff9,0 0 0 4px ${c},0 0 18px 4px ${c}!important`;
+function ring(c){return `box-shadow:0 0 0 2px #fff9,0 0 0 4px ${c},0 0 18px 4px ${c}!important`}
 function isImg(v){return String(v).startsWith('data:')}
 function firstLetter(n){return(Array.from(String(n||'P').trim())[0]||'P').toUpperCase().replace(/['\\<>&"]/g,'')}
 function lbAv(cls,x){const l=x.wear||{},v=ICONS[l.icon],f=FRAMES[l.frame],st=f?`border:3px solid ${f[1]}!important;${ring(f[1])}`:'';
@@ -2724,7 +2724,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v100', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v101', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
