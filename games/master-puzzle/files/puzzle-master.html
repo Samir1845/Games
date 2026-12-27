@@ -877,7 +877,7 @@ main:has(>#coinPill) #home .top .who{max-width:calc(100% - 70px)}
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.2 · Faster Start</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.0.4 · Lock Center</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1465,7 +1465,7 @@ async function redeem(code){
 }
 const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Enter 100 to 100000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
-async function redeemOpen(){
+async function redeemOpen(){if(lockShow('redeem'))return;
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
   window.rdLoading=true;redeemDraw();
   do{try{await coinCall('get')}catch(e){}if(!coinInfo)await new Promise(k=>setTimeout(k,2500))}while(!coinInfo&&data.name&&data.uid&&$('redeem'));
@@ -1532,7 +1532,7 @@ async function storeLoad(){ // keep trying while the shop is open
   finally{storeLoading=false}
   if($('store'))storeDraw();
 }
-function storeOpen(tab){
+function storeOpen(tab){if(lockShow('shop'))return;
   if(lvPend)syncLeaderboard();
   storeTab=tab;let s=$('store');
   if(!s){s=document.createElement('div');s.id='store';document.body.append(s)}
@@ -1930,6 +1930,28 @@ async function syncPlayer(){ // saves Player ID + name on the server; the server
   const uid=data.uid,was=data.name,r=await api('/bk/player',{uid,dk:dkey(),name:was,nameAt:data.nameAt||0,sync:true});
   if(!r||data.uid!==uid)return;if(r.error==='blocked'){accessBlocked=true;accessScreen('Account blocked',r.reason||'Your access has been restricted by the administrator.');return}if(r.error==='deleted'){freshAfterRemoval();return}synced=uid;
   if(r.ok&&data.uid===uid&&data.name===was&&(r.name!==was||r.nameAt>(data.nameAt||0))){data.name=r.name;data.nameAt=r.nameAt;save();names()}}
+const LKT={game:['noGame','Game Locked','The game is closed for now. Please come back later.'],new:['noNew','New Players Locked','New players cannot join right now. Please try again later.'],
+  backup:['noBackup','Backup Locked','Backup and restore are locked right now.'],redeem:['noRedeem','Redeem Locked','Redeem is locked right now.'],shop:['noShop','Shop Locked','The shop is locked right now.']};
+let pmLk=[];try{pmLk=JSON.parse(localStorage.getItem('pm_lk'))||[]}catch{}
+const isLk=k=>pmLk.includes(LKT[k][0])||(k==='backup'&&pmLk.includes('noRestore'));
+function lockShow(k,full){
+  if(!isLk(k))return false;
+  let o=document.getElementById('pmLock');if(o&&o.dataset.k===k)return true;if(o)o.remove();
+  o=document.createElement('div');o.id='pmLock';o.dataset.k=k;o.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#09051b;display:flex;align-items:center;justify-content:center;padding:22px;touch-action:none';
+  o.innerHTML='<div style="width:100%;max-width:330px;text-align:center;padding:30px 22px;border-radius:26px;background:#211448;border:1px solid #ffffff33;color:#fff"><div style="font-size:3rem">🔒</div><h2 style="margin:10px 0">'+LKT[k][1]+'</h2><p>'+LKT[k][2]+'</p></div>';
+  if(!full){const b=document.createElement('button');b.textContent='Back';b.style.cssText='margin-top:14px;width:100%;border:0;border-radius:99px;padding:12px;font-weight:800;background:#ffce3c;color:#2a1000';b.onclick=()=>o.remove();o.firstChild.append(b)}
+  document.body.append(o);return true}
+const lkOf=b=>b.dataset.page==='backup'?'backup':/redeem/i.test(b.textContent)?'redeem':/\b(shop|store)\b/i.test(b.textContent)?'shop':'';
+function lockPaint(){
+  for(const [k,s] of [['shop','#store'],['redeem','#redeem'],['backup','.bkp']]){const p=document.querySelector(s);
+    if(p&&p.getClientRects().length&&isLk(k)){if(k==='backup')home();else p.remove();lockShow(k)}}
+  document.querySelectorAll('button').forEach(b=>{if(b.closest('#pmLock'))return;const k=lkOf(b);b.classList.toggle('pmLk',!!k&&isLk(k))});
+  const o=document.getElementById('pmLock'),full=isLk('game')?'game':!data.name&&isLk('new')?'new':'';
+  if(full){if(!o&&!$('game').hidden&&!done){clearInterval(timer);timer=0;pausedAt=pausedAt||Date.now()}lockShow(full,true)}
+  else if(o&&(!isLk(o.dataset.k)||o.dataset.k==='game'||o.dataset.k==='new')){o.remove();resume()}}
+document.head.insertAdjacentHTML('beforeend','<style>.pmLk::after{content:"🔒 Locked";margin-left:6px;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;background:#c81e3a;color:#fff}</style>');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#pmLock'))return;const k=lkOf(b);if(k&&lockShow(k)){e.preventDefault();e.stopImmediatePropagation()}},true);
+setInterval(lockPaint,500);
 let accessBlocked=false,accessCheckBusy=false,accessOverlay=null,accessChecked=false;
 function accessScreen(title,detail,checking=false){
   if(!accessOverlay){accessOverlay=document.createElement('div');accessOverlay.id='pmAccessGate';accessOverlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(90% 45% at 100% 0,#3b1a8f,transparent),#09051b;display:flex;align-items:center;justify-content:center;padding:22px;color:#f7f3ff;font:16px/1.5 system-ui;text-align:center';document.body.append(accessOverlay)}
@@ -1960,6 +1982,7 @@ async function checkAdminControl(){
   try{
     const at=Date.now(),uid=data.uid,r=await api('/bk/ping',{uid,dk:dkey()});
     if(data.uid!==uid)return true; // restored while waiting: ignore the old player's answer
+    if(r&&r.lk){pmLk=r.lk;try{localStorage.setItem('pm_lk',JSON.stringify(pmLk))}catch{}}
     if(!r){if(!accessChecked){serverDown();return false}hideAccessScreen();return true}
     if(r.error==='blocked'){accessBlocked=true;accessChecked=true;accessScreen('Account blocked',r.reason||'Your access to Puzzle Master has been restricted by the administrator.');return false}
     if(r.error==='transfer'){accessBlocked=false;accessChecked=true;hideAccessScreen();return true}
@@ -1972,7 +1995,8 @@ setTimeout(()=>checkAdminControl(),0);
 addEventListener('online',()=>checkAdminControl());
 setInterval(()=>{if(!accessChecked&&!document.hidden)checkAdminControl()},20000); // no answer yet: keep trying quietly
 setInterval(()=>{if(!document.hidden)checkAdminControl()},900000);
-let lastSeen=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSeen>60000){lastSeen=Date.now();checkAdminControl()}});
+let lastSeen=Date.now();document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')&&Date.now()-lastSeen>60000){lastSeen=Date.now();checkAdminControl()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSeen>60000){lastSeen=Date.now();checkAdminControl()}});
 setTimeout(syncPlayer,4000);setInterval(()=>{if(!document.hidden)syncPlayer()},300000);
 const bkFp=()=>{ // fingerprint of everything a code holds: name + levels + stars. If it changes, the code is rebuilt.
   const g=[];for(const id in data.g){const p=data.g[id];let x='';for(let l=1;l<=p.done;l++)x+=Math.min(3,Math.max(0,p.stars[l]|0));g.push(p.done+':'+x)}
