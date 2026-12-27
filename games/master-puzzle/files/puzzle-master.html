@@ -1260,7 +1260,13 @@ function dcPick(){
   let x=(dcDay*2654435761)>>>0;x=(x^(x>>>15))>>>0; // a different game and level each day, same for everyone
   return{gid:ids[dcDay%3],l:5+x%56,day:dcDay,key:dcDay+':0'};
 }
-function dcWin(){const c=pmDc;dcSet('pm_dcwin',c.key);pmDc=null;home();dcCard();dcCollect(c)}
+function dcWin(){const c=pmDc;dcSet('pm_dcwin',c.key);pmDc=null;
+  // last move -> 0.9 s to see the solved board -> congratulations for 3 s -> reward box
+  const hold=document.createElement('div');hold.style.cssText='position:fixed;inset:0;z-index:998';document.body.append(hold);
+  setTimeout(()=>{hold.style.cssText+=';display:grid;place-items:center;padding:24px;background:#0b0620e6';
+    hold.innerHTML='<div role="status" style="text-align:center;color:#fff;padding:28px 22px;border-radius:26px;background:#2a1760;border:3px solid #ffce3c;width:min(320px,100%)"><div style="font-size:64px">🎉</div><h2 style="margin:8px 0;color:#ffce3c">Congratulations!</h2><p style="margin:0">Challenge level complete</p></div>';
+    [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
+    setTimeout(()=>{hold.remove();home();dcCard();dcCollect(c)},3000)},900)}
 function dcCollect(c){
   rewardBox('🏆 Challenge complete!',async()=>{
     if(lvPend)await syncLeaderboard();
@@ -2754,7 +2760,7 @@ body::before{content:""!important;position:fixed!important;inset:0!important;z-i
    Never reads, rewrites, or clears localStorage / IndexedDB / player save data. */
 (function(){
   'use strict';
-  var CURRENT='pm-v103', manifestUrl='puzzle-update.json';
+  var CURRENT='pm-v104', manifestUrl='puzzle-update.json';
   /* App version is automatic: pm-v14 = PM-1.0.0.1, pm-v15 = PM-1.0.0.2 ... */
   function appName(v){return 'PM-1.0.0.'+(+v.slice(4)-13);}
   var foot=document.querySelector('.mfoot small');if(foot)foot.textContent=appName(CURRENT);
