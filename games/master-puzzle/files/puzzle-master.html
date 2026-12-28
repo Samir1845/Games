@@ -1234,7 +1234,7 @@ function home(){
   for(const [id,g] of Object.entries(GAMES)){
     const n=data.g[id].done,b=document.createElement('button');
     b.className='game-card';b.style.background=g.bg;
-    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span class="game-card-copy"><b>${g.title}</b><small class="game-tag">${g.tag}</small><small class="game-rankline">${n} of ${TOTAL} levels done · Rank: <strong style="color:${RANKS[rankOf(n)][2]}">${RANKS[rankOf(n)][0]}</strong></small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div><em class="play">Play</em></span><svg class="rk" style="--rc:${RANKS[rankOf(n)][2]}" viewBox="0 0 100 100">${badge(rankOf(n))}</svg>`;
+    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span class="game-card-copy"><b>${g.title}</b><small class="game-tag">${g.tag}</small><small class="game-rankline">${n} of ${TOTAL} levels done</small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div><em class="play">Play</em></span><span class="rkcol" style="--rc:${RANKS[rankOf(n)][2]}"><span class="rkbox"><svg class="rk" viewBox="0 0 100 100">${badge(rankOf(n))}</svg></span><b class="rkname">${RANKS[rankOf(n)][0]}</b></span>`;
     b.dataset.g=g.title;if(g.title==='Word Swipe')b.querySelector('.lit').innerHTML=[['W',6,6,'#e8557a'],['O',52,6,'#f0a232'],['R',6,52,'#2fae6e'],['D',52,52,'#2f8fd8']].map(([c,x,y,f])=>`<rect x="${x}" y="${y}" width="42" height="42" rx="9" fill="${f}"/><text x="${x+21}" y="${y+31}" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">${c}</text>`).join('');
     b.onclick=()=>levels(id);box.appendChild(b);
   }
@@ -1658,13 +1658,15 @@ function wear(){
   const txt=(v===undefined?letterOf(name):img?'':v).replace(/[\\']/g,'\\$&');
   let css=`html body .avatar.av{container-type:size;display:grid!important;place-items:center;overflow:hidden}html body .avatar.av svg{display:none!important}`+
     `html body .avatar.av::after{content:'${txt}';display:block;text-align:center;white-space:nowrap;color:#fff;font:900 24px/1.1 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";font-size:58cqmin${img?`;width:100%;height:100%;border-radius:50%;background:url("${img}") center/cover`:''}}`;
-  if(w.font!=null&&FONTS[w.font]){loadFont(w.font);css+=`html body .pname,html body .myname,html body #drawer .mhead .mwho b,html body .rduo .rchip em,html body .pgr-rank,html body .wb2-name,html body .launch b{font-family:'${FONTS[w.font]}',system-ui!important}.pname[data-sub]::after{font-family:system-ui,sans-serif}`}
+  if(w.font!=null&&FONTS[w.font]){loadFont(w.font);css+=`html body .pname,html body .myname,html body #drawer .mhead .mwho b,html body .rduo .rchip em,html body .pgr-rank,html body #home .rkname,html body .wb2-name,html body .launch b{font-family:'${FONTS[w.font]}',system-ui!important}.pname[data-sub]::after{font-family:system-ui,sans-serif}`}
   const f=frameOf(w.frame);
   css+=`:root{--fa:${f?f[1]:'#a855f7'};--fb:${f?f[3]||f[1]:'#38bdf8'}}`;
   if(f)css+=`html body #home .top .who,html body #drawer .mhead,html body #pBody .pframe{${ringCss(f,'#24124f')}}`+
     (artOf(f)===null?`html body .avatar.av{${ringCss(f,'#1b1046')};border-width:3px!important}`:`html body .avatar.av{position:relative;overflow:visible!important;border:0!important;box-shadow:none!important}html body .avatar.av::before{content:'';position:absolute;inset:-24%;z-index:2;pointer-events:none;background:url(${PMART.f[artOf(f)]}) center/contain no-repeat}html body main #home#home>.top .who::before{display:none}html body #home .top .who{padding-left:18px!important;column-gap:18px!important}`)+
     `html body .rduo .rchip,html body .pgr-rank{${ringCss(f,'#1d0f45')};border-width:2px!important;border-radius:99px!important}`+
-    `html body .pgr-emblem,html body .rankline>svg{${glowCss(f)}}`;
+    `html body .pgr-emblem,html body .rankline>svg{${glowCss(f)}}`+
+    (artOf(f)===null?`html body #home #cards .game-card .rkbox{${ringCss(f,'#1b1046')};border-width:3px!important}`:`html body #home #cards .game-card .rkbox{border:0!important;box-shadow:none!important;background:#1b1046!important}html body #home #cards .game-card .rkbox::after{content:'';position:absolute;inset:-20%;pointer-events:none;background:url(${PMART.f[artOf(f)]}) center/contain no-repeat}`)+
+    `html body #home #cards .game-card .rkname{${ringCss(f,'#1d0f45')};border-width:2px!important}`;
   $('wearCss').textContent=css;fitSoon();
 }
 let storeLoading=false;
@@ -3406,10 +3408,16 @@ html body main #home#home .game-card .play::after{content:'  ›';white-space:pr
 </style>
 <style id="pm-v-smooth">
 /* premium rank frame + bigger rank names */
-#home #cards .game-card>svg.rk{position:absolute!important;top:10px;right:10px;width:64px!important;height:64px!important;flex:none!important;box-sizing:border-box;padding:6px!important;border-radius:20px!important;border:2px solid #ffe7a3!important;background:radial-gradient(circle at 30% 20%,#ffffff55,transparent 45%),linear-gradient(145deg,color-mix(in srgb,var(--rc,#ffd75e) 45%,#2a145c),#140a38)!important;box-shadow:0 0 0 3px #7a4a0c88,0 0 16px var(--rc,#ffd75e),0 6px 14px #0007,inset 0 1px 0 #fff8;filter:none!important}
-#home #cards .game-card-copy{max-width:100%!important}
-#home #cards .game-card-copy>b,#home #cards .game-card .game-tag{padding-right:66px!important}
-#home #cards .game-card .game-rankline strong{display:inline-block;font-size:.98rem;padding:2px 12px;margin-left:2px;border-radius:99px;background:#12082fcc;border:1.5px solid currentColor;text-shadow:none;box-shadow:0 2px 8px #0006,inset 0 1px 0 #ffffff30}
+#home #cards .game-card{gap:9px!important;padding-right:10px!important}
+#home #cards .game-card>svg.lit{width:54px!important;height:54px!important}
+#home #cards .game-card-copy{max-width:none!important;flex:1;min-width:0}
+#home #cards .game-card-copy>b{padding:0!important;font-size:clamp(1.18rem,5.7vw,1.5rem)!important;line-height:1.2;white-space:nowrap}
+#home #cards .game-card .game-tag{padding:0!important;font-size:.8rem!important}
+#home #cards .rkcol{position:relative;z-index:1;flex:0 0 72px;display:flex;flex-direction:column;align-items:center;gap:13px}
+#home #cards .rkbox{position:relative;width:58px;height:58px;box-sizing:border-box;display:grid;place-items:center;border-radius:50%;border:3px solid #ffe7a3;background:#1b1046;box-shadow:0 0 14px var(--rc),0 5px 12px #0007}
+#home #cards .game-card .rkbox>svg.rk{width:42px!important;height:42px!important;flex:none!important;padding:0!important;margin:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+#home #cards .rkname{max-width:100%;box-sizing:border-box;padding:4px 9px;border-radius:99px;border:2px solid var(--rc);background:#1d0f45;color:#fff;font-size:.84rem;line-height:1.15;text-align:center;box-shadow:0 3px 8px #0006}
+#home #cards .game-card .play{min-width:104px;text-align:center}
 #home .who .rchip i{width:34px!important;height:34px!important}
 #home .who .rchip em{font-size:.98rem!important;letter-spacing:.3px}
 /* Power Connect: slightly bigger, height-capped so buttons stay visible */
