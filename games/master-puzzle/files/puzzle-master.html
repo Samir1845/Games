@@ -1992,25 +1992,31 @@ function waterHint(){
 let WS;
 const wsXY=p=>[40+p%5*70,40+Math.floor(p/5)*70];
 function wsNear([x,y],a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<28}
-function wsMake(l){const r=rand(l*7919+13),want=7+Math.round(6*(l-1)/499),used=[],P=[],all=[];
-  for(let y=0;y<7;y++)for(let x=0;x<6;x++)all.push([45+x*54,130+y*62]);
-  const free=p=>used.every(u=>Math.hypot(p[0]-u[0],p[1]-u[1])>45);
-  for(let a=0;a<4000&&P.length<want;a++){const A=all[Math.floor(r()*42)],B=all[Math.floor(r()*42)],L=Math.hypot(B[0]-A[0],B[1]-A[1]);
-    if(L<100||L>300||!free(A)||!free(B))continue;const pts=[A,B],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
-    if(L>180&&r()<.4&&free(M))pts.splice(1,0,M);
-    used.push(...pts);P.push({all:pts,s:pts.slice(),off:false})}
-  const n=l<=100?4:3,spare=[...Array(n)].map((_,k)=>[180+(k-(n-1)/2)*70,55]);
-  return{P,spare,park:[],sel:null,holes:spare.concat(used)}}
+function wsMake(l){const r=rand(l*7919+13),want=9+Math.round(9*(l-1)/499);
+  const pt=(x,y)=>[45+x*54,120+y*56],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])>45;let best=[];
+  /* mirrored lattice layouts; keep the densest of several tries */
+  for(let t=0;t<12&&best.length<want;t++){const P=[],used=[],free=p=>used.every(u=>far(p,u));
+    for(let a=0;a<2500&&P.length<want;a++){const x1=Math.floor(r()*6),y1=Math.floor(r()*8),x2=Math.floor(r()*6),y2=Math.floor(r()*8);
+      const A=pt(x1,y1),B=pt(x2,y2),L=Math.hypot(B[0]-A[0],B[1]-A[1]),diag=x1!==x2&&y1!==y2;
+      if(L<100||L>240||!free(A)||!free(B)||(!diag&&r()<.65))continue;
+      const C=pt(5-x1,y1),D=pt(5-x2,y2),self=(x1+x2===5&&y1===y2);
+      if(self||P.length===want-1){used.push(A,B);P.push({all:[A,B],s:[A,B],off:false});continue}
+      if(![C,D].every(p=>free(p)&&far(p,A)&&far(p,B)))continue;
+      used.push(A,B,C,D);P.push({all:[A,B],s:[A,B],off:false},{all:[C,D],s:[C,D],off:false})}
+    if(P.length>best.length)best=P}
+  /* exactly 2 open holes on every level; every plank has 2 screws, so top-to-bottom always solves it */
+  const spare=[[145,55],[215,55]];
+  return{P:best,spare,park:[],sel:null,holes:spare,ghosts:[],swing:{}}}
 function wsEnds(q){const A=q.all[0],B=q.all[q.all.length-1];if(q.s.length!==1)return[A,B];
   const p=q.s[0],d=v=>Math.hypot(v[0]-p[0],v[1]-p[1]),long=Math.max(d(A),d(B)),short=Math.min(d(A),d(B));return[[p[0],p[1]-short],[p[0],p[1]+long]]}
 const wsSame=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
 const wsCover=(q,p)=>{const [A,B]=wsEnds(q);return wsNear(p,A,B)};
 const wsBlocked=(i,p)=>WS.P.some((q,j)=>j>i&&!q.off&&wsCover(q,p));
 const wsUsed=p=>WS.park.some(k=>wsSame(k.p,p))||WS.P.some(q=>q.s.some(v=>wsSame(v,p)));
-const wsFree=()=>WS.holes.filter(p=>!wsUsed(p)&&(WS.spare.includes(p)||!WS.P.some(q=>!q.off&&wsCover(q,p))));
+const wsFree=()=>WS.holes.filter(p=>!wsUsed(p));
 const wsScrew=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="2" cy="5" rx="19" ry="18" fill="#0006"/><circle r="18" fill="url(#wsm)" stroke="#5b4520" stroke-width="2"/><circle r="13" fill="none" stroke="#fff8" stroke-width="1.5"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#4a3412" stroke-width="6" stroke-linecap="round"/><path d="M-6-7L7 6M6-7L-7 6" stroke="#fff5" stroke-width="1.5" stroke-linecap="round"/></g>`;
-const WSC=[['#ff6b5e','#b81f1f'],['#4db8ff','#1459b3'],['#6fdc6a','#1f8a34'],['#ffd84d','#d98a00'],['#c58bff','#6b2fc0'],['#3fe0cf','#0a8478'],['#ffa04d','#c4510a'],['#ff85c2','#c02672']];
-const WSBG=[['#f3d39a','#c9924e'],['#cfe6f5','#7fa9c9'],['#d9c8f2','#9379bd'],['#8d93a8','#454b63'],['#f7df8c','#b8871f']];
+const WSC=[['#e9a15a','#b8662a'],['#c9752f','#8f4a17'],['#f0b45a','#c67f22'],['#b85a2c','#823413'],['#d9a066','#a46a34'],['#e0823c','#a9501a'],['#a8702f','#74481a'],['#f2c088','#c98d4d']];
+const WSBG=[['#f3d39a','#d9a862'],['#efd0a4','#c99a66'],['#f6dba8','#d4a055'],['#e8c394','#b98a58'],['#f7e0a1','#cfa04c']];
 const wsGrad=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 function wsPlank(q,i){const [[a,b],[c,d]]=wsEnds(q),L=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI,W=L+48,box=`x="-24" y="-21" width="${W}" height="42" rx="15"`;
   let h=`<g transform="translate(${a+3} ${b+8}) rotate(${ang})"><rect ${box} fill="#0005"/></g><g transform="translate(${a} ${b}) rotate(${ang})"><rect ${box} fill="url(#wsc${i%8})" stroke="#3a1d08" stroke-width="2.5"/>`;
@@ -2030,14 +2036,23 @@ function wsDraw(){const bg=WSBG[Math.floor((level-1)/100)%5],sel=WS.sel;
   $('board').innerHTML=h+'</svg>';
   $$('#board .wsc').forEach(g=>g.onclick=()=>wsPick(+g.dataset.i,+g.dataset.k));
   $$('#board .wsh').forEach(g=>g.onclick=()=>wsPut(WS.holes[+g.dataset.h]));
+  const svg=$('board').querySelector('.ws');WS.ghosts.forEach(g=>svg.appendChild(g));
+  for(const i in WS.swing)wsSwing(+i);
   $('mid').textContent=WS.P.filter(q=>!q.off).length;$('right').textContent=open.length}
+const WS_SWING=3200,WS_FALL=1900;
+/* damped pendulum: starts at the old angle, swings left and right, settles straight down */
+function wsSwing(i){const w=WS.swing[i],el=document.querySelector(`#board .wsp[data-i="${i}"]`),t=performance.now()-w.t0;
+  if(!el||!el.animate||t>=WS_SWING||WS.P[i].off){delete WS.swing[i];return}
+  const frames=[];for(let n=0;n<=48;n++){const u=n/48;frames.push({transform:`rotate(${(w.a*Math.cos(u*Math.PI*6)*Math.exp(-3.2*u)*(1-u*u)).toFixed(2)}deg)`})}
+  el.style.transformOrigin=`${w.p[0]}px ${w.p[1]}px`;el.animate(frames,{duration:WS_SWING,easing:'linear'}).currentTime=t}
 function wsAnim(from,to,fallen,hang){const svg=document.querySelector('#board .ws');if(!svg||!svg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const ghost=html=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=html;g.style.pointerEvents='none';svg.appendChild(g);return g};
-  if(fallen){const g=ghost(fallen);g.style.transformBox='fill-box';g.style.transformOrigin='center';g.animate([{transform:'none',opacity:1},{transform:`translate(${from[0]<180?50:-50}px,480px) rotate(${from[0]<180?70:-70}deg)`,opacity:.2}],{duration:800,easing:'cubic-bezier(.45,0,.9,.6)',fill:'forwards'}).onfinish=()=>g.remove()}
-  if(hang){const el=svg.querySelector(`.wsp[data-i="${hang.i}"]`);el.style.transformOrigin=`${hang.p[0]}px ${hang.p[1]}px`;
-    el.animate([hang.a,-hang.a*.45,hang.a*.2,-hang.a*.08,0].map(v=>({transform:`rotate(${v}deg)`})),{duration:1100,easing:'ease-in-out'})}
+  if(fallen){const g=document.createElementNS('http://www.w3.org/2000/svg','g'),d=from[0]<180?-1:1;g.innerHTML=fallen;g.style.pointerEvents='none';svg.appendChild(g);WS.ghosts.push(g);
+    g.style.transformBox='fill-box';g.style.transformOrigin='center';
+    g.animate([{transform:'none',opacity:1,offset:0},{transform:`translate(${d*6}px,14px) rotate(${d*6}deg)`,opacity:1,offset:.22},{transform:`translate(${d*24}px,150px) rotate(${d*24}deg)`,opacity:1,offset:.55},{transform:`translate(${d*55}px,620px) rotate(${d*65}deg)`,opacity:.3,offset:1}],
+      {duration:WS_FALL,easing:'cubic-bezier(.35,.1,.7,.7)',fill:'forwards'}).onfinish=()=>{g.remove();WS.ghosts=WS.ghosts.filter(x=>x!==g)}}
+  if(hang){WS.swing[hang.i]={a:hang.a,p:hang.p,t0:performance.now()};wsSwing(hang.i)}
   const real=[...svg.querySelectorAll('.wst')].find(e=>+e.dataset.h===WS.holes.indexOf(to));if(!real)return;
-  real.animate([{transform:`translate(${from[0]-to[0]}px,${from[1]-to[1]}px)`},{transform:`translate(${(from[0]-to[0])/2}px,${(from[1]-to[1])/2-55}px)`},{transform:'none'}],{duration:380,easing:'ease-in-out'})}
+  real.animate([{transform:`translate(${from[0]-to[0]}px,${from[1]-to[1]}px)`},{transform:`translate(${(from[0]-to[0])/2}px,${(from[1]-to[1])/2-55}px)`},{transform:'none'}],{duration:520,easing:'ease-in-out'})}
 function wsStart(){WS=wsMake(level);$('board').className='laser';$('board').onclick=null;
   $('midLabel').textContent='Planks';$('rightLabel').textContent='Free holes';left=laserTime(level);pausedAt=0;showTime();wsDraw()}
 function wsPick(i,k){tick();if(done)return;if(wsBlocked(i,WS.P[i].all[k])){beep(160,.2);toast('This screw is under a plank');return}
@@ -2048,10 +2063,14 @@ function wsPut(to){tick();if(done)return;if(!WS.sel){toast('Tap a screw first');
   else if(q.s.length===1){const p=q.s[0],o=q.all.reduce((a,b)=>Math.hypot(b[0]-p[0],b[1]-p[1])>Math.hypot(a[0]-p[0],a[1]-p[1])?b:a);
     let a=Math.atan2(o[1]-p[1],o[0]-p[0])*180/Math.PI-90;a=((a+540)%360)-180;hang={i,p,a}}
   wsDraw();wsAnim(from,to,fallen,hang);wsCheck()}
-function wsCheck(){if(WS.P.every(q=>q.off)){if(!done)win(3,`Solved in ${moves} moves`);return}
+function wsCheck(){if(WS.P.every(q=>q.off)){if(!done){done=true;stop();const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Solved in ${moves} moves`)}},900)}return}
   if(!done&&!wsFree().length){done=true;stop();beep(160,.4);toast('No empty hole left. Try again');const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden&&$('win').hidden)play(l,true)},1500)}}
-function wsHint(){const h=wsFree()[0];if(!h)return false;for(let i=WS.P.length-1;i>=0;i--){const q=WS.P[i];if(q.off)continue;
-    const p=q.s.find(v=>!wsBlocked(i,v));if(p){WS.sel={i,k:q.all.indexOf(p)};wsPut(h);return true}}return false}
+function wsHint(){const h=wsFree()[0];if(!h)return false;
+  const go=(i,p)=>{WS.sel={i,k:WS.P[i].all.indexOf(p)};wsPut(h);return true};
+  for(let i=WS.P.length-1;i>=0;i--){const q=WS.P[i];if(!q.off&&q.s.length===1&&!wsBlocked(i,q.s[0]))return go(i,q.s[0])}
+  if(wsFree().length<2)return false;
+  for(let i=WS.P.length-1;i>=0;i--){const q=WS.P[i];if(!q.off&&q.s.length===2&&q.s.every(v=>!wsBlocked(i,v)))return go(i,q.s[0])}
+  return false}
 
 const GAMES={
   bulb:{title:'Power Connect',tag:'Rotate wires and light every bulb',icon:BULB,bg:'linear-gradient(120deg,#d97706,#b4236a)',
