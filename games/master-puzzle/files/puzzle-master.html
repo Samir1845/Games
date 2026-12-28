@@ -1430,7 +1430,7 @@ function codeDrop(list){if($('drop'))return;const seen=(dcGet('pm_drops')||'').s
   add('h3','🎟️ '+d.amt+' coins redeem code');add('h2',d.code);add('p','Valid till '+new Date(d.until).toLocaleString('en-IN')+'. Redeem it on the Redeem Codes page.');
   add('button','Copy code',()=>copyText(d.code,'Code copied'));add('button','Redeem now',()=>{close();redeemOpen()});add('button','Close',close);document.body.append(w)}
 async function coinSync(){await coinCall('get')}
-let r7Skip='',r7Wait=0,r7Seen='';
+let r7Try=0,r7Skip='',r7Wait=0,r7Seen='';
 const r7Today=()=>new Date(Date.now()+198e5).toISOString().slice(0,10);
 // main screen only: false when the menu, a page or a popup is covering it
 function r7Clear(){const m=document.querySelector('main');return [[.5,.5],[.95,.5],[.05,.3],[.5,.08]].every(([x,y])=>{const e=document.elementFromPoint(innerWidth*x,innerHeight*y);return !e||m.contains(e)||e===document.body||e===document.documentElement})}
@@ -1446,7 +1446,9 @@ function r7Box(){const i=coinInfo;if(!i||!i.r7On||i.r7Done||$('r7box'))return;co
   const b=add('button','Claim reward');b.type='button';b.className='sbuy prem';b.onclick=async()=>{b.disabled=true;b.textContent='Please wait…';const r=await coinCall('r7');if(r&&r.ok&&r.r7Done){w.remove();r7Coins()}else{b.disabled=false;b.textContent='Try again'}};
   const l=add('button','Later');l.type='button';l.className='sbuy';l.style.cssText='background:none;box-shadow:none;border:2px solid #ffd23f;color:#ffd23f';l.onclick=()=>{r7Skip=day;w.remove()};document.body.append(w)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)coinCall('get')});
-setInterval(()=>{if(coinInfo&&coinInfo.r7On&&r7Seen!==r7Today()){r7Seen=r7Today();coinCall('get')}
+setInterval(()=>{// brand new player: register and fetch the reward right after the name is entered
+  if(!coinInfo&&data.name&&navigator.onLine&&Date.now()-r7Try>5000){r7Try=Date.now();syncLeaderboard()}
+  if(coinInfo&&coinInfo.r7On&&r7Seen!==r7Today()){r7Seen=r7Today();coinCall('get')}
   const i=coinInfo,h=$('home'),show=!!(i&&i.r7On&&!i.r7Done&&h&&!h.hidden&&!document.querySelector('.sask')&&r7Clear());let f=$('r7fab');
   if(!f){if(!show)return;f=document.createElement('button');f.id='r7fab';f.type='button';f.textContent='🎁';f.setAttribute('aria-label','Daily reward');f.style.cssText='position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#ffc933;font-size:28px;box-shadow:0 4px 14px #0008';f.onclick=()=>{r7Skip='';r7Box()};document.body.append(f)}
   f.hidden=!show;
