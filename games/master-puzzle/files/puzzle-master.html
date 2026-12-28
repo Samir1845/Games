@@ -2058,16 +2058,24 @@ const wsBlocked=(i,p)=>WS.P.some((q,j)=>j>i&&!q.off&&wsCover(q,p));
 const wsUsed=p=>WS.park.some(k=>wsSame(k.p,p))||WS.P.some(q=>q.s.some(v=>wsSame(v,p)));
 const wsFree=()=>WS.holes.filter(p=>!wsUsed(p)&&!WS.P.some(q=>!q.off&&wsCover(q,p)));
 const wsScrew=(x,y,up)=>`<g transform="translate(${x} ${y})"><ellipse cx="1" cy="4" rx="18" ry="17" fill="#0005"/><g class="wsb"${up?' transform="translate(0 -24)"':''}>${up?'<path d="M-8 6h16l-2 24-6 6-6-6z" fill="#9aa1a9" stroke="#596068" stroke-width="1.5"/><path d="M-9 15l18-4M-8 22l16-4M-7 29l13-3" stroke="#eef1f4" stroke-width="2.5"/>':''}<circle r="17" fill="url(#wsm)" stroke="#6d747c" stroke-width="2"/><g class="wsr"><path d="M-8 0H8M0-8V8" stroke="#646b73" stroke-width="5.5" stroke-linecap="round"/></g></g></g>`;
-const WSC=[['#e8b878','#b8753d'],['#f3d39a','#c18a50'],['#c98b55','#824b2b']];
+const WSC=[['#ff8797','#c92750'],['#ffd66b','#d87920'],['#bd91ff','#6838b9'],['#70dff0','#1676b9']];
 const WSBG=[['#eec488','#e3b271']];
 const wsGrad=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-function wsPlank(q,i){const [[a,b],[c,d]]=wsEnds(q),L=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI,D='M'+wsPoly(q.t,L).map(v=>v.map(n=>n.toFixed(1)).join(' ')).join('L')+'Z',g=`stroke-linejoin="round" stroke-width="7"`;
-  let h=`<g transform="translate(${a+4} ${b+9}) rotate(${ang})"><path d="${D}" fill="#0006" stroke="#0005" ${g}/></g><g transform="translate(${a} ${b}) rotate(${ang})"><path d="${D}" fill="#70401f" stroke="#70401f" stroke-width="9" stroke-linejoin="round"/><path d="${D}" fill="url(#wsc${i%3})" stroke="#8b572d" stroke-width="3" stroke-linejoin="round"/><path d="M0 -12H${L}" stroke="#fff8" stroke-width="5" stroke-linecap="round"/><path d="M18 2 C${L*.28} -4 ${L*.42} 8 ${L*.58} 1 S${L*.82} -4 ${L-18} 2 M22 10 C${L*.35} 5 ${L*.6} 14 ${L-24} 9 M24 -7 C${L*.4} -13 ${L*.65} -2 ${L-25} -8" fill="none" stroke="#75451f" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/><path d="M18 5 C${L*.3} 1 ${L*.6} 11 ${L-18} 5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><ellipse cx="${L*.62}" cy="0" rx="7" ry="3.5" fill="none" stroke="#75451f" stroke-opacity=".32" stroke-width="1.8"/></g>`;
+function wsPlank(q,i){
+  const [[a,b],[c,d]]=wsEnds(q),L=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI;
+  const pts=wsPoly(q.t,L),D='M'+pts.map(v=>v.map(n=>n.toFixed(1)).join(' ')).join('L')+'Z',ci=i%WSC.length;
+  const grain=`<path d="M12 -8 Q${L*.22} -13 ${L*.38} -7 T${L*.78} -8 M8 5 Q${L*.28} 1 ${L*.52} 6 T${L-8} 4 M${L*.18} 13 Q${L*.42} 9 ${L*.62} 13" fill="none" stroke="#6b351b" stroke-opacity=".22" stroke-width="2.2" stroke-linecap="round"/>`;
+  let h=`<g transform="translate(${a+4} ${b+8}) rotate(${ang})"><path d="${D}" fill="#071a32" opacity=".30" stroke="#071a32" stroke-width="10" stroke-linejoin="round"/></g>
+  <g transform="translate(${a} ${b}) rotate(${ang})" class="wswood"><path d="${D}" fill="#7a3d20" stroke="#633016" stroke-width="8" stroke-linejoin="round"/>
+  <path d="${D}" fill="url(#wsc${ci})" stroke="#fff4" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${D}" fill="none" stroke="#fff9" stroke-width="1.5" stroke-linejoin="round" transform="translate(0 -2)"/>
+  <clipPath id="wsclip${i}"><path d="${D}"/></clipPath><g clip-path="url(#wsclip${i})">${grain}<path d="M0 -15H${L}" stroke="#fff" stroke-opacity=".24" stroke-width="5"/><path d="M0 16H${L}" stroke="#6b351b" stroke-opacity=".2" stroke-width="4"/></g></g>`;
   if(!q.t&&i%2)q.s.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="23" fill="#e9c22f" stroke="#8d6d0c" stroke-width="2"/>`);
-  q.all.forEach(o=>{const on=q.s.includes(o);if(q.s.length===1&&!on)return;const [x,y]=o;h+=on?`<g class="wsc" data-i="${i}" data-k="${q.all.indexOf(o)}"><circle cx="${x}" cy="${y}" r="23" fill="transparent"/>${wsScrew(x,y)}</g>`:`<circle cx="${x}" cy="${y}" r="10" fill="#2c5784" stroke="#0004" stroke-width="2"/>`});
-  return`<g class="wsp" data-i="${i}">${h}</g>`}
+  q.all.forEach(o=>{const on=q.s.includes(o);if(q.s.length===1&&!on)return;const [x,y]=o;h+=on?`<g class="wsc" data-i="${i}" data-k="${q.all.indexOf(o)}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/> <circle cx="${x}" cy="${y}" r="18" fill="#9b572c" stroke="#f8d59a" stroke-width="3"/>${wsScrew(x,y)}</g>`:`<circle cx="${x}" cy="${y}" r="11" fill="#244b70" stroke="#d5a56a" stroke-width="3"/>`});
+  return`<g class="wsp" data-i="${i}">${h}</g>`
+}
 function wsDraw(){const bg=WSBG[Math.floor((level-1)/100)%5],sel=WS.sel;
-  let h=`<svg class="ws" viewBox="0 0 360 560"><defs>${WSC.map((c,i)=>wsGrad('wsc'+i,c[0],c[1])).join('')}${wsGrad('wsbg',bg[0],bg[1])}<radialGradient id="wsm" cx=".35" cy=".3" r=".8"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#d5dae0"/><stop offset="1" stop-color="#8b939c"/></radialGradient></defs><rect x="3" y="3" width="354" height="554" rx="18" fill="url(#wsbg)" stroke="#8a5a2b" stroke-width="5"/>`;
+  let h=`<svg class="ws" viewBox="0 0 360 560"><defs>${WSC.map((c,i)=>wsGrad('wsc'+i,c[0],c[1])).join('')}${wsGrad('wsbg',bg[0],bg[1])}<linearGradient id="wsblue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#167fc4"/><stop offset="1" stop-color="#092d67"/></linearGradient><radialGradient id="wsm" cx=".35" cy=".3" r=".8"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#d5dae0"/><stop offset="1" stop-color="#8b939c"/></radialGradient></defs><rect width="360" height="560" rx="20" fill="url(#wsblue)"/><rect x="4" y="4" width="352" height="552" rx="18" fill="url(#wsbg)" stroke="#9a632e" stroke-width="5"/><rect x="9" y="9" width="342" height="542" rx="14" fill="none" stroke="#fff8" stroke-width="2"/>`;
   for(let y=30;y<540;y+=34)h+=`<path d="M12 ${y}q90 ${y%3*5-6} 170 2t166-3" fill="none" stroke="#a86f35" stroke-opacity=".2" stroke-width="2"/>`;
   const hole=([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#2c5784" stroke="#8a5a2b" stroke-width="2.5"/>`;
   WS.holes.forEach(p=>h+=hole(p));
@@ -2087,10 +2095,10 @@ function wsDraw(){const bg=WSBG[Math.floor((level-1)/100)%5],sel=WS.sel;
   for(const i in WS.swing)wsSwing(+i);
   $('mid').textContent=WS.P.filter(q=>!q.off).length;$('right').textContent=open.length}
 const WS_SWING=3200,WS_FALL=1900;
-/* damped pendulum: starts at the old angle, swings left and right, settles straight down */
+/* Physics-inspired pendulum: the plank hangs from its last screw, swings, then settles. */
 function wsSwing(i){const w=WS.swing[i],el=document.querySelector(`#board .wsp[data-i="${i}"]`),t=performance.now()-w.t0;
   if(!el||!el.animate||t>=WS_SWING||WS.P[i].off){delete WS.swing[i];return}
-  const frames=[];for(let n=0;n<=48;n++){const u=n/48;frames.push({transform:`rotate(${(w.a*(w.stuck?Math.abs(Math.cos(u*Math.PI*5))*Math.exp(-4*u):Math.cos(u*Math.PI*6)*Math.exp(-3.2*u))*(1-u*u)).toFixed(2)}deg)`})}
+  const frames=[];for(let n=0;n<=64;n++){const u=n/64,decay=Math.exp(-3.05*u),wave=Math.cos(u*Math.PI*5.2)*decay,secondary=Math.sin(u*Math.PI*8)*Math.exp(-5*u)*.12;frames.push({transform:`rotate(${(w.a*(wave+secondary)*(1-u*.12)).toFixed(2)}deg)`})}
   el.style.transformOrigin=`${w.p[0]}px ${w.p[1]}px`;el.animate(frames,{duration:WS_SWING,easing:'linear'}).currentTime=t}
 function wsSpark(x,y){const svg=document.querySelector('#board .ws');if(!svg||!svg.animate)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.style.pointerEvents='none';
   g.innerHTML=`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#ffe680" stroke-width="4"/>`+`<circle cx="${x}" cy="${y}" r="3" fill="#fff3a0"/>`.repeat(16);svg.appendChild(g);WS.ghosts.push(g);
@@ -2099,8 +2107,8 @@ function wsSpark(x,y){const svg=document.querySelector('#board .ws');if(!svg||!s
 function wsAnim(from,to,fallen,hang){const svg=document.querySelector('#board .ws');if(!svg||!svg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(fallen){const g=document.createElementNS('http://www.w3.org/2000/svg','g'),d=from[0]<180?-1:1;g.innerHTML=fallen;g.style.pointerEvents='none';svg.appendChild(g);WS.ghosts.push(g);
     g.style.transformBox='fill-box';g.style.transformOrigin='center';
-    g.animate([{transform:'none',opacity:1,offset:0},{transform:`translate(${d*6}px,14px) rotate(${d*6}deg)`,opacity:1,offset:.22},{transform:`translate(${d*24}px,150px) rotate(${d*24}deg)`,opacity:1,offset:.48},{transform:`translate(${d*38}px,410px) rotate(${d*52}deg)`,opacity:1,offset:.78},{transform:`translate(${d*55}px,620px) rotate(${d*82}deg)`,opacity:0,offset:1}],
-      {duration:WS_FALL,easing:'cubic-bezier(.35,.1,.7,.7)',fill:'forwards'}).onfinish=()=>{g.remove();WS.ghosts=WS.ghosts.filter(x=>x!==g)}}
+    g.animate([{transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1,offset:0},{transform:`translate(${d*3}px,-5px) rotate(${d*-3}deg) scale(1.015)`,opacity:1,offset:.07},{transform:`translate(${d*9}px,18px) rotate(${d*9}deg) scale(1)`,opacity:1,offset:.18},{transform:`translate(${d*20}px,138px) rotate(${d*24}deg)`,opacity:1,offset:.48},{transform:`translate(${d*24}px,126px) rotate(${d*19}deg) scale(1.025,.97)`,opacity:1,offset:.57},{transform:`translate(${d*43}px,292px) rotate(${d*48}deg)`,opacity:.98,offset:.77},{transform:`translate(${d*66}px,650px) rotate(${d*84}deg)`,opacity:0,offset:1}],
+      {duration:WS_FALL+450,easing:'cubic-bezier(.18,.62,.34,1)',fill:'forwards'}).onfinish=()=>{g.remove();WS.ghosts=WS.ghosts.filter(x=>x!==g)}}
   if(hang){WS.swing[hang.i]={a:hang.a,p:hang.p,t0:performance.now()};wsSwing(hang.i)}
   const real=[...svg.querySelectorAll('.wst')].find(e=>+e.dataset.h===WS.holes.indexOf(to));if(!real)return;
   const dx=from[0]-to[0],dy=from[1]-to[1],body=real.querySelector('.wsb'),game=WS;real.firstElementChild.firstElementChild.nextElementSibling.animate([{transform:`translate(${dx}px,${dy-24}px)`},{transform:`translate(${dx/2}px,${dy/2-55}px)`,offset:.35},{transform:'translate(0,-24px)',offset:.7},{transform:'translate(0,0)'}],{duration:620,easing:'ease-in-out'});
@@ -2112,15 +2120,17 @@ function wsPick(i,k){tick();if(done)return;if(wsBlocked(i,WS.P[i].all[k])){beep(
   WS.sel={i,k};beep(560);wsDraw()}
 function wsPut(to){tick();if(done)return;if(!WS.sel){toast('Tap a screw first');return}
   if(WS.sel.n!==undefined){const m=WS.park[WS.sel.n],f=m.p;WS.sel=null;m.p=to;moves++;beep(480);wsFall();wsDraw();wsAnim(f,to,'',null);return wsCheck()}
-  const {i,k}=WS.sel,q=WS.P[i],from=q.all[k];WS.sel=null;let fallen='',hang=null;if(q.s.length===1)fallen=wsPlank({...q,s:q.s.slice()},i);q.s=q.s.filter(v=>v!==from);WS.park.push({p:to,i});moves++;beep(480);
-  if(!q.s.length){q.off=true;delete WS.swing[i];beep(720,.2);wsPraise()}
+  const {i,k}=WS.sel,q=WS.P[i],from=q.all[k];WS.sel=null;q.s=q.s.filter(v=>v!==from);WS.park.push({p:to,i});moves++;beep(480);let fallen='',hang=null;
+  if(!q.s.length){fallen=wsPlank({all:q.all,s:[from],a:q.a,t:q.t},i);q.off=true;delete WS.swing[i];beep(720,.2);wsPraise()}
   else q.a=wsAng(q,q.s[0]);
   wsFall();wsDraw();wsAnim(from,to,fallen,null);wsCheck()}
-function wsCheck(){if(WS.P.every(q=>q.off)){if(!done){done=true;stop();delete data.wsx;save();const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Solved in ${moves} moves`)}},900)}return}
+function wsCheck(){if(WS.P.every(q=>q.off)){if(!done){done=true;stop();delete data.wsx;save();wsSetTries(0);const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Solved in ${moves} moves`)}},900)}return}
   const movable=WS.park.length||WS.P.some((q,i)=>!q.off&&q.s.some(v=>!wsBlocked(i,v)));
   if(!done&&(!wsFree().length||!movable)){done=true;stop();beep(160,.4);const game=WS;
     setTimeout(()=>{if(WS===game&&gid==='word'&&!$('game').hidden)wsStuck()},5000)}}
-/* stuck popup: unlimited free retries; rewarded ad is optional for an extra hole */
+/* Unlimited free retries: rewarded ad is optional and only opens an extra hole. */
+const wsUsedTries=()=>0;
+const wsSetTries=n=>{};
 function wsStuck(){if($('wsAdBox'))return;const game=WS,l=level,m=document.createElement('div');m.id='wsAdBox';m.className='pm-welcome';m.style.alignItems='center';
   m.innerHTML=`<div role="dialog" aria-modal="true"><h2>&#128297; No space left!</h2><p>All holes are blocked. There is nowhere to put the screw.</p><button type="button" class="btn main" data-a="retry">Retry</button>${wsOpen()?'':'<button type="button" class="btn" data-a="hole">&#9654; Watch ad for 1 more hole</button>'}<button type="button" class="btn" data-a="exit">Back to levels</button></div>`;
   document.body.append(m);
@@ -3560,8 +3570,14 @@ button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){#win,#win *,#win *::after{animation:none!important}}
 </style>
 <style id="pm-laser">
-#board.laser{width:min(100%,max(240px,(100dvh - 250px)*.643),500px);margin-inline:auto}
-#board .ws{display:block;width:100%;height:auto;touch-action:manipulation}.wsc{cursor:pointer}
+#board.laser{width:min(100%,max(240px,(100dvh - 250px)*.643),500px);margin-inline:auto;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#1684c8 0%,#0a2d68 100%);box-shadow:0 12px 30px #001a3d66}
+#board .ws{display:block;width:100%;height:auto;touch-action:manipulation;filter:drop-shadow(0 4px 5px #001a3d55)}.wsc{cursor:pointer}
+#board .wsc:active{filter:brightness(1.14)}
+#board .wswood{filter:drop-shadow(0 3px 2px #55290b66)}
+#board .wswood path{vector-effect:non-scaling-stroke}
+#board .wsp{transform-box:fill-box;will-change:transform}
+#board .ws .wsc{cursor:pointer;filter:drop-shadow(0 2px 1px #5b351d88)}
+#board .ws .wsc:active{filter:brightness(1.18) drop-shadow(0 2px 1px #5b351d88)}
 </style>
 </body>
 </html>
