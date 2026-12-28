@@ -1429,9 +1429,9 @@ function popBox(title,text,buttons){const w=document.createElement('div');w.clas
 function buyPop(ok,title,text,cost,buttons){
   const w=popBox(title,text,buttons||[]),c=w.firstChild;w.classList.add('pr',ok?'ok':'no');
   const i=document.createElement('b');i.className='pri';i.textContent=ok?'✓':'🪙';c.prepend(i);
-  if(coinInfo){const d=document.createElement('div');d.className='prc';d.textContent='Your coins: 🪙 '+fmtC(coinInfo.bal)+(!ok&&cost>coinInfo.bal?' · Need '+fmtC(cost-coinInfo.bal)+' more':'');c.querySelector('h3').nextSibling?c.querySelector('p').after(d):c.append(d)}
+  if(coinInfo){const d=document.createElement('div');d.className='prc';d.textContent='Your coins: 🪙 '+fmtC(coinInfo.bal);c.querySelector('h3').nextSibling?c.querySelector('p').after(d):c.append(d)}
   const x=document.createElement('button');x.type='button';x.className='sbuy';x.textContent='Tap to close';x.onclick=()=>w.remove();c.append(x);return w}
-const lowPop=cost=>buyPop(false,'Not enough coins','This item costs '+fmtC(cost)+' coins.',cost);
+const lowPop=cost=>buyPop(false,'Not enough coins',"You don't have enough coins.",cost);
 async function coinBuy(){
   if(coinBusy)return;
   if(!coinInfo){toast('Please check your internet');return}
@@ -1930,7 +1930,7 @@ const COLORS=['#e6193c','#1976f2','#ffd600','#12a84a','#8e24aa','#ff7a00','#ff4f
 let tubes,first,hist,sel,fresh=null,lastHint=null;
 const colorCount=l=>Math.min(14,5+Math.floor((l-1)/12)+[0,1,2,0,2,1,3][(l-1)%7]); // varies level to level: 5, 6, 7, 8 colours early, up to 14 later
 const waterTime=levelTime;
-const laserTime=levelTime;
+const laserTime=l=>Math.min(600,180+Math.round((l-1)*1.4));
 const peek=t=>t[t.length-1];
 const run=t=>{let n=0;while(n<t.length&&t[t.length-1-n]===peek(t))n++;return n};
 const complete=t=>t.length===4&&run(t)===4;
@@ -2020,84 +2020,62 @@ function waterHint(){
 
 const UNLOCK_ICON='<svg viewBox="0 0 100 100" role="img" aria-label="Unlock It"><rect x="5" y="5" width="90" height="90" rx="14" fill="#4b1b0d" stroke="#e9b76e" stroke-width="5"/><rect x="13" y="13" width="25" height="35" rx="6" fill="#e6b56c"/><rect x="42" y="13" width="45" height="16" rx="5" fill="#d69a51"/><rect x="42" y="33" width="45" height="15" rx="5" fill="#d69a51"/><rect x="13" y="53" width="74" height="17" rx="6" fill="#ed4930" stroke="#ffb49c" stroke-width="2"/><path d="M78 78h14m-7-7 7 7-7 7" fill="none" stroke="#36e879" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ---------- game 3: Unlock It (keeps legacy id 'word' for saves, locks and backups) ---------- */
-let WS;
-const UB_N=6, UB_COLS=['#e8b96d','#d99a4f','#f2cf88','#c9823e','#edb96e','#b9793e','#e7c17d','#cf914a'];
-const ubClone=a=>a.map(q=>({...q}));
-const ubKey=a=>a.map(q=>`${q.id}:${q.x},${q.y}`).join('|');
-function ubInside(x,y,len,ori){return ori==='h'?x>=0&&x+len<=UB_N&&y>=0&&y<UB_N:y>=0&&y+len<=UB_N&&x>=0&&x<UB_N}
-function ubCells(q,x=q.x,y=q.y){return Array.from({length:q.len},(_,i)=>q.ori==='h'?[x+i,y]:[x,y+i])}
-function ubFree(P,q,x,y){const cells=ubCells(q,x,y);return ubInside(x,y,q.len,q.ori)&&P.every(o=>o.id===q.id||!ubCells(o).some(a=>cells.some(b=>a[0]===b[0]&&a[1]===b[1])))}
-function ubMoves(P,q){const out=[];for(const d of [-5,-4,-3,-2,-1,1,2,3,4,5]){const x=q.x+(q.ori==='h'?d:0),y=q.y+(q.ori==='v'?d:0);if(!ubInside(x,y,q.len,q.ori))continue;if(ubFree(P,q,x,y))out.push({id:q.id,from:q.ori==='h'?q.x:q.y,to:q.ori==='h'?x:y})}return out}
-function ubGenerate(l){
-  const r=rand(l*104729+73),goal=[{id:0,x:4,y:2,len:2,ori:'h',target:true}],P=goal.slice(),want=Math.min(18,12+Math.floor(l/80));
-  for(let tries=0;tries<1600&&P.length<want+1;tries++){
-    const ori=r()<.5?'h':'v',len=(l>80&&r()<.38)?3:2,x=Math.floor(r()*6),y=Math.floor(r()*6),q={id:P.length,x,y,len,ori};
-    if(ubInside(x,y,len,ori)&&ubFree(P,q,x,y))P.push(q);
-  }
-  const path=[],steps=160+Math.min(240,l*2);
-  for(let k=0;k<steps;k++){
-    const options=[];for(const q of P)for(const m of ubMoves(P,q))options.push(m);
-    if(!options.length)break;
-    const m=options[Math.floor(r()*options.length)],q=P.find(x=>x.id===m.id),from=q.ori==='h'?q.x:q.y;
-    path.push({id:q.id,from,to:m.to});if(q.ori==='h')q.x=m.to;else q.y=m.to;
-  }
-  // Never begin with the target already at the exit; all generated layouts remain reversible.
-  if(P[0].x===4){const q=P[0],back=ubMoves(P,q).find(m=>m.to<q.x);if(back){path.push({id:q.id,from:q.x,to:back.to});q.x=back.to}}
-  const solution=path.slice().reverse().map(m=>({id:m.id,from:m.to,to:m.from}));
-  return{P,initial:ubClone(P),solution,selected:null,history:[],moves:0};
-}
-function ubStart(){
-  WS=ubGenerate(level);$('board').className='unlock';$('board').onclick=null;
-  $('midLabel').textContent='Blocks';$('rightLabel').textContent='Moves';left=laserTime(level);pausedAt=0;showTime();ubDraw();
-}
-function ubDraw(){
-  if(!WS)return;
-  const colors=UB_COLS;
-  let h=`<svg class="ub" viewBox="0 0 600 600" role="img" aria-label="Unlock It sliding block puzzle"><defs>
-  <linearGradient id="ubwood" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".18" stop-color="#e9bb72"/><stop offset=".56" stop-color="#c9823d"/><stop offset="1" stop-color="#8d4b24"/></linearGradient>
-  <linearGradient id="ubred" x2="0" y2="1"><stop stop-color="#ff795d"/><stop offset=".2" stop-color="#ed442d"/><stop offset="1" stop-color="#a91f16"/></linearGradient>
-  <linearGradient id="ubgreen" x2="0" y2="1"><stop stop-color="#a7ffb8"/><stop offset=".4" stop-color="#27df70"/><stop offset="1" stop-color="#078b45"/></linearGradient>
-  <filter id="ubshadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs><rect x="8" y="8" width="584" height="584" rx="25" fill="#421707" stroke="#d69a50" stroke-width="9"/>`;
-  for(let y=0;y<6;y++)for(let x=0;x<6;x++)h+=`<rect x="${15+x*95}" y="${15+y*95}" width="95" height="95" fill="#541c0c" stroke="#8b3b1c" stroke-opacity=".65" stroke-width="2"/>`;
-  // Exit lane is always green and visibly points out of the board.
-  h+=`<rect x="585" y="205" width="15" height="95" rx="6" fill="url(#ubgreen)"/><path d="M578 225h17m-17 0 9-9m-9 9 9 9" stroke="#d9ffe4" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  for(const q of WS.P){
-    const x=15+q.x*95+5,y=15+q.y*95+5,w=(q.ori==='h'?q.len:1)*95-10,ht=(q.ori==='v'?q.len:1)*95-10,sel=WS.selected===q.id;
-    h+=`<g class="ub-block ${sel?'chosen':''}" data-id="${q.id}" filter="url(#ubshadow)" style="cursor:grab"><rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="17" fill="${q.target?'url(#ubred)':'url(#ubwood)'}" stroke="${sel?'#65ffb0':q.target?'#8f1e13':'#75401f'}" stroke-width="${sel?7:4}"/>`;
-    h+=`<path d="${q.ori==='h'?`M${x+12} ${y+17}h${w-24} M${x+12} ${y+ht-17}h${w-24}`:`M${x+17} ${y+12}v${ht-24} M${x+w-17} ${y+12}v${ht-24}`}" stroke="#fff" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>`;
-    h+=`<path d="${q.ori==='h'?`M${x+18} ${y+ht*.32}h${w-36}`:`M${x+w*.32} ${y+18}v${ht-36}`}" stroke="#6b351d" stroke-opacity=".13" stroke-width="3"/>`;
-    if(q.target)h+=`<text x="${x+w/2}" y="${y+ht/2+12}" text-anchor="middle" font-size="37" font-weight="1000" fill="#fff6d8" stroke="#a51c10" stroke-width="1.5" paint-order="stroke">UNLOCK</text>`;
-    h+='</g>';
-  }
-  h+='</svg>';$('board').innerHTML=h;
-  $$('#board .ub-block').forEach(el=>{
-    const id=+el.dataset.id;el.onclick=()=>{if(done)return;WS.selected=id;tick();ubDraw()};
-    el.onpointerdown=e=>{el.setPointerCapture?.(e.pointerId);el.dataset.px=e.clientX;el.dataset.py=e.clientY};
-    el.onpointerup=e=>{if(done)return;const dx=e.clientX-(+el.dataset.px||e.clientX),dy=e.clientY-(+el.dataset.py||e.clientY);if(Math.hypot(dx,dy)<18)return;const q=WS.P.find(z=>z.id===id);if(!q)return;const rect=$('board').getBoundingClientRect(),unit=rect.width/6,delta=q.ori==='h'?Math.round(dx/(unit/1)):Math.round(dy/(unit/1));if(!delta)return;ubMove(id,delta)};
-  });
-  $('right').textContent=WS.moves;
-  const svg=$('board').querySelector('.ub');if(svg){svg.setAttribute('tabindex','0');svg.onkeydown=e=>{if(!WS||WS.selected==null)return;const q=WS.P.find(x=>x.id===WS.selected);if(!q)return;const d=q.ori==='h'?(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0):(e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0);if(d){e.preventDefault();ubMove(q.id,d)}};if(WS.selected!==null)svg.focus({preventScroll:true});
-}
-}
-function ubMove(id,delta){
-  if(done||!WS)return false;const q=WS.P.find(x=>x.id===id);if(!q)return false;
-  const to=(q.ori==='h'?q.x:q.y)+delta,dir=Math.sign(delta);if(!dir)return false;
-  for(let n=1;n<=Math.abs(delta);n++){const x=q.x+(q.ori==='h'?dir*n:0),y=q.y+(q.ori==='v'?dir*n:0);if(!ubFree(WS.P,q,x,y)){beep(150,.12);return false}}
-  WS.history.push(ubClone(WS.P));if(q.ori==='h')q.x=to;else q.y=to;
-  WS.selected=id;WS.moves++;moves=WS.moves;tick();beep(520,.06);ubDraw();ubCheck();return true;
-}
-function ubCheck(){
-  const q=WS.P[0];if(q.x===4){if(!done){done=true;stop();save();const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Unlocked in ${WS.moves} moves`) }},500)}}
-}
-function ubHint(){
-  if(done||!WS)return false;
-  const m=WS.solution.find(v=>{const q=WS.P.find(x=>x.id===v.id);return q&&(q.ori==='h'?q.x:q.y)===v.from&&ubFree(WS.P,q,q.ori==='h'?v.to:q.x,q.ori==='v'?v.to:q.y)});
-  if(m){const q=WS.P.find(x=>x.id===m.id),delta=m.to-m.from;WS.selected=q.id;return ubMove(q.id,delta)}
-  // If the player has deviated from the generated route, still offer a valid legal move.
-  for(const q of WS.P)for(const v of ubMoves(WS.P,q)){if(q.target||v.to!==(q.ori==='h'?q.x:q.y))return ubMove(q.id,v.to-(q.ori==='h'?q.x:q.y))}
-  return false;
-}
+/* Unlock It: state is always "exit on the right"; only the view is rotated */
+let WS,UB_N=6;
+const UB_SKIN=[['#ffc24a','#c96a08'],['#4fd6c4','#0d7d74'],['#6fa8ff','#2446b8'],['#c59bff','#6531c4'],['#cdd6e4','#5b677c']],
+UB_KEY=[['#ff5a4d','#b3120c'],['#ff6fc0','#b80f68'],['#b6ff5a','#3f9410'],['#ffffff','#aab4d8']];
+const ubClone=a=>a.map(q=>({...q})),ubRow=()=>(UB_N-1)>>1;
+const ubPos=q=>q.ori==='h'?q.x:q.y,ubKey=P=>P.map(ubPos).join('');
+function ubRange(P,q){const g=new Set();for(const o of P)if(o!==q)for(let i=0;i<o.len;i++)g.add((o.y+(o.ori==='v'?i:0))*UB_N+o.x+(o.ori==='h'?i:0));
+  const at=p=>g.has(q.ori==='h'?q.y*UB_N+p:p*UB_N+q.x);let a=ubPos(q),b=a;while(a>0&&!at(a-1))a--;while(b+q.len<UB_N&&!at(b+q.len))b++;return[a,b]}
+function ubNext(P){const out=[];P.forEach((q,i)=>{const[a,b]=ubRange(P,q),c=ubPos(q);for(let p=a;p<=b;p++)if(p!==c)out.push([i,p])});return out}
+const ubSet=(P,i,p)=>{const n=P.slice(),q={...P[i]};if(q.ori==='h')q.x=p;else q.y=p;n[i]=q;return n};
+/* explore every reachable position, then measure distance back from all solved ones */
+function ubSolve(start,cap){const seen=new Map([[ubKey(start),0]]),S=[start],E=[[]];
+  for(let h=0;h<S.length;h++){for(const[i,p]of ubNext(S[h])){const n=ubSet(S[h],i,p),k=ubKey(n);let j=seen.get(k);
+    if(j===undefined){if(S.length>=cap)return null;j=S.push(n)-1;E.push([]);seen.set(k,j)}E[h].push(j)}}
+  const D=new Array(S.length).fill(-1),Q=[],end=UB_N-2;S.forEach((s,i)=>{if(s[0].x===end){D[i]=0;Q.push(i)}});
+  for(let h=0;h<Q.length;h++)for(const j of E[Q[h]])if(D[j]<0){D[j]=D[Q[h]]+1;Q.push(j)}
+  return{S,D,seen,deep:Q.length?Q[Q.length-1]:-1}}
+function ubGenerate(l){UB_N=l>30?6:5;const r=rand(l*104729+73),want=Math.min(24,5+Math.floor(l/6)),row=ubRow();let best=null;const t0=Date.now();
+  for(let a=0;a<300;a++){const P=[{id:0,x:0,y:row,len:2,ori:'h',target:true}],used=new Set([row*UB_N,row*UB_N+1]),max=(UB_N===6?11:8)+Math.floor(r()*3);
+    for(let t=0;t<200&&P.length<max;t++){const ori=r()<.55?'v':'h',len=r()<.28?3:2,x=Math.floor(r()*(UB_N-(ori==='h'?len-1:0))),y=Math.floor(r()*(UB_N-(ori==='v'?len-1:0)));
+      if(ori==='h'&&y===row)continue;const c=Array.from({length:len},(_,i)=>(y+(ori==='v'?i:0))*UB_N+x+(ori==='h'?i:0));
+      if(c.some(v=>used.has(v)))continue;c.forEach(v=>used.add(v));P.push({id:P.length,x,y,len,ori})}
+    const s=ubSolve(P,12000);if(!s||s.deep<0)continue;const d=s.D[s.deep];
+    if(!best||d>best.d)best={s,d};if(best.d>=want||(Date.now()-t0>600&&best.d>=10)||(Date.now()-t0>1500&&best.d>=4))break}
+  const{s,d}=best,i=d<=want?s.deep:s.D.indexOf(want),P=ubClone(s.S[i]);
+  return{P,initial:ubClone(P),sol:s,best:s.D[i],history:[],moves:0}}
+const ubTurn=()=>(level-1)%4;
+function ubStart(){WS=ubGenerate(level);$('board').className='unlock';$('board').onclick=null;
+  $('midLabel').textContent='Blocks';$('rightLabel').textContent='Moves';left=laserTime(level);pausedAt=0;showTime();ubDraw()}
+function ubDraw(){if(!WS)return;const N=UB_N,u=570/N,k=ubTurn(),hue=(level*47)%360,
+  skin=UB_SKIN[Math.floor((level-1)/100)%5],key=UB_KEY[(level-1)%4],gy=15+ubRow()*u;
+  const grad=(id,c)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`;
+  let h=`<svg class="ub" viewBox="0 0 600 600" style="display:block;width:100%;touch-action:none;user-select:none;border-radius:24px;box-shadow:0 0 34px hsl(${hue} 90% 55%/.55)" role="img" aria-label="Unlock It puzzle"><defs>${grad('ubw',skin)}${grad('ubk',key)}</defs><g transform="rotate(${-90*k} 300 300)">
+  <rect x="5" y="5" width="590" height="590" rx="24" fill="hsl(${hue} 45% 13%)" stroke="hsl(${hue} 65% 52%)" stroke-width="10"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)h+=`<rect x="${18+x*u}" y="${18+y*u}" width="${u-6}" height="${u-6}" rx="10" fill="#fff" fill-opacity=".05"/>`;
+  h+=`<rect x="584" y="${gy+4}" width="16" height="${u-8}" fill="#39ff88"/><path d="M556 ${gy+u/2-14}l14 14-14 14m14-28l14 14-14 14" stroke="#d8ff5a" stroke-width="6" fill="none"/>`;
+  WS.P.forEach((q,i)=>{const x=19+q.x*u,y=19+q.y*u,w=(q.ori==='h'?q.len:1)*u-8,ht=(q.ori==='v'?q.len:1)*u-8;
+    h+=`<g class="ub-block" data-i="${i}" style="cursor:grab"><rect x="${x}" y="${y+6}" width="${w}" height="${ht}" rx="14" fill="#000" opacity=".4"/><rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="14" fill="url(#${q.target?'ubk':'ubw'})" stroke="${q.target?'#fff':skin[1]}" stroke-width="3"/><rect x="${x+9}" y="${y+7}" width="${w-18}" height="7" rx="3" fill="#fff" opacity=".4"/>`;
+    if(q.target)h+=`<text x="${x+w/2}" y="${y+ht/2+10}" transform="rotate(${k===2?180:0} ${x+w/2} ${y+ht/2})" text-anchor="middle" font-size="${u*.3}" font-weight="900" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">UNLOCK</text>`;
+    h+='</g>'});
+  $('board').innerHTML=h+'</g></svg>';$('right').textContent=WS.moves;
+  $$('#board .ub-block').forEach(el=>{const i=+el.dataset.i;let s=null;
+    el.onpointerdown=e=>{if(done)return;e.preventDefault();el.setPointerCapture(e.pointerId);const q=WS.P[i],[a,b]=ubRange(WS.P,q),px=$('board').querySelector('svg').getBoundingClientRect().width/600;
+      s={x:e.clientX,y:e.clientY,a:(a-ubPos(q))*u,b:(b-ubPos(q))*u,px,d:0,q};el.style.transition='none'};
+    el.onpointermove=e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y,c=[[dx,dy],[-dy,dx],[-dx,-dy],[dy,-dx]][k];
+      s.d=Math.max(s.a,Math.min(s.b,c[s.q.ori==='h'?0:1]/s.px));el.style.transform=s.q.ori==='h'?`translate(${s.d}px,0)`:`translate(0,${s.d}px)`};
+    el.onpointerup=el.onpointercancel=()=>{if(!s)return;const n=Math.round(s.d/u),q=s.q;s=null;el.style.transition='transform .14s ease-out';
+      el.style.transform=q.ori==='h'?`translate(${n*u}px,0)`:`translate(0,${n*u}px)`;if(n)setTimeout(()=>ubMove(q.id,n),150)}})}
+function ubMove(id,delta){if(done||!WS)return false;const i=WS.P.findIndex(q=>q.id===id),q=WS.P[i];if(!q||!delta)return false;
+  const to=ubPos(q)+delta,[a,b]=ubRange(WS.P,q);if(to<a||to>b)return false;
+  WS.history.push(ubClone(WS.P));WS.P=ubSet(WS.P,i,to);WS.moves++;moves=WS.moves;tick();beep(520,.06);ubDraw();ubCheck();return true}
+function ubCheck(){if(WS.P[0].x!==UB_N-2||done)return;done=true;stop();save();const l=level,el=$('board').querySelector('.ub-block[data-i="0"]');
+  if(el){el.style.transition='transform .6s ease-in';el.style.transform=`translate(${570/UB_N*2.2}px,0)`}
+  setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Unlocked in ${WS.moves} moves`)}},800)}
+function ubHint(){if(done||!WS)return false;const{sol}=WS,c=sol.seen.get(ubKey(WS.P));if(c===undefined)return false;
+  for(const[i,p]of ubNext(WS.P)){const j=sol.seen.get(ubKey(ubSet(WS.P,i,p)));if(j!==undefined&&sol.D[j]<sol.D[c])return ubMove(WS.P[i].id,p-ubPos(WS.P[i]))}return false}
 function ubUndo(){if(!WS||!WS.history.length||done)return false;WS.P=WS.history.pop();WS.moves=Math.max(0,WS.moves-1);moves=WS.moves;ubDraw();return true}
 function ubRestart(){if(!WS)return;WS.P=ubClone(WS.initial);WS.history=[];WS.moves=0;WS.selected=null;moves=0;done=false;left=laserTime(level);runClock();showTime();ubDraw()}
 const GAMES={
@@ -2106,7 +2084,7 @@ const GAMES={
   water:{title:'Color Pour',tag:'Match the water colors in tubes',icon:TUBE,bg:'linear-gradient(120deg,#0e86b8,#4c2bb5)',
     start:waterStart,hint:waterHint,check:waterCheck,info:()=>`${colorCount(level)} colors · ${colorCount(level)+2} tubes · Time ${mmss(waterTime(level))}`},
   word:{title:'Unlock It',tag:'Slide every block and clear the green exit',icon:UNLOCK_ICON,bg:'linear-gradient(120deg,#0b9b53,#35d878)',
-    start:ubStart,hint:ubHint,check:ubCheck,info:()=>`${WS.P.length} blocks · 6×6 board · Time ${mmss(laserTime(level))}`}
+    start:ubStart,hint:ubHint,check:ubCheck,info:()=>`${WS.P.length} blocks · ${UB_N}×${UB_N} board · Time ${mmss(laserTime(level))}`}
 };
 
 /* ---------- menu pages ---------- */
