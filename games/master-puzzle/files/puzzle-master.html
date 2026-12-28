@@ -2058,11 +2058,11 @@ const wsBlocked=(i,p)=>WS.P.some((q,j)=>j>i&&!q.off&&wsCover(q,p));
 const wsUsed=p=>WS.park.some(k=>wsSame(k.p,p))||WS.P.some(q=>q.s.some(v=>wsSame(v,p)));
 const wsFree=()=>WS.holes.filter(p=>!wsUsed(p)&&!WS.P.some(q=>!q.off&&wsCover(q,p)));
 const wsScrew=(x,y,up)=>`<g transform="translate(${x} ${y})"><ellipse cx="1" cy="4" rx="18" ry="17" fill="#0005"/><g class="wsb"${up?' transform="translate(0 -24)"':''}>${up?'<path d="M-8 6h16l-2 24-6 6-6-6z" fill="#9aa1a9" stroke="#596068" stroke-width="1.5"/><path d="M-9 15l18-4M-8 22l16-4M-7 29l13-3" stroke="#eef1f4" stroke-width="2.5"/>':''}<circle r="17" fill="url(#wsm)" stroke="#6d747c" stroke-width="2"/><g class="wsr"><path d="M-8 0H8M0-8V8" stroke="#646b73" stroke-width="5.5" stroke-linecap="round"/></g></g></g>`;
-const WSC=[['#6cc2ff','#2f7fe0'],['#8cf57c','#3cc04a'],['#6ef2d8','#17b7a6']];
+const WSC=[['#e8b878','#b8753d'],['#f3d39a','#c18a50'],['#c98b55','#824b2b']];
 const WSBG=[['#eec488','#e3b271']];
 const wsGrad=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 function wsPlank(q,i){const [[a,b],[c,d]]=wsEnds(q),L=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI,D='M'+wsPoly(q.t,L).map(v=>v.map(n=>n.toFixed(1)).join(' ')).join('L')+'Z',g=`stroke-linejoin="round" stroke-width="7"`;
-  let h=`<g transform="translate(${a+3} ${b+7}) rotate(${ang})"><path d="${D}" fill="#0004" stroke="#0004" ${g}/></g><g transform="translate(${a} ${b}) rotate(${ang})"><path d="${D}" fill="#14506e" stroke="#14506e" ${g}/><path d="${D}" fill="url(#wsc${i%3})" stroke="url(#wsc${i%3})" stroke-linejoin="round" stroke-width="3"/><path d="M0 -12H${L}" stroke="#fff5" stroke-width="5" stroke-linecap="round"/></g>`;
+  let h=`<g transform="translate(${a+4} ${b+9}) rotate(${ang})"><path d="${D}" fill="#0006" stroke="#0005" ${g}/></g><g transform="translate(${a} ${b}) rotate(${ang})"><path d="${D}" fill="#70401f" stroke="#70401f" stroke-width="9" stroke-linejoin="round"/><path d="${D}" fill="url(#wsc${i%3})" stroke="#8b572d" stroke-width="3" stroke-linejoin="round"/><path d="M0 -12H${L}" stroke="#fff8" stroke-width="5" stroke-linecap="round"/><path d="M18 2 C${L*.28} -4 ${L*.42} 8 ${L*.58} 1 S${L*.82} -4 ${L-18} 2 M22 10 C${L*.35} 5 ${L*.6} 14 ${L-24} 9 M24 -7 C${L*.4} -13 ${L*.65} -2 ${L-25} -8" fill="none" stroke="#75451f" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/><path d="M18 5 C${L*.3} 1 ${L*.6} 11 ${L-18} 5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><ellipse cx="${L*.62}" cy="0" rx="7" ry="3.5" fill="none" stroke="#75451f" stroke-opacity=".32" stroke-width="1.8"/></g>`;
   if(!q.t&&i%2)q.s.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="23" fill="#e9c22f" stroke="#8d6d0c" stroke-width="2"/>`);
   q.all.forEach(o=>{const on=q.s.includes(o);if(q.s.length===1&&!on)return;const [x,y]=o;h+=on?`<g class="wsc" data-i="${i}" data-k="${q.all.indexOf(o)}"><circle cx="${x}" cy="${y}" r="23" fill="transparent"/>${wsScrew(x,y)}</g>`:`<circle cx="${x}" cy="${y}" r="10" fill="#2c5784" stroke="#0004" stroke-width="2"/>`});
   return`<g class="wsp" data-i="${i}">${h}</g>`}
@@ -2099,7 +2099,7 @@ function wsSpark(x,y){const svg=document.querySelector('#board .ws');if(!svg||!s
 function wsAnim(from,to,fallen,hang){const svg=document.querySelector('#board .ws');if(!svg||!svg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(fallen){const g=document.createElementNS('http://www.w3.org/2000/svg','g'),d=from[0]<180?-1:1;g.innerHTML=fallen;g.style.pointerEvents='none';svg.appendChild(g);WS.ghosts.push(g);
     g.style.transformBox='fill-box';g.style.transformOrigin='center';
-    g.animate([{transform:'none',opacity:1,offset:0},{transform:`translate(${d*6}px,14px) rotate(${d*6}deg)`,opacity:1,offset:.22},{transform:`translate(${d*24}px,150px) rotate(${d*24}deg)`,opacity:1,offset:.55},{transform:`translate(${d*55}px,620px) rotate(${d*65}deg)`,opacity:.3,offset:1}],
+    g.animate([{transform:'none',opacity:1,offset:0},{transform:`translate(${d*6}px,14px) rotate(${d*6}deg)`,opacity:1,offset:.22},{transform:`translate(${d*24}px,150px) rotate(${d*24}deg)`,opacity:1,offset:.48},{transform:`translate(${d*38}px,410px) rotate(${d*52}deg)`,opacity:1,offset:.78},{transform:`translate(${d*55}px,620px) rotate(${d*82}deg)`,opacity:0,offset:1}],
       {duration:WS_FALL,easing:'cubic-bezier(.35,.1,.7,.7)',fill:'forwards'}).onfinish=()=>{g.remove();WS.ghosts=WS.ghosts.filter(x=>x!==g)}}
   if(hang){WS.swing[hang.i]={a:hang.a,p:hang.p,t0:performance.now()};wsSwing(hang.i)}
   const real=[...svg.querySelectorAll('.wst')].find(e=>+e.dataset.h===WS.holes.indexOf(to));if(!real)return;
@@ -2112,20 +2112,17 @@ function wsPick(i,k){tick();if(done)return;if(wsBlocked(i,WS.P[i].all[k])){beep(
   WS.sel={i,k};beep(560);wsDraw()}
 function wsPut(to){tick();if(done)return;if(!WS.sel){toast('Tap a screw first');return}
   if(WS.sel.n!==undefined){const m=WS.park[WS.sel.n],f=m.p;WS.sel=null;m.p=to;moves++;beep(480);wsFall();wsDraw();wsAnim(f,to,'',null);return wsCheck()}
-  const {i,k}=WS.sel,q=WS.P[i],from=q.all[k];WS.sel=null;q.s=q.s.filter(v=>v!==from);WS.park.push({p:to,i});moves++;beep(480);let fallen='',hang=null;
-  if(!q.s.length){fallen=wsPlank({all:q.all,s:[from],a:q.a,t:q.t},i);q.off=true;delete WS.swing[i];beep(720,.2);wsPraise()}
+  const {i,k}=WS.sel,q=WS.P[i],from=q.all[k];WS.sel=null;let fallen='',hang=null;if(q.s.length===1)fallen=wsPlank({...q,s:q.s.slice()},i);q.s=q.s.filter(v=>v!==from);WS.park.push({p:to,i});moves++;beep(480);
+  if(!q.s.length){q.off=true;delete WS.swing[i];beep(720,.2);wsPraise()}
   else q.a=wsAng(q,q.s[0]);
   wsFall();wsDraw();wsAnim(from,to,fallen,null);wsCheck()}
-function wsCheck(){if(WS.P.every(q=>q.off)){if(!done){done=true;stop();delete data.wsx;save();wsSetTries(0);const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Solved in ${moves} moves`)}},900)}return}
+function wsCheck(){if(WS.P.every(q=>q.off)){if(!done){done=true;stop();delete data.wsx;save();const l=level;setTimeout(()=>{if(gid==='word'&&level===l&&!$('game').hidden){done=false;win(3,`Solved in ${moves} moves`)}},900)}return}
   const movable=WS.park.length||WS.P.some((q,i)=>!q.off&&q.s.some(v=>!wsBlocked(i,v)));
   if(!done&&(!wsFree().length||!movable)){done=true;stop();beep(160,.4);const game=WS;
     setTimeout(()=>{if(WS===game&&gid==='word'&&!$('game').hidden)wsStuck()},5000)}}
-/* stuck popup: 3 free retries per level, after that one rewarded ad per retry */
-const WS_TRIES=3;
-const wsUsedTries=()=>{try{const r=JSON.parse(localStorage.getItem('pm_retry'));return r&&r.l===level?r.n:0}catch(e){return 0}};
-const wsSetTries=n=>{try{localStorage.setItem('pm_retry',JSON.stringify({l:level,n}))}catch(e){}};
-function wsStuck(){if($('wsAdBox'))return;const game=WS,l=level,left_=Math.max(0,WS_TRIES-wsUsedTries()),m=document.createElement('div');m.id='wsAdBox';m.className='pm-welcome';m.style.alignItems='center';
-  m.innerHTML=`<div role="dialog" aria-modal="true"><h2>&#128297; No space left!</h2><p>All holes are blocked. There is nowhere to put the screw.</p><button type="button" class="btn main" data-a="retry">${left_?`Retry (${left_} of ${WS_TRIES} left)`:'&#9654; Watch ad to retry'}</button>${wsOpen()?'':'<button type="button" class="btn" data-a="hole">&#9654; Watch ad for 1 more hole</button>'}<button type="button" class="btn" data-a="exit">Back to levels</button></div>`;
+/* stuck popup: unlimited free retries; rewarded ad is optional for an extra hole */
+function wsStuck(){if($('wsAdBox'))return;const game=WS,l=level,m=document.createElement('div');m.id='wsAdBox';m.className='pm-welcome';m.style.alignItems='center';
+  m.innerHTML=`<div role="dialog" aria-modal="true"><h2>&#128297; No space left!</h2><p>All holes are blocked. There is nowhere to put the screw.</p><button type="button" class="btn main" data-a="retry">Retry</button>${wsOpen()?'':'<button type="button" class="btn" data-a="hole">&#9654; Watch ad for 1 more hole</button>'}<button type="button" class="btn" data-a="exit">Back to levels</button></div>`;
   document.body.append(m);
   const again=()=>{m.remove();done=false;play(l,true)};
   const ad=then=>{if(adBusy)return;let given=false;const give=()=>{if(!given){given=true;then()}};m.style.display='none';
@@ -2133,8 +2130,7 @@ function wsStuck(){if($('wsAdBox'))return;const game=WS,l=level,left_=Math.max(0
   m.onclick=e=>{const b=e.target.closest('button');if(!b||WS!==game)return;const a=b.dataset.a;
     if(a==='exit'){m.remove();toLevels()}
     else if(a==='hole')ad(()=>{data.wsx=l;save();m.remove();WS.holes.unshift(WSX);done=false;runClock();wsDraw()});
-    else if(left_){wsSetTries(wsUsedTries()+1);again()}
-    else ad(again)}}
+    else if(a==='retry')again()}}
 /* praise like the video */
 function wsPraise(){const d=document.createElement('div');d.textContent=['Good!','Great!','Amazing!'][moves%3];
   d.style.cssText='position:fixed;left:0;right:0;top:45%;text-align:center;font:900 2.4rem system-ui;color:#fff;text-shadow:0 3px 0 #15803d,0 0 14px #000a;pointer-events:none;z-index:50';
