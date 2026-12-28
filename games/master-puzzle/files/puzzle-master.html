@@ -528,7 +528,7 @@ nav button:is([data-page],.mitem) i svg{width:24px;height:24px;fill:none;stroke:
 #seo{margin-top:26px;text-align:left}#seo h2{font-size:1.25rem;color:var(--gold);margin-bottom:6px}#seo h3{font-size:1rem;margin:14px 0 4px}
 #seo details{background:#ffffff12;border:1px solid #ffffff1c;border-radius:14px;padding:11px 14px;margin-top:8px}#seo summary{cursor:pointer;font-weight:700}#seo details p{margin-top:6px}
 .mfoot{margin-top:auto}
-#lose,#win{align-items:center;padding-top:20px}#lose .card,#win .card{animation:pop .3s}
+#lose,#win{align-items:center;padding-top:20px}#lose .card{animation:pop .3s}#win .card{animation:pop .6s cubic-bezier(.2,.9,.3,1.2)}
 body::before{mix-blend-mode:normal!important;opacity:.07!important}
 .orbs i{filter:none!important;animation:none!important;opacity:.5!important}
 .orbs i:nth-child(1){background:radial-gradient(circle,#ff4d8d88,#ff4d8d00 70%)!important}
@@ -1005,7 +1005,7 @@ const DICT=new Set('aal aalii aals aam aams aani aanis aaron aaronic aaru aas ab
 const $=id=>document.getElementById(id), $$=q=>document.querySelectorAll(q);
 const STARP='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.4 1.3-6.6L2.5 9.4l6.6-.8z';
 const starSvg=(on,sz,cls,dl)=>`<svg class="st${on?' on':''}${cls?' '+cls:''}"${dl?` style="animation-delay:${dl}s"`:''} width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STARP}"/></svg>`;
-const starsHtml=(n,tot,sz,anim)=>Array.from({length:tot},(_,i)=>starSvg(i<n,sz,anim?'pop':'',anim?i*.2:0)).join('');
+const starsHtml=(n,tot,sz,anim)=>Array.from({length:tot},(_,i)=>starSvg(i<n,sz,anim?'pop':'',anim?.25+i*.45:0)).join('');
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 try{history.scrollRestoration='manual'}catch{}
 function topNow(){scrollMain(0);requestAnimationFrame(()=>{scrollMain(0);setTimeout(()=>scrollMain(0),120)})}
@@ -1336,7 +1336,7 @@ function dcWin(){const c=pmDc;dcSet('pm_dcwin',c.key);pmDc=null;
   setTimeout(()=>{hold.style.cssText+=';display:grid;place-items:center;padding:24px;background:#0b0620e6';
     hold.innerHTML='<div role="status" style="text-align:center;color:#fff;padding:28px 22px;border-radius:26px;background:#2a1760;border:3px solid #ffce3c;width:min(320px,100%)"><div style="font-size:64px">🎉</div><h2 style="margin:8px 0;color:#ffce3c">Congratulations!</h2><p style="margin:0">Challenge level complete</p></div>';
     [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
-    setTimeout(()=>{hold.remove();home();dcCard();dcCollect(c)},3000)},900)}
+    setTimeout(()=>{hold.remove();home();dcCard();dcCollect(c)},3000)},800)}
 function dcCollect(c){
   rewardBox('🏆 Challenge complete!',async()=>{
     if(lvPend)await syncLeaderboard();
@@ -1363,27 +1363,27 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
   const p=data.g[gid],r0=rankOf(p.done),o0=overall(),d0=p.done;p.stars[level]=Math.max(stars,p.stars[level]||0);p.done=Math.max(p.done,level);save();
   const d1=p.done,up=d1>d0;
   if(up&&++lvPend>=5)queueLeaderboardSync();
-  if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa&&pb>(+localStorage.getItem('pm_prseen')||0)?pb:-1,ch=level%CH1===0?level/CH1:0;if(pm>=0)localStorage.setItem('pm_prseen',pm);if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),900)}
+  if(up){const pa=premiumRankOf(Math.min(...['bulb','water','word'].map(i=>i===gid?d0:data.g[i].done|0))),pb=myPrem(),rk=rankOf(d1)>r0?rankOf(d1):-1,pm=pb>pa&&pb>(+localStorage.getItem('pm_prseen')||0)?pb:-1,ch=level%CH1===0?level/CH1:0;if(pm>=0)localStorage.setItem('pm_prseen',pm);if(ch||rk>=0||pm>=0)setTimeout(()=>celebrate({chapter:ch,rank:rk,premium:pm}),3800)}
   $('stars').innerHTML=starsHtml(stars,3,48,true);
   let got=0;try{got=up?coinWin(stars,rem,gid+':'+level):0;winCoins(got)}catch(e){console.error(e)} // coins must never stop the win screen
   $('sum').textContent=(got?`+${got} 🪙 · `:'')+text+` · ${rem}s left`+(level%CH1===0&&level<TOTAL&&p.done===level?` · Chapter ${chOf(level)+1} unlocked!`:'')+(rankOf(p.done)>r0?` · New ${GAMES[gid].title} rank: ${RANKS[rankOf(p.done)][0]}!`:'')+(overall()>o0?` · Overall rank up: ${RANKS[overall()][0]}!`:'');
   $('next').hidden=level>=TOTAL;$('next').textContent=level%CH1===0?'Start Chapter '+(level/CH1+1):'Next level';
   [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
-  winT=setTimeout(()=>{$('win').hidden=false;if(got)setTimeout(flyCoins,150);autoNext()},300);
+  winT=setTimeout(()=>{$('win').hidden=false;if(got)setTimeout(flyCoins,1500);autoNext()},800); // 0.8s to see the solved board
 }
 
 // after the stars and coins are seen, the next level splash opens by itself
 let autoT2;
 function autoNext(){
   clearTimeout(autoT2);
-  const nx=$('next');let n=3;
+  const nx=$('next');let n=4;
   if(nx.hidden)return;
   const label=nx.textContent;
   (function step(){
     if($('win').hidden||done===false)return;
     if(document.hidden||adBusy||['cheer','psplash','store'].some(i=>$(i))||document.querySelector('.sask,.pm-welcome,.pmfull')){autoT2=setTimeout(step,500);return}
     if(!n){nx.textContent=label;nx.click();return}
-    nx.textContent=label+' in '+n--+'…';autoT2=setTimeout(step,900);
+    nx.textContent=label+' in '+n--+'…';autoT2=setTimeout(step,1000);
   })();
 }
 /* ---------- coins (balance lives on the server) ---------- */
@@ -1415,15 +1415,15 @@ async function coinBuy(){
   },'prem'],['No']]);
 }
 function winCoins(n){let b=$('winCoin');if(!b){b=document.createElement('button');b.id='winCoin';b.type='button';b.onclick=()=>storeOpen('icon');$('sum').before(b)}
-  b.hidden=!n;if(!n)return;const to=coinInfo.bal+coinPend,t0=performance.now()+600;
-  (function step(t){const k=Math.max(0,Math.min(1,((t||0)-t0)/900));b.textContent='🛒 My Store   🪙 '+fmtC(to-n+n*k)+'  (+'+n+')';if(k<1)requestAnimationFrame(step)})()}
+  b.hidden=!n;if(!n)return;const to=coinInfo.bal+coinPend,t0=performance.now()+2300;
+  (function step(t){const k=Math.max(0,Math.min(1,((t||0)-t0)/1400));b.textContent='🛒 My Store   🪙 '+fmtC(to-n+n*k)+'  (+'+n+')';if(k<1)requestAnimationFrame(step)})()}
 let lvPend=0,awayAt=0;
 let coinInfo=null,coinBusy=false,coinPend=0;
 try{coinPend=+localStorage.getItem('pm_pend')||0;if(coinPend)lvPend=1}catch(e){}
 function keepPend(){try{localStorage.setItem('pm_pend',coinPend)}catch(e){}}
 function flyCoins(){const a=$('stars').getBoundingClientRect(),el=$('winCoin');if(!el||el.hidden)return;const b=el.getBoundingClientRect();if(!a.width||!b.width)return;
   for(let i=0;i<10;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:9999;pointer-events:none;font-size:22px;left:'+(a.left+a.width/2)+'px;top:'+(a.top+a.height/2)+'px';document.body.append(c);if(!c.animate){c.remove();continue}
-    const x=b.left+b.width/2-a.left-a.width/2,y=b.top-a.top,s=(i-4.5)*18;c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+s+'px,-40px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.9}],{duration:800,delay:i*50,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
+    const x=b.left+b.width/2-a.left-a.width/2,y=b.top-a.top,s=(i-4.5)*18;c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+s+'px,-40px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.9}],{duration:1100,delay:i*60,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
 function tbGet(){try{return JSON.parse(localStorage.getItem('pm_tb'))||{}}catch(e){return{}}}
 function coinWin(stars,rem,key){const bonus=stars===3?Math.floor(Math.min(120,rem)/5)*7:0;if(bonus){const t=tbGet();t[key]=rem;try{localStorage.setItem('pm_tb',JSON.stringify(t))}catch(e){}}
   if(!coinInfo)return 0;const n=stars*(coinInfo.star??20)*(coinInfo.x2End>Date.now()?2:1)+bonus;coinPend+=n;keepPend();coinPaint();return n}
@@ -1581,7 +1581,10 @@ const hasWear=()=>{try{return !!localStorage.getItem('pm_wear')}catch(e){return 
 function putWear(x){if(x&&!hasWear()){try{localStorage.setItem('pm_wear',JSON.stringify(x))}catch(e){}wear()}}
 function shopReload(){try{localStorage.removeItem('pm_coin');localStorage.removeItem('pm_wear');localStorage.removeItem('pm_pend');localStorage.removeItem('pm_prseen')}catch(e){}coinInfo=null;coinPend=0;lvPend=0;lbLastPayload='';wear();setTimeout(async()=>{await syncLeaderboard();await coinCall('get')},300)}
 const worn=()=>{try{return JSON.parse(localStorage.getItem('pm_wear'))||{}}catch(e){return{}}};
-const basePrice=(t,i)=>{
+const fitPrice=v=>{const h=v/2;return Math.max(200,Math.min(12000,Math.floor((h<=4000?h:4000+8000*Math.log(h/4000)/Math.log(122500/4000))/50)*50))};
+const clampPrice=v=>Math.max(200,Math.min(12000,Math.round(v)));
+const basePrice=(t,i)=>fitPrice(rawPrice(t,i));
+const rawPrice=(t,i)=>{
   if(t==='icon'&&i>=151)return 15000+2500*(i-151);if(t==='font'&&i>=105)return 10000+2000*(i-105);if(t==='frame'&&i>=125)return 20000+3000*(i-125);
   if(t==='icon'&&i>=127)return 500+50*(i-127);if(t==='font'&&i>=90)return 600+60*(i-90);if(t==='frame'&&i>=110)return 800+80*(i-110);
   return oldPrice(t,i)/2};
@@ -1590,8 +1593,8 @@ const oldPrice=(t,i)=>{
   if(t==='icon'&&i>=80)return 50000+5000*(i-80);if(t==='icon'&&i>=60)return 20000+1500*(i-60);if(t==='font'&&i>=30)return 15000+1000*(i-30);if(t==='frame'&&i>=50)return 30000+3000*(i-50);
   if((t==='icon'&&i>=40)||(t==='frame'&&i>=30))return 5000+1000*(i-(t==='icon'?40:30));
   return {icon:2000+250*i,font:2000+200*i,frame:3000+500*i}[t]};
-const fullCost=(t,i)=>{const c=coinInfo||{},base=basePrice(t,i);return Math.round(((c.prices||{})[t+':'+i]??base)*(c.rate??100)/100)};
-const itemCost=(t,i)=>{const f=fullCost(t,i),c=coinInfo||{};return Math.min(Math.round(f*(100-(c.sale||0))/100),(c.isale||{})[t+':'+i]??f)};
+const fullCost=(t,i)=>{const c=coinInfo||{},base=basePrice(t,i);return clampPrice(((c.prices||{})[t+':'+i]??base)*(c.rate??100)/100)};
+const itemCost=(t,i)=>{const f=fullCost(t,i),c=coinInfo||{};return clampPrice(Math.min(f*(100-(c.sale||0))/100,(c.isale||{})[t+':'+i]??f))};
 const isVip=(t,i)=>t==='icon'?(i>=14&&i<20)||i>=30:t==='frame'?i>=20:i>=30;
 async function redeem(code){
   if(rdBusy)return;rdBusy=true;const p=rdPop();p.show('⏳ Please wait','Checking your code…');let r=null;const old=coinInfo?coinInfo.bal:0;
@@ -2783,7 +2786,7 @@ textarea{font:inherit;color:inherit}
 .small svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .st{fill:#ffffff1f;stroke:#ffffff55;stroke-width:1;flex:none}
 .st.on{fill:url(#starg);stroke:#b87500;filter:drop-shadow(0 0 3px #ffc933aa)}
-.st.pop{animation:starpop .55s both cubic-bezier(.2,1.6,.4,1)}
+.st.pop{animation:starpop .7s both cubic-bezier(.2,1.6,.4,1)}
 @keyframes starpop{from{transform:scale(0) rotate(-120deg);opacity:0}}
 #stars{display:flex;justify-content:center;gap:8px;font-size:0}
 /* stats chips */
@@ -3256,7 +3259,10 @@ function popup(key,val,title,msg,build){if(pop||!val||ls(key)===val)return;pop=b
 function tick(){var home=$('home'),game=$('game'),onHome=!!home&&!home.hidden,day=new Date().toDateString(),used={};
   try{used=JSON.parse(ls('pm_used'))||{}}catch(e){}if(used.d!==day)used={d:day,s:0};
   if(game&&!game.hidden&&!document.hidden){used.s+=5;ls('pm_used',JSON.stringify(used))}
-  var h=new Date().getHours(),a=+C.nfrom,b=+C.nto,night=C.nfrom&&C.nto&&a!==b&&(a<b?h>=a&&h<b:h>=a||h<b),why=night?['Night lock','The game is closed now. Please come back later.']:null;
+  var h=new Date().getHours(),a=+C.nfrom,b=+C.nto,night=C.nfrom&&C.nto&&a!==b&&(a<b?h>=a&&h<b:h>=a||h<b),nd=new Date();if(night&&a>b&&h<b)nd.setDate(nd.getDate()-1); // after midnight belongs to the night that started yesterday
+  var nk=nd.getFullYear()+'-'+('0'+(nd.getMonth()+1)).slice(-2)+'-'+('0'+nd.getDate()).slice(-2);
+  if(C.noff==='off'||(C.ndfrom&&nk<C.ndfrom)||(C.ndto&&nk>C.ndto))night=false;
+  var why=night?['Night lock','The game is closed now. Please come back later.']:null;
   if(wall&&(!why||wall.t!==why[0])){wall.w.remove();wall=null}if(why&&!wall){wall=box('🔒 '+why[0],why[1]);wall.t=why[0]}
   var lim=120,/* fixed: 2 hours; only a popup, the game is never closed */win=$('win'),free=!game||game.hidden||(win&&!win.hidden),part=Math.floor(used.s/(lim*60)),key=day+'#'+part;
   if(part>0&&free&&!$('boot'))popup('pm_health',key,'💚 Health break','You have been playing for a long time today. Rest your eyes, drink some water and stretch for a few minutes.',function(p,done){btn(p,'Close',done)});
