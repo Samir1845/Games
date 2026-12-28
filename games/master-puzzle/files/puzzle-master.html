@@ -1234,7 +1234,7 @@ function home(){
   for(const [id,g] of Object.entries(GAMES)){
     const n=data.g[id].done,b=document.createElement('button');
     b.className='game-card';b.style.background=g.bg;
-    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span class="game-card-copy"><b>${g.title}</b><small class="game-tag">${g.tag}</small><small class="game-rankline">${n} of ${TOTAL} levels done · Rank: <strong style="color:${RANKS[rankOf(n)][2]}">${RANKS[rankOf(n)][0]}</strong></small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div><em class="play">Play</em></span><svg class="rk" viewBox="0 0 100 100">${badge(rankOf(n))}</svg>`;
+    b.innerHTML=`<svg class="lit" viewBox="0 0 100 100">${g.icon}</svg><span class="game-card-copy"><b>${g.title}</b><small class="game-tag">${g.tag}</small><small class="game-rankline">${n} of ${TOTAL} levels done · Rank: <strong style="color:${RANKS[rankOf(n)][2]}">${RANKS[rankOf(n)][0]}</strong></small><div class="progress"><i style="width:${n/TOTAL*100}%"></i></div><em class="play">Play</em></span><svg class="rk" style="--rc:${RANKS[rankOf(n)][2]}" viewBox="0 0 100 100">${badge(rankOf(n))}</svg>`;
     b.dataset.g=g.title;if(g.title==='Word Swipe')b.querySelector('.lit').innerHTML=[['W',6,6,'#e8557a'],['O',52,6,'#f0a232'],['R',6,52,'#2fae6e'],['D',52,52,'#2f8fd8']].map(([c,x,y,f])=>`<rect x="${x}" y="${y}" width="42" height="42" rx="9" fill="${f}"/><text x="${x+21}" y="${y+31}" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">${c}</text>`).join('');
     b.onclick=()=>levels(id);box.appendChild(b);
   }
@@ -2712,16 +2712,16 @@ setInterval(saveRun,500);
 document.addEventListener('visibilitychange',saveRun);
 (function(){ // the bar follows what the server has really loaded
   window.pmBootRun=true;
-  let p=0,asked=false,coinsDone=false;const t0=Date.now(),SLOW=12000,tick=setInterval(()=>{
+  let p=0,asked=false,coinsDone=false;const t0=Date.now(),SLOW=10000,tick=setInterval(()=>{
     const age=Date.now()-t0,status=!!window.pmStatusDone,player=accessChecked||!data.uid;
     if(player&&!asked){asked=true;
       if(data.name&&data.uid&&!coinInfo)coinSync().catch(()=>{}).finally(()=>{coinsDone=true});else coinsDone=true}
     const goal=15+(status?30:0)+(player?35:0)+(coinsDone?20:0);
     // no internet, a server message on screen, or a very slow network: do not keep the player waiting
     const skip=age>=SLOW||!!accessOverlay||(!navigator.onLine&&age>1500);
-    const top=skip||goal>=100?100:Math.min(99,goal+Math.min(12,age/400));
-    if(p<top)p=Math.min(top,p+4);const n=Math.floor(p);$('bootBar').style.width=n+'%';$('bootPct').textContent=n+'%';bootUi(n);
-    if(n>=100){clearInterval(tick);bootFinish()}},40);
+    const top=skip||goal>=100?100:Math.min(99,goal+Math.min(14,age/700));
+    if(p<top)p=Math.min(top,p+9);const n=Math.floor(p);$('bootBar').style.width=n+'%';$('bootPct').textContent=n+'%';bootUi(n);
+    if(n>=100){clearInterval(tick);bootFinish()}},30);
 })(); // timers still run if the browser pauses animation frames (background tab)
 /* ===== sound off whenever the app is in recents, minimised or the screen is off ===== */
 (function(){
@@ -3403,6 +3403,27 @@ html body main #home#home .game-card .play::after{content:'  ›';white-space:pr
 .tile.on .wire{filter:none!important}
 @keyframes pourIn{from{transform:scaleY(0)}}
 @keyframes pourOut{to{transform:scaleY(0)}}
+</style>
+<style id="pm-v-smooth">
+/* premium rank frame + bigger rank names */
+#home #cards .game-card>svg.rk{position:absolute!important;top:10px;right:10px;width:64px!important;height:64px!important;flex:none!important;box-sizing:border-box;padding:6px!important;border-radius:20px!important;border:2px solid #ffe7a3!important;background:radial-gradient(circle at 30% 20%,#ffffff55,transparent 45%),linear-gradient(145deg,color-mix(in srgb,var(--rc,#ffd75e) 45%,#2a145c),#140a38)!important;box-shadow:0 0 0 3px #7a4a0c88,0 0 16px var(--rc,#ffd75e),0 6px 14px #0007,inset 0 1px 0 #fff8;filter:none!important}
+#home #cards .game-card-copy{max-width:100%!important}
+#home #cards .game-card-copy>b,#home #cards .game-card .game-tag{padding-right:66px!important}
+#home #cards .game-card .game-rankline strong{display:inline-block;font-size:.98rem;padding:2px 12px;margin-left:2px;border-radius:99px;background:#12082fcc;border:1.5px solid currentColor;text-shadow:none;box-shadow:0 2px 8px #0006,inset 0 1px 0 #ffffff30}
+#home .who .rchip i{width:34px!important;height:34px!important}
+#home .who .rchip em{font-size:.98rem!important;letter-spacing:.3px}
+/* Power Connect: slightly bigger, height-capped so buttons stay visible */
+html:not(.wide) #game #board.bulb{--bw:min(100% + 14px,max(300px,100dvh - 265px),540px);width:var(--bw)!important;max-width:none!important;margin-left:calc((100% - var(--bw))/2)!important;margin-right:0!important;flex-shrink:0}
+/* extra smooth */
+#board.bulb .tile{transition:transform .12s ease-out;-webkit-tap-highlight-color:transparent}
+#board.bulb .tile:active{transform:scale(.94)}
+#board.bulb .tile .wire{transition:transform .28s cubic-bezier(.22,1,.36,1),stroke .25s ease;will-change:transform}
+#board.word #wheel .key{transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .18s ease,box-shadow .18s ease;touch-action:none;-webkit-tap-highlight-color:transparent}
+#board.word .slot b{transition:background-color .25s ease,color .25s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+#home:not([hidden]),#levels:not([hidden]),#game:not([hidden]){animation:pmIn .22s ease-out}
+@keyframes pmIn{from{opacity:0}to{opacity:1}}
+button{touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#home,#levels,#game{animation:none!important}}
 </style>
 </body>
 </html>
