@@ -1515,6 +1515,7 @@ function rewardBox(title,load){
       if(b){const t=document.createElement('div');t.textContent='💡 '+data.hint.left;t.style.cssText='position:fixed;z-index:2147483600;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);padding:10px 16px;border-radius:99px;background:#ffce3c;color:#2b1c00;font:900 1.1rem system-ui';document.body.append(t);flyTo('💡',b,t);setTimeout(()=>t.remove(),2600)}}};
   document.body.append(w)}
 window.pmRewardBox=rewardBox;
+window.pmCoinSync=()=>coinCall('get');
 /* tell the player when their code is used, expired or cancelled */
 const rdDay=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
 function rdNotice(){
@@ -1529,7 +1530,7 @@ async function coinCall(op){
   if(op&&op!=='get'&&lvPend)await syncLeaderboard();
   if(!data.uid||!data.name||!navigator.onLine)return null;
   const r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:op||'get'});
-  if(r&&r.ok){coinInfo=r;coinPaint();codeDrop(r.drop);rdNotice();r7Box()}
+  if(r&&r.ok){coinInfo=r;coinPaint();codeDrop(r.drop);rdNotice();r7Box();pmRewards()}
   return r;
 }
 function codeDrop(list){if($('drop'))return;const seen=(dcGet('pm_drops')||'').split(','),d=(list||[]).find(x=>!seen.includes(x.code+x.until));if(!d)return;
@@ -1852,9 +1853,62 @@ function itemTap(t,i,has){
     buyPop(true,'Purchase successful',cost+' coins cut. It is now on top of My Collection.',0,[['✨ Use it now',()=>useItem(t,i),'prem'],['🎒 See My Collection',()=>{if($('store')){mineTab='all';storeTab='mine';$('store').scrollTop=0;storeDraw();$('store').scrollTop=0}}],]);
   },'prem'],['No']]);
 }
-if(navigator.share){const o=navigator.share.bind(navigator);try{navigator.share=d=>o(d).then(v=>{coinCall('share');return v})}catch(e){}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#shareSheet button,#shareSheet a');if(b&&!/close|✕|×/i.test(b.id+b.textContent+(b.getAttribute('aria-label')||'')))setTimeout(()=>coinCall('share'),1500)},true);
+if(navigator.share){const o=navigator.share.bind(navigator);try{navigator.share=d=>o(d).then(v=>{pmShared();return v})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#shareSheet a');if(b&&!/close|✕|×/i.test(b.id+b.textContent+(b.getAttribute('aria-label')||'')))pmMark()},true);
 window.pmReady=1;wear();
+/* ===== reward popups: share bonus and admin gifts ===== */
+let pmWait=0,pmShareDue=false;
+function pmMark(){pmWait=Date.now()}
+function pmShared(){pmWait=0;pmShareDue=true;coinCall('get').then(pmRewards)}
+function pmBack(){if(document.hidden)return;if(pmWait&&Date.now()-pmWait>1500)pmShared()}
+document.addEventListener('visibilitychange',pmBack);addEventListener('focus',pmBack);
+setInterval(()=>{if(!document.hidden&&!$('pmRw'))coinCall('get')},60000);
+function pmRewards(){
+  if($('pmRw')||$('rbox')||!coinInfo)return;
+  if(pmShareDue&&(coinInfo.shareDone||!coinInfo.share))pmShareDue=false;
+  if(pmShareDue)return pmPop('🚀','Thanks for sharing!','Your reward for sharing the game',coinInfo.share,{op:'share'});
+  const g=(coinInfo.gifts||[])[0];
+  if(!g)return;
+  const k=g.id.startsWith('item:')?['✨','New item from Admin!','Claim it, then find it in My Collection']
+    :g.id.startsWith('note:box:')?['📦','Gift box from Admin!','Tap Open to see your reward','Open']
+    :g.id.startsWith('note:cut:')?['ℹ️','Balance updated','Admin has deducted coins from your wallet','OK']
+    :g.id==='new5'?['🎉','Welcome gift!','A special reward for new players']
+    :['🎁','A gift from Admin!','Admin has sent you a reward'];
+  pmPop(k[0],k[1],k[2],g.amt,{op:'claim',gift:g.id,box:g.id.startsWith('note:box:')},k[3]);
+}
+function pmPop(icon,title,text,amt,body,btn='Claim'){
+  const w=document.createElement('div');w.id='pmRw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML=`<div class="rwc"><div class="rwi">${icon}</div><h3>${title}</h3><p>${text}</p>${+amt?`<b>${amt>0?'+':'−'}${Math.abs(amt)} 🪙</b>`:'<br><br>'}<button type="button">${btn}</button></div>`;
+  document.body.append(w);
+  const b=w.querySelector('button');
+  b.onclick=async()=>{
+    b.disabled=true;b.textContent='Claiming…';
+    let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),...body})}catch(e){}
+    if(!r||!r.ok){b.disabled=false;b.textContent='Try again';return}
+    if(body.op==='share'){pmShareDue=false;document.querySelectorAll('.pmShareNote').forEach(n=>n.remove())}
+    const from=b.getBoundingClientRect(),pill=$('coinPill'),to=pill?pill.getBoundingClientRect():{left:innerWidth-60,top:20,width:0,height:0};
+    w.classList.add('out');
+    for(let i=0;i<18&&amt>0&&document.body.animate;i++){
+      const c=document.createElement('i');c.className='rwcoin';c.textContent='🪙';
+      c.style.left=from.left+from.width/2+'px';c.style.top=from.top+'px';document.body.append(c);
+      const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top-from.top,sx=(Math.random()-.5)*240,sy=(Math.random()-.5)*200;
+      c.animate([{transform:'scale(.4)'},{transform:`translate(${sx}px,${sy}px) scale(1.3)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.7)`}],{duration:900,delay:i*35,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove();
+    }
+    setTimeout(()=>{w.remove();coinInfo=r;if($('store'))storeDraw();coinPaint();if(body.box&&window.pmOpenBox)window.pmOpenBox();else pmRewards()},body.box?450:1400);
+  };
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pmShareNote{grid-column:1/-1;text-align:center;font-size:.8rem;font-weight:700;color:#f59e0b}
+#pmRw{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(10,6,30,.75);backdrop-filter:blur(6px);transition:opacity .4s}
+#pmRw.out{opacity:0;pointer-events:none}
+#pmRw .rwc{width:min(330px,100%);text-align:center;color:#fff;padding:28px 22px;border-radius:28px;border:2px solid #fbbf24;background:linear-gradient(160deg,#4c1d95,#1e1b4b);box-shadow:0 0 45px rgba(251,191,36,.45);animation:rwIn .55s cubic-bezier(.2,1.5,.4,1)}
+#pmRw .rwi{font-size:4rem;animation:rwFloat 1.8s ease-in-out infinite}
+#pmRw h3{margin:8px 0 4px;font-size:1.35rem}#pmRw p{margin:0;opacity:.8}
+#pmRw b{display:block;margin:14px 0;font-size:2.4rem;color:#fde047}
+#pmRw button{width:100%;padding:14px;border:0;border-radius:16px;font:800 1.1rem system-ui;color:#3b1d00;background:linear-gradient(120deg,#fde047,#f97316);cursor:pointer}
+.rwcoin{position:fixed;z-index:100000;font-style:normal;font-size:1.6rem;pointer-events:none}
+@keyframes rwIn{from{transform:scale(.4) translateY(60px);opacity:0}}@keyframes rwFloat{50%{transform:translateY(-8px) rotate(6deg)}}
+</style>`);
 {const n=document.querySelector('#drawer .mhead');if(n){const b=document.createElement('button');b.type='button';b.className='mitem';b.innerHTML='<i style="--c:linear-gradient(135deg,#fde047,#f97316)">🛍️</i><span>My Store<small>Icons, fonts and frames</small></span>';b.onclick=()=>{$('drawer').classList.remove('open');storeOpen('icon')};const h=document.createElement('p');h.className='msec';h.textContent='Shop';document.querySelector('#drawer [data-page=about]').previousElementSibling.before(h);h.after(b);const q=b.cloneNode();q.innerHTML='<i style="--c:linear-gradient(135deg,#f472b6,#7c3aed)">🎟️</i><span>Redeem Codes<small>Make or use a code</small></span>';q.onclick=()=>{$('drawer').classList.remove('open');redeemOpen()};b.after(q)}}
 
 /* ---------- daily hints (shared by all games) ---------- */
@@ -2147,7 +2201,7 @@ const mailHref=()=>`mailto:${MAIL.join('@')}?subject=${encodeURIComponent(APP+' 
 const waHref=()=>`https://wa.me/${WHATSAPP_NUMBER}?text=${msgFor()}`;
 const panel=(h,t)=>`<div class="panel"><h3>${h}</h3><p>${t}</p></div>`;
 const SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
-const GAME_URL='https://nexplaygames.pages.dev/';
+const GAME_URL='https://nexplaygames.pages.dev/games/master-puzzle/files/puzmaster';
 function hostUrl(){return GAME_URL}
 function profileText(){
   const L=[`${data.name} is ranked ${RANKS[overall()][0]} on ${APP}!`];let tot=0;
@@ -2174,7 +2228,7 @@ function openShare(full){ // our own bottom sheet, used when the phone share she
 async function shareProfile(mode){
   const full=profileText()+'\n'+GAME_URL; // the full game link is always part of the shared text
   if(mode==='copy')return copyText(full,'Copied! Paste it anywhere to share.');
-  if(mode==='wa')return openLink('https://wa.me/?text='+encodeURIComponent(full));
+  if(mode==='wa')return pmMark(),openLink('https://wa.me/?text='+encodeURIComponent(full));
   if(navigator.share){try{await navigator.share({title:APP,text:full});return}catch(e){if(e&&e.name==='AbortError')return}} // phone share sheet from the bottom (WhatsApp, Facebook, Chrome...)
   openShare(full)}
 /* ---------- backup code v3: one code per 30 days, usable once, locked to the Player ID ---------- */
@@ -2590,7 +2644,7 @@ const PAGES={
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
     return `<div class="pframe"><span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2><p class="pfid">Player ID: <b>${idOf(data.uid)}</b></p></div>`+
     `<div class="panel"><h3>Player progress</h3><p>${starSvg(1,16)} ${tot} total stars · ${all.reduce((n,x)=>n+x.p.done,0)} levels completed across all games</p></div>`+
-    `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button></div>`+
+    `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button>${coinInfo&&(coinInfo.shareDone||!coinInfo.share)?'':`<small class="pmShareNote">🎁 Share and earn ${coinInfo?coinInfo.share:150} coins</small>`}</div>`+
     all.map(({g,p,s},idx)=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="profile-game-rank pgr-${idx}"><div class="pgr-head"><div><h3>${g.title}</h3><span class="pgr-rank" style="--rank-color:${r[2]}">${r[0]}</span></div><div class="pgr-emblem" style="--rank-color:${r[2]}"><svg viewBox="0 0 100 100">${badge(ri)}</svg></div></div><div class="pgr-stat">${p.done>=TOTAL?'All levels complete':'Current level: '+(p.done+1)+' · Chapter '+chOf(Math.min(p.done+1,TOTAL))}</div><div class="pgr-stat">Completed: <b>${p.done} / ${TOTAL}</b></div><div class="pgr-stars">${starSvg(1,19)} <b>${s}</b> stars</div><div class="pgr-track"><i style="width:${p.done/TOTAL*100}%"></i></div><div class="pgr-foot"><span>INDIVIDUAL RANK</span><b>${p.done}/500</b></div></div>`}).join('')+
     (refreshHints(),panel('Hints left today',`${data.hint.left} hints`+(data.hint.left<3&&data.hint.resetAt?` &middot; 3 hints back in ${hLeft()}`:'')))+`<div class="name-card"><div class="name-card-top"><span class="name-card-icon">✦</span><div><small>PLAYER IDENTITY</small><h3>Make your name yours</h3></div></div><p>Choose a name that represents you in Puzzle Master. Your profile and shared score will use this name.</p><button class="btn name-change-btn" id="rename">&#9998; Change name</button></div>`}],
   backup:['Backup',()=>backupPanel()],
@@ -3422,20 +3476,21 @@ function tick(){var home=$('home'),game=$('game'),onHome=!!home&&!home.hidden,da
 var S=null,busy=false,lastTry=0;
 function reply(r){return r.json().then(function(x){if(x.ok&&x.streak){S=x.streak;tick()}return x})}
 window.pmStreak=function(s){S=s||null;tick()};
+window.pmOpenBox=function(){if(!window.pmAddHint||!window.pmRewardBox)return;window.pmRewardBox('🎁 Gift box from Admin',function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n,coins:x.streak.coins,done:window.pmCoinSync}})})};
 function streakTick(sec,onHome){var b=$('skCard'),off=(C.skoff||'').trim().toLowerCase()==='off',need=Math.max(1,parseInt(C.skmin,10)||20);
   if(!S||off){if(b)b.remove();return}
   if(!S.today&&sec>=need*60&&Date.now()-lastTry>30000){lastTry=Date.now();send('streak=done').then(reply).catch(function(){})}
   var cards=$('cards');if(!cards)return;
   if(!b){b=el('div');b.id='skCard';b.style.cssText='box-sizing:border-box;width:100%;margin:0 0 14px;padding:14px;border-radius:20px;border:2px solid #ff8a3d;background:linear-gradient(110deg,#3b0d5c,#7c2d12);color:#fff;font:700 .95rem system-ui;overflow-wrap:anywhere';cards.before(b)}
   var mins=Math.min(need,Math.floor(sec/60)),sig=[S.n,S.days,S.today,S.box,mins,need].join();if(b.dataset.sig===sig)return;b.dataset.sig=sig;b.textContent='';
-  b.append(el('div','','🔥 Streak: '+S.n+' of '+S.days+' days'),el('small','','Finish all days to win a box with '+S.hints+' hints'));
+  b.append(el('div','','🔥 Streak: '+S.n+' of '+S.days+' days'),el('small','','Finish all days to win a box with '+S.hints+' hints + 200 coins'));
   b.lastChild.style.cssText='display:block;margin-top:2px;font-weight:600;color:#fed7aa';
   var dots=el('div');dots.style.cssText='display:grid;gap:5px;margin:10px 0;grid-template-columns:repeat('+Math.min(S.days,10)+',minmax(0,1fr))';
   for(var i=0;i<S.days;i++){var on=i<S.n,d=el('span','',on?'✓':i===S.days-1?'🎁':String(i+1));d.style.cssText='display:grid;place-items:center;height:30px;border-radius:9px;font:800 .8rem system-ui;background:'+(on?'#ffce3c':'#ffffff1f')+';color:'+(on?'#2b1c00':'#fff');dots.append(d)}b.append(dots);
   b.append(el('div','',S.today?'✅ Today is complete. Come back tomorrow.':'Play today: '+mins+' of '+need+' minutes'));
   var bar=el('div'),fill=el('i');bar.style.cssText='height:8px;margin-top:6px;border-radius:6px;background:#0005;overflow:hidden';fill.style.cssText='display:block;height:100%;background:#4ade80;width:'+(S.today?100:Math.round(100*mins/need))+'%';bar.append(fill);b.append(bar);
-  if(S.box>0){var o=el('button','','🎁 Open reward box: '+S.hints+' hints');o.type='button';o.style.cssText='width:100%;margin-top:10px;padding:11px;border:0;border-radius:16px;background:#ffce3c;color:#2b1c00;font:800 1rem system-ui';
-    o.onclick=function(){if(!window.pmAddHint||!window.pmRewardBox)return;window.pmRewardBox('🔥 Streak reward box',function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n}})})};b.append(o)}}
+  if(S.box>0){var o=el('button','','🎁 Open reward box: '+S.hints+' hints + 200 coins');o.type='button';o.style.cssText='width:100%;margin-top:10px;padding:11px;border:0;border-radius:16px;background:#ffce3c;color:#2b1c00;font:800 1rem system-ui';
+    o.onclick=function(){if(!window.pmAddHint||!window.pmRewardBox)return;window.pmRewardBox('🔥 Streak reward box',function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n,coins:x.streak.coins,done:window.pmCoinSync}})})};b.append(o)}}
 var css=el('style');document.head.append(css);
 window.pmExtra=function(c){C=c;css.textContent=(c.hide||'').toLowerCase().split(',').map(function(x){return x.replace(/[^a-z]/g,'')}).filter(function(x){return x&&x!=='home'}).map(function(x){return '[data-page="'+x+'"]{display:none!important}'}).join('');tick()};
 setInterval(tick,5000)})();
