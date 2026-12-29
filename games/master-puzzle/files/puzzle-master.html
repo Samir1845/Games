@@ -973,7 +973,7 @@ html.wide #game #board.unlock #wheel{width:min(300px,100%,calc(100vh - 40px))!im
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.8 · Live Splash</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.9 · Safe Save</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1083,23 +1083,29 @@ function applyCloud(s){ // D1 is authoritative: replace local progress with the 
   for(const id of ['bulb','water','word']){const [n,x]=s.g[id]||[0,''],g=data.g[id];g.done=Math.min(TOTAL,n);g.stars={};for(let l=1;l<=g.done;l++)g.stars[l]=+x[l-1]||0}
   if(s.data&&s.data.hint)data.hint={...data.hint,...s.data.hint};
   data.adm=s.adm;data.fix={r:s.r,p:s.p};save();names();}
-let cloudBusy=false;
+let cloudBusy=false,cloudAgain=false,saveWait=0,saveRetry=0,coinSeen=0;
+const saveLater=()=>{clearTimeout(saveRetry);saveWait=Math.min(120000,saveWait?saveWait*2:8000);saveRetry=setTimeout(syncLeaderboard,saveWait)}; // 8s, 16s, 32s … until it reaches the server
+addEventListener('online',()=>{saveWait=0;queueLeaderboardSync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&lbSyncTimer){clearTimeout(lbSyncTimer);syncLeaderboard()}});
 async function syncLeaderboard(){ // permanent cloud save; the server also builds the leaderboard from it
-  if(cloudBusy||accessBlocked||!data.name||!data.uid||!navigator.onLine)return;
+  if(cloudBusy){cloudAgain=true;return}
+  if(accessBlocked||!data.name||!data.uid||!navigator.onLine)return;
   if(!accessChecked){const allowed=await checkAdminControl();if(!allowed)return}
   cloudBusy=true;
   try{
     await syncPlayer();
     const body={uid:data.uid,dk:dkey(),adm:data.adm|0,g:gPack(),tb:tbGet(),data:{hint:data.hint,wear:hasWear()?worn():undefined}},key=JSON.stringify(body);
-    if(key===lbLastPayload){await coinSync();return}
+    if(key===lbLastPayload){if(Date.now()-coinSeen>300000){coinSeen=Date.now();await coinSync()}return}
     const r=await api('/bk/save',body);
-    if(!r||body.uid!==data.uid)return;
+    if(!r){saveLater();return}
+    saveWait=0;clearTimeout(saveRetry);
+    if(body.uid!==data.uid)return;
     if(r.ok){putWear(r.wear);lbLastPayload=key;try{localStorage.removeItem('pm_tb')}catch(e){}pendOld=false;coinPend=0;lvPend=0;keepPend();coinSync();const f={r:r.r,p:r.p};if(JSON.stringify(f)!==JSON.stringify(data.fix||{r:null,p:null})){data.fix=f;save();names()}}
     else if(r.error==='admin'){pendOld=false;coinPend=0;keepPend();applyCloud(r.save)}else if(r.error==='blocked'){accessBlocked=true;try{localStorage.setItem('pm_blk',r.reason||'Your access has been restricted by the administrator.')}catch{}accessScreen('Account blocked',r.reason||'Your access has been restricted by the administrator.')}else if(r.error==='deleted'){freshAfterRemoval()};
-  }finally{cloudBusy=false}
+  }finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;queueLeaderboardSync()}}
 }
 setTimeout(queueLeaderboardSync,3000);
-function queueLeaderboardSync(){clearTimeout(lbSyncTimer);lbSyncTimer=setTimeout(syncLeaderboard,900);}
+function queueLeaderboardSync(){clearTimeout(lbSyncTimer);lbSyncTimer=setTimeout(syncLeaderboard,3000);}
 window.addEventListener('online',queueLeaderboardSync);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();if(lvPend)syncLeaderboard()}else if(awayAt&&Date.now()-awayAt>300000){queueLeaderboardSync();checkAdminControl()}});
 window.addEventListener('pagehide',()=>{if(lvPend)syncLeaderboard()});
@@ -2195,6 +2201,12 @@ const lockSet=o=>{try{localStorage.setItem(LKEY,JSON.stringify(o))}catch{}};
 const lockLeft=()=>Math.max(0,(lockGet().u||0)-Date.now());
 function lockFail(){const o=lockGet();o.f=(o.f|0)+1;if(o.f>=BK_TRIES){o.f=0;o.u=Date.now()+BK_LOCK}lockSet(o)}
 const lockClear=()=>lockSet({f:0,u:0});
+/* weak network: show the last leaderboard at once if the server takes over 2.5s or fails */
+(()=>{const real=window.fetch.bind(window),K='pm_lbc';window.fetch=(u,o)=>{if(!String(u).includes('/lb/top'))return real(u,o);
+  let old=null;try{old=localStorage.getItem(K)}catch{}
+  const net=real(u,o).then(r=>{if(r.ok)r.clone().text().then(t=>{try{localStorage.setItem(K,t)}catch{}});else if(old)throw 0;return r});
+  if(!old)return net;const kept=()=>new Response(old,{headers:{'Content-Type':'application/json'}});
+  return Promise.race([net.catch(kept),new Promise(res=>setTimeout(()=>res(kept()),2500))])}})();
 /* backup server (Cloudflare Worker pm-block): codes, checks and blocking all happen there */
 const API='https://pm-block.ganiesamir147.workers.dev',DKEY='puzzleMaster_dk';
 let NONET='Backup needs internet. Check your connection and try again.';
@@ -2281,7 +2293,7 @@ async function checkAdminControl(){
     if(data.uid!==uid)return true; // restored while waiting: ignore the old player's answer
     if(r&&r.lk){pmLk=r.lk;try{localStorage.setItem('pm_lk',JSON.stringify(pmLk))}catch{}}
     if(!r){if(accessBlocked)return false; // a blocked player stays blocked
-      if(window.pmHttp>=500&&++srvFails>=3&&!srvSkip){serverDown();return false}
+      if(!data.name&&window.pmHttp>=500&&++srvFails>=3&&!srvSkip) /* only when the server fails AND the game cannot start */{serverDown();return false}
       hideAccessScreen();return true}
     srvFails=0;
     if(r.error==='blocked')try{localStorage.setItem('pm_blk',r.reason||'Your access has been restricted by the administrator.')}catch{}
@@ -2301,8 +2313,8 @@ setTimeout(()=>checkAdminControl(),0);
 addEventListener('online',()=>checkAdminControl());
 setInterval(()=>{if(!accessChecked&&!document.hidden)checkAdminControl()},20000); // no answer yet: keep trying quietly
 setInterval(()=>{if(!document.hidden)checkAdminControl()},900000);
-let lastSeen=Date.now();document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')&&Date.now()-lastSeen>60000){lastSeen=Date.now();checkAdminControl()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSeen>60000){lastSeen=Date.now();checkAdminControl()}});
+let lastSeen=Date.now();document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')&&Date.now()-lastSeen>180000){lastSeen=Date.now();checkAdminControl()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSeen>180000){lastSeen=Date.now();checkAdminControl()}});
 setTimeout(syncPlayer,4000);setInterval(()=>{if(!document.hidden)syncPlayer()},300000);
 const bkFp=()=>{ // fingerprint of everything a code holds: name + levels + stars. If it changes, the code is rebuilt.
   const g=[];for(const id in data.g){const p=data.g[id];let x='';for(let l=1;l<=p.done;l++)x+=Math.min(3,Math.max(0,p.stars[l]|0));g.push(p.done+':'+x)}
