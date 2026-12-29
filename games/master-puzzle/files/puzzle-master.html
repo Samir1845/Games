@@ -3860,6 +3860,61 @@ em.play:not(#_a#_b#_c#_d#_e#_f#_g)::after{content:none!important}
 .am,.ac .am{width:54px!important;height:54px!important}
 #drawer .mwho .achChip img,.pframe .achChip img{width:18px!important;height:18px!important}
 .achBig img{width:130px!important;height:130px!important}
+/* Compact Achievements – Mobile Fit */
+#achPage {
+  padding: 10px 10px 25px !important;
+}
+
+#achPage .ag {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+#achPage .ac {
+  min-width: 0 !important;
+  padding: 8px 4px !important;
+  gap: 4px !important;
+  border-radius: 13px !important;
+  border-width: 1px !important;
+}
+
+#achPage .ac .am {
+  width: 42px !important;
+  height: 42px !important;
+  margin: 2px auto !important;
+}
+
+#achPage .ac b {
+  font-size: 0.68rem !important;
+  line-height: 1.15 !important;
+  min-height: 2.3em !important;
+  overflow-wrap: anywhere !important;
+}
+
+#achPage .ac small {
+  font-size: 0.58rem !important;
+  line-height: 1.2 !important;
+}
+
+#achPage .apg {
+  font-size: 0.55rem !important;
+  margin-top: 3px !important;
+}
+
+@media (max-width: 360px) {
+  #achPage .ag {
+    gap: 5px !important;
+  }
+
+  #achPage .ac .am {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  #achPage .ac {
+    padding: 6px 3px !important;
+  }
+}
 </style>
 </body>
 </html>
