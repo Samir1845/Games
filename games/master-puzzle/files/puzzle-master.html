@@ -973,7 +973,7 @@ html.wide #game #board.unlock #wheel{width:min(300px,100%,calc(100vh - 40px))!im
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.3 · Backup Care</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.1.6 · Shop Lock</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1402,7 +1402,7 @@ function win(stars0,text){const wk=gid+':'+level;if(!winCounted.has(wk)){winCoun
   [523,659,784,1047].forEach((f,i)=>beep(f,.18,i*.11));
 }
 let winAt=0,winGot=0;
-function showWin(){clearTimeout(winT);if($('game').hidden||!done||!winAt)return;winAt=0;$('win').hidden=false;if(winGot)setTimeout(flyCoins,1500);autoNext()}
+function showWin(){clearTimeout(winT);if($('game').hidden||!done||!winAt)return;winAt=0;$('win').hidden=false;if(winGot)setTimeout(flyCoins,900);autoNext()}
 setInterval(()=>{if(winAt&&Date.now()-winAt>1800)showWin()},700); // safety net if the timer was lost
 
 // after the stars and coins are seen, the next level splash opens by itself
@@ -1434,6 +1434,7 @@ function buyPop(ok,title,text,cost,buttons){
   const x=document.createElement('button');x.type='button';x.className='sbuy';x.textContent='Tap to close';x.onclick=()=>w.remove();c.append(x);return w}
 const lowPop=cost=>{const w=buyPop(false,'Not enough coins',"You don't have enough coins.",cost);w.classList.add('lowtop');return w};
 async function coinBuy(){
+  if(pmDeny('store')||lockShow('shop'))return; // locked: no coin spending from any screen, games included
   if(coinBusy)return;
   if(!coinInfo){toast('Please check your internet');return}
   if(coinInfo.bal<coinInfo.price){lowPop(coinInfo.price);return}
@@ -1453,9 +1454,36 @@ let lvPend=0,awayAt=0;
 let coinInfo=null,coinBusy=false,coinPend=0;
 let pendOld=false;try{coinPend=+localStorage.getItem('pm_pend')||0;if(coinPend){lvPend=1;pendOld=true}}catch(e){}
 function keepPend(){try{localStorage.setItem('pm_pend',coinPend)}catch(e){}}
-function flyCoins(){const a=$('stars').getBoundingClientRect(),el=$('winCoin');if(!el||el.hidden)return;const b=el.getBoundingClientRect();if(!a.width||!b.width)return;
-  for(let i=0;i<10;i++){const c=document.createElement('span');c.textContent='🪙';c.style.cssText='position:fixed;z-index:9999;pointer-events:none;font-size:22px;left:'+(a.left+a.width/2)+'px;top:'+(a.top+a.height/2)+'px';document.body.append(c);if(!c.animate){c.remove();continue}
-    const x=b.left+b.width/2-a.left-a.width/2,y=b.top-a.top,s=(i-4.5)*18;c.animate([{transform:'scale(.4)',opacity:0},{transform:'translate('+s+'px,-40px) scale(1.3)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.9}],{duration:1100,delay:i*60,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>c.remove()}}
+function flyCoins(){const st=$('stars'),el=$('winCoin');if(!el||el.hidden||!winGot||$('win').hidden)return;
+  const got=winGot,p=$('coinPill'),to=Math.max(got,p?+p.dataset.v||0:0),from=to-got,N=18,els=[];
+  if(!$('chCss'))document.head.insertAdjacentHTML('beforeend','<style id="chCss">#coinHud{position:fixed;z-index:2147483000;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 18px 7px 8px;border-radius:40px;background:linear-gradient(180deg,#2b2160,#171033);border:2px solid #ffcf4a;color:#ffe58a;font-weight:800;font-size:1.15rem;box-shadow:0 6px 24px #ffb30066;pointer-events:none;white-space:nowrap}.chc{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffc928 55%,#c77d00);border:2px solid #fff0a0;color:#a86200;font:900 15px/1 sans-serif;box-shadow:0 0 10px #ffc928aa}.chfx{position:fixed;left:0;top:0;z-index:2147483001;pointer-events:none}.chdot{width:7px;height:7px;border-radius:50%;background:#fff3a6;box-shadow:0 0 8px 3px #ffc928}.chring{width:60px;height:60px;margin:-30px;border-radius:50%;border:3px solid #ffe58a}</style>');
+  if($('coinHud'))$('coinHud').remove();
+  const hud=document.createElement('div');hud.id='coinHud';hud.innerHTML='<span class="chc">★</span><b></b>';document.body.append(hud);
+  const num=hud.querySelector('b');num.textContent=fmtC(from);
+  const done=()=>{els.forEach(e=>e.remove());hud.remove()};
+  const watch=setInterval(()=>{if($('win').hidden||$('coinHud')!==hud){clearInterval(watch);done()}},150);
+  const end=()=>setTimeout(()=>{clearInterval(watch);done()},1300);
+  if(!hud.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){num.textContent=fmtC(to);end();return}
+  hud.animate([{translate:'0 -80px',opacity:0},{translate:'0 0',opacity:1}],{duration:350,easing:'cubic-bezier(.2,1.6,.4,1)'});
+  const fx=(cls,frames,o)=>{const e=document.createElement('span');e.className='chfx '+cls;if(cls==='chc')e.textContent='★';document.body.append(e);els.push(e);const an=e.animate(frames,Object.assign({fill:'both'},o));an.addEventListener('finish',()=>e.remove());return an};
+  const at=(x,y,k,r)=>({transform:'translate('+(x-14)+'px,'+(y-14)+'px) scale('+k+') rotateY('+r+'deg)'});
+  const r=st.getBoundingClientRect(),h=hud.querySelector('.chc').getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2,tx=h.left+14,ty=parseFloat(getComputedStyle(hud).top)+23;
+  fx('chring',[{transform:'translate('+sx+'px,'+sy+'px) scale(.2)',opacity:1},{transform:'translate('+sx+'px,'+sy+'px) scale(3)',opacity:0}],{duration:600,easing:'ease-out'});
+  let hit=0;
+  for(let i=0;i<N;i++){
+    const ang=i/N*6.283,rad=55+(i%3)*28,bx=sx+Math.cos(ang)*rad,by=sy+Math.sin(ang)*rad*.75,side=i%2?1:-1,cx=bx+side*130,cy=(by+ty)/2+40;
+    // burst out, hang for a moment, then swirl up in a curve
+    const fr=[Object.assign(at(sx,sy,.2,0),{offset:0,opacity:0}),Object.assign(at(bx,by,1.25,360),{offset:.25,opacity:1}),Object.assign(at(bx,by-10,1.1,540),{offset:.42})];
+    for(let j=1;j<=8;j++){const t=j/8,e=t*t,u=1-e;fr.push(Object.assign(at(u*u*bx+2*u*e*cx+e*e*tx,u*u*(by-10)+2*u*e*cy+e*e*ty,1.1-.35*t,540+t*720),{offset:.42+.58*t}))}
+    const dur=1300,del=i*45;
+    fx('chc',fr,{duration:dur,delay:del}).addEventListener('finish',()=>{if(!hud.isConnected)return;
+      hit++;num.textContent=fmtC(from+Math.round(got*hit/N));
+      hud.animate([{scale:'1.18',filter:'brightness(1.6)'},{scale:'1',filter:'brightness(1)'}],{duration:180});
+      beep(880+hit*35,.06,0);
+      for(let k=0;k<3;k++){const q=Math.random()*6.283;fx('chdot',[{transform:'translate('+tx+'px,'+ty+'px)',opacity:1},{transform:'translate('+(tx+Math.cos(q)*38)+'px,'+(ty+Math.sin(q)*30)+'px) scale(.2)',opacity:0}],{duration:400,easing:'ease-out'})}
+      if(hit===N){num.textContent=fmtC(to);end()}});
+  }
+}
 function tbGet(){try{return JSON.parse(localStorage.getItem('pm_tb'))||{}}catch(e){return{}}}
 function coinWin(stars,rem,key){const [g,l]=key.split(':');
   const bonus=stars===3?Math.floor(Math.min(120,rem)/5)*7:0;if(bonus){const t=tbGet();t[key]=rem;try{localStorage.setItem('pm_tb',JSON.stringify(t))}catch(e){}}
@@ -1645,7 +1673,7 @@ async function redeem(code){
 }
 const codeErr=r=>({used:'This code is already used',code:'Invalid or expired code',own:'You cannot redeem your own code',wait:'Only once in 30 days',low:'Not enough coins',shop:'Shop is off right now',bad:'This item is not available',closed:'Blocked by the administrator',off:'Codes are closed right now',amount:'Out of limit. Enter 100 to 1,000,000 coins'})[r&&r.error]||'Please check your internet';
 let genAsk=0;
-async function redeemOpen(){if(lockShow('redeem'))return;
+async function redeemOpen(){if(pmDeny('redeem')||lockShow('redeem'))return;
   let s=$('redeem');if(!s){s=document.createElement('div');s.id='redeem';document.body.append(s)}
   window.rdLoading=true;redeemDraw();
   do{try{await coinCall('get')}catch(e){}if(!coinInfo)await new Promise(k=>setTimeout(k,2500))}while(!coinInfo&&data.name&&data.uid&&$('redeem'));
@@ -1716,7 +1744,7 @@ async function storeLoad(){ // keep trying while the shop is open
   finally{storeLoading=false}
   if($('store'))storeDraw();
 }
-function storeOpen(tab){if(lockShow('shop'))return;
+function storeOpen(tab){if(pmDeny('store')||lockShow('shop'))return;
   if(lvPend)syncLeaderboard();
   storeTab=tab;let s=$('store');
   if(!s){s=document.createElement('div');s.id='store';document.body.append(s)}
@@ -2606,13 +2634,26 @@ async function loadLeaderboard(){
   finally{lbFetchBusy=false}
 }
 
+/* ---------- one gate for every locked page ---------- */
+function pmDeny(p,quiet){let off={},pl=[];try{off=JSON.parse(localStorage.getItem('pm_off'))||{};pl=(localStorage.getItem('pm_plock')||'').split(/[,|]/)}catch(e){}
+  if(p==='home'||!p)return false;const menu=!!off.g_menu;if(!menu&&!pl.includes(p))return false;
+  if(!quiet&&!document.querySelector('.pmfull')){const w=document.createElement('div');w.className='pmfull';w.innerHTML='<div class="pmlock"><i>🔒</i><b>'+(menu?'Menu is locked':'Page is locked')+'</b><div>The admin has locked '+(menu?'the menu':'this page')+' for now.</div><button type="button">OK</button></div>';w.querySelector('button').onclick=()=>w.remove();document.body.append(w)}
+  return true}
+const pmPageOf=b=>b.id==='menuBtn'?'menu':b.id==='leaderboardHome'?'leaderboard':b.id==='coinPill'||b.id==='winCoin'?'store':b.dataset.page||(b.closest('#drawer')?(/redeem/i.test(b.textContent)?'redeem':/\b(shop|store)\b/i.test(b.textContent)?'store':''):'');
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,a,[data-page]');if(!b||b.closest('.pmfull,#pmLock'))return;if(pmDeny(pmPageOf(b))){e.preventDefault();e.stopImmediatePropagation()}},true);
+setInterval(()=>{const v=i=>{const x=document.getElementById(i);return x&&!x.hidden};
+  if(v('page')&&pmDeny($('pTitle').dataset.kind))home();
+  for(const [i,p] of [['store','store'],['redeem','redeem']]){const x=document.getElementById(i);if(x&&pmDeny(p))x.remove()}
+  if(!v('home')&&!v('page')){let off={};try{off=JSON.parse(localStorage.getItem('pm_off'))||{}}catch(e){}if(off[{bulb:'g_bulb',water:'g_water',word:'g_word'}[gid]]){home();if(window.pmLocked)window.pmLocked(GAMES[gid].title)}}},500);
 function openLeaderboard(){
+  if(pmDeny('leaderboard'))return;
   mark('pleaderboard',openLeaderboard);leave();show('page');$('pTitle').textContent='';$('pTitle').dataset.kind='leaderboard';document.title='Global Leaderboard - Puzzle Master';
   $('pBody').innerHTML=`<div class="lb-wrap"><div class="lb-hero"><div class="lb-crown">👑</div><h2>Leaderboard</h2><div class="lb-ribbon">🏆 All-time Champions 🏆</div><p>Climb the ranks. Reach the Global Top 20.</p><div class="lb-meta"><b class="lb-week">All-time rankings · Top 20 players</b></div></div><div id="lbList" class="lb-list"><div class="lb-empty">Loading leaderboard…</div></div><p class="lb-foot">Highest global rank gets priority · Individual rank breaks ties · Top 20 players</p></div>`;
   clearInterval(lbRefreshTimer);loadLeaderboard();lbRefreshTimer=setInterval(loadLeaderboard,21600000);names();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('page')&&!$('page').hidden&&$('pTitle').dataset.kind==='leaderboard')loadLeaderboard();});
 function page(id){
+  if(pmDeny(id))return;
   if(id==='leaderboard')return openLeaderboard();
   if(id==='home')return home();
   mark('p'+id,()=>page(id));leave();show('page');$('pTitle').dataset.kind=id;$('pTitle').textContent=PAGES[id][0];$('pBody').innerHTML=PAGES[id][1]()+faqHtml(id);document.title=PAGES[id][0]+' - Puzzle Master: Mind Games';names();startMusic();
