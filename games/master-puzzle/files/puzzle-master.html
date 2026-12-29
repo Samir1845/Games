@@ -2995,7 +2995,7 @@ function achBar(a){if(!a[5])return '';const f=n=>n>=1e6?+(Math.floor(n/1e4)/100)
   return '<span class="apg" style="--a:'+c+'"><s><u style="width:'+Math.min(100,a[4]/a[5]*100)+'%"></u></s>'+f(a[4])+' / '+f(a[5])+'</span>'}
 function achPaint(){
   if(!achD)return;const u=achFind(achD.use),next=achD.list.find(a=>!achD.got[a[0]]),sm=document.querySelector('#achBtn small');
-  if(sm)sm.textContent=next?'Next: '+next[3]:'All unlocked';
+  if(sm){const t=u?u[1]:'Your trophy hall';if(sm.textContent!==t)sm.textContent=t;const i=document.querySelector('#achBtn i');if(u&&i.dataset.a!==u[0]){i.dataset.a=u[0];i.innerHTML=achIcon(u)}}
   document.querySelectorAll('.who,.pframe,#drawer .mwho').forEach(box=>{let c=box.querySelector('.achChip');if(!u){if(c)c.remove();return}
     if(!c){c=document.createElement('span');c.className='achChip';box.classList.contains('who')?box.append(c):box.querySelector('.pname').after(c)}
     if(c.dataset.a!==u[0]){c.dataset.a=u[0];c.innerHTML=achIcon(u)+(box.classList.contains('who')?'':' '+u[1])}})}
@@ -3024,7 +3024,7 @@ setInterval(()=>{achPaint();
   d.innerHTML='<div class="rays"></div><div class="lg achBig">'+achIcon(a)+'</div><small>ACHIEVEMENT UNLOCKED</small><h2>'+a[1]+'</h2>'+(fresh.length>1?'<small>+'+(fresh.length-1)+' more in Achievements</small>':'');
   document.body.append(d);[523,784,1047,1319].forEach((f,k)=>beep(f,.25,k*.16));setTimeout(()=>d.remove(),3000)},800);
 {const at=document.querySelector('#drawer nav button[data-page="profile"],button[data-page="profile"]:not(.who)');
-  if(at){const b=document.createElement('button');b.id='achBtn';b.type='button';b.innerHTML='<i style="--c:linear-gradient(135deg,#fde68a,#d97706 55%,#6d28d9)">🏅</i><span>Achievements<small>Your trophy hall</small></span>';
+  if(at){const b=document.createElement('button');b.id='achBtn';b.className='mitem';b.type='button';b.innerHTML='<i style="--c:linear-gradient(135deg,#fde68a,#d97706 55%,#6d28d9)">🏅</i><span>Achievements<small>Your trophy hall</small></span>';
     b.onclick=()=>{const x=$('menuX');if(x)x.click();achOpen();coinCall('get')};at.after(b)}}
 {const old=profileText;profileText=()=>{const u=achD&&achFind(achD.use);return old()+(u?'\n'+u[2]+' Achievement: '+u[1]:'')}}
 })();
@@ -3822,6 +3822,19 @@ em.play:not(#_a#_b#_c#_d#_e#_f#_g)::after{content:none!important}
 .ac b{font-size:.78rem}.ac small{font-size:.66rem;color:#c9f4ff}.ac.on{box-shadow:0 0 18px #fbbf24}.ac.off{border-color:#ffffff2e;background:#ffffff0d}
 .am{display:grid;place-items:center;width:58px;height:64px;margin:auto;font-style:normal;font-size:28px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(145deg,#fff3b0,#d97706 55%,#7c2d12)}
 .am.lk{background:#ffffff1c;font-size:22px}.achBig{font-size:8rem;text-align:center}
+</style>
+<style>
+.am,.ac .am{clip-path:none!important;border-radius:50%!important;overflow:hidden!important;width:72px!important;height:72px!important;margin:0 auto!important;padding:0!important;display:block!important}
+.am.lk{overflow:visible!important}
+.am img,.achBig img,.achChip img,#achBtn i img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;display:block}
+.achBig img{width:130px!important;height:130px!important;margin:auto}
+#home .who:has(.achChip) .achChip{position:static!important;grid-column:1;grid-row:1;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;justify-self:center;align-self:center}
+#home .who:has(.achChip) .avatar{grid-row:2!important;justify-self:center;align-self:center}
+#home .who:has(.achChip){row-gap:14px!important}
+#drawer nav #achBtn{display:flex!important;flex-direction:row!important;align-items:center!important;text-align:left!important;width:100%!important;background:linear-gradient(135deg,#7a5200,#c98a0c 55%,#6b4300)!important;border:1.5px solid #ffd75e!important;border-radius:20px!important;color:#fff!important}
+#drawer nav #achBtn i{flex:none;border-radius:50%!important;overflow:hidden;background:linear-gradient(135deg,#fff1a8,#f5b301)!important;padding:3px!important}
+#drawer nav #achBtn span{display:flex;flex-direction:column;color:#fff6cc}
+#drawer nav #achBtn small{color:#fff!important}
 </style>
 </body>
 </html>
