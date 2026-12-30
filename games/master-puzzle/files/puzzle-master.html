@@ -2213,8 +2213,8 @@ const GAME_URL='https://nexplaygames.pages.dev/games/master-puzzle/files/puzmast
 function hostUrl(){return GAME_URL}
 function profileText(){
   const L=[`${data.name} is ranked ${RANKS[overall()][0]} on ${APP}!`];let tot=0;
-  for(const [id,g] of Object.entries(GAMES)){const p=data.g[id],st=Object.values(p.stars).reduce((a,b)=>a+b,0);tot+=st;L.push(`${g.title}: ${p.done}/${TOTAL} levels, ${st} stars, ${RANKS[rankOf(p.done)][0]} rank`)}
-  L.push(`Total stars: ${tot}`);
+  for(const [id,g] of Object.entries(GAMES)){const p=data.g[id],st=Object.values(p.stars).reduce((a,b)=>a+b,0);tot+=st;L.push(`\n${g.title}\n${p.done>=TOTAL?'All levels complete':'Current level '+(p.done+1)+', Chapter '+chOf(p.done+1)}\nCompleted ${p.done}/${TOTAL}, ${st} stars, ${RANKS[rankOf(p.done)][0]} rank`)}
+  L.push(`\nTotal stars: ${tot}`);L.push(`Hints left today: ${data.hint.left}`);
   const pc=totalCompleted(),pi=myPrem();
   if(pi>=0)L.push(`Global Rank: ${PREMIUM_RANKS[pi][0]} (${minDone()}+ levels in all 3 games)`);
   else L.push(`Combined levels: ${pc}/1500`);
@@ -2650,11 +2650,12 @@ const backupPanel=()=>{
 const PAGES={
   profile:['My Profile',()=>{
     const o=overall(),av=maxDone(),nx=RANKS[o+1],all=Object.entries(GAMES).map(([id,g])=>{const p=data.g[id];return {g,p,s:Object.values(p.stars).reduce((x,y)=>x+y,0)}}),tot=all.reduce((x,y)=>x+y.s,0);
-    return `<div class="pframe"><span class="avatar av" style="margin:auto;width:90px;height:90px;font-size:2.6rem"></span><h2 class="pname" style="overflow-wrap:anywhere"></h2><p class="pfid">Player ID: <b>${idOf(data.uid)}</b></p></div>`+
-    `<div class="panel"><h3>Player progress</h3><p>${starSvg(1,16)} ${tot} total stars · ${all.reduce((n,x)=>n+x.p.done,0)} levels completed across all games</p></div>`+
-    `<div class="sharebar"><button class="btn main" id="shareBtn">${SHARE_ICON} Share my profile</button>${coinInfo&&(coinInfo.shareDone||!coinInfo.share)?'':`<small class="pmShareNote">🎁 Share and earn ${coinInfo?coinInfo.share:150} coins</small>`}</div>`+
-    all.map(({g,p,s},idx)=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="profile-game-rank pgr-${idx}"><div class="pgr-head"><div><h3>${g.title}</h3><span class="pgr-rank" style="--rank-color:${r[2]}">${r[0]}</span></div><div class="pgr-emblem" style="--rank-color:${r[2]}"><svg viewBox="0 0 100 100">${badge(ri)}</svg></div></div><div class="pgr-stat">${p.done>=TOTAL?'All levels complete':'Current level: '+(p.done+1)+' · Chapter '+chOf(Math.min(p.done+1,TOTAL))}</div><div class="pgr-stat">Completed: <b>${p.done} / ${TOTAL}</b></div><div class="pgr-stars">${starSvg(1,19)} <b>${s}</b> stars</div><div class="pgr-track"><i style="width:${p.done/TOTAL*100}%"></i></div><div class="pgr-foot"><span>INDIVIDUAL RANK</span><b>${p.done}/500</b></div></div>`}).join('')+
-    (refreshHints(),panel('Hints left today',`${data.hint.left} hints`+(data.hint.left<3&&data.hint.resetAt?` &middot; 3 hints back in ${hLeft()}`:'')))+`<div class="name-card"><div class="name-card-top"><span class="name-card-icon">✦</span><div><small>PLAYER IDENTITY</small><h3>Make your name yours</h3></div></div><p>Choose a name that represents you in Puzzle Master. Your profile and shared score will use this name.</p><button class="btn name-change-btn" id="rename">&#9998; Change name</button></div>`}],
+    refreshHints();const pm=myPrem(),op=coinInfo&&(coinInfo.shareDone||!coinInfo.share);
+    return `<div class="pframe pf2"><span class="avatar av"></span><div class="pfi"><div class="pfn"><h2 class="pname"></h2><button id="pfEdit" aria-label="Change name">&#9998;</button></div><div class="pfr"><span class="pfc" style="--c:${RANKS[o][2]}"><svg viewBox="0 0 100 100">${badge(o)}</svg>${RANKS[o][0]}</span>${pm>=0?`<span class="pfc" style="--c:#fbbf24">👑 ${PREMIUM_RANKS[pm][0]}</span>`:''}</div><p class="pfid">Player ID: <b>${idOf(data.uid)}</b> <button id="pfCopy" aria-label="Copy Player ID">📋</button></p></div></div>`+
+    `<div class="pf3">${all.map(({g,p,s})=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="pfg" style="--c:${r[2]}"><h3>${g.title}</h3><svg viewBox="0 0 100 100">${badge(ri)}</svg><span>${r[0]}</span><small>${p.done>=TOTAL?'All complete':'Level '+(p.done+1)+' · Ch '+chOf(p.done+1)}</small><small>Done <b>${p.done}/${TOTAL}</b></small><em>★ ${s} stars</em><i><u style="width:${p.done/TOTAL*100}%"></u></i></div>`}).join('')}</div>`+
+    `<div class="pfh"><span>💡 Hints left today: <b>${data.hint.left}</b>${data.hint.left<3&&data.hint.resetAt?` · 3 back in ${hLeft()}`:''}</span><span>★ ${tot} total</span></div>`+
+    `<div class="pfm"><i>✦</i><div><b>Make your name yours</b><small>Shown on your profile and shared score</small></div><button id="rename">&#9998; Change name</button></div>`+
+    `<div class="sharebar"><button class="pfs" id="shareBtn">${SHARE_ICON} Share My Profile</button>${op?'':`<small class="pmShareNote">🎁 Share and earn ${coinInfo?coinInfo.share:150} coins</small>`}</div>`}],
   backup:['Backup',()=>backupPanel()],
   ranks:['Ranks',()=>{
     const games=Object.entries(GAMES).map(([id,g])=>{const done=Number(data.g[id]?.done)||0,ri=rankOf(done);return `<div class="rankline"><svg viewBox="0 0 100 100">${badge(ri)}</svg><div><b>${g.title}</b><small>${RANKS[ri][0]} · ${done}/500 levels</small><div class="rankmeter"><i style="width:${done/500*100}%"></i></div></div></div>`}).join('');
@@ -2741,7 +2742,7 @@ function page(id){
   if(id==='home')return home();
   mark('p'+id,()=>page(id));leave();show('page');$('pTitle').dataset.kind=id;$('pTitle').textContent=PAGES[id][0];$('pBody').innerHTML=PAGES[id][1]()+faqHtml(id);document.title=PAGES[id][0]+' - Puzzle Master: Mind Games';names();startMusic();
   if(id==='profile'){$('rename').onclick=openName;
-    $('shareBtn').onclick=()=>shareProfile()}
+    $('shareBtn').onclick=()=>shareProfile();$('pfEdit').onclick=openName;$('pfCopy').onclick=()=>copyText(idOf(data.uid),'Player ID copied')}
   if(id==='backup')bkBind()
 }
 
@@ -3934,5 +3935,23 @@ em.play:not(#_a#_b#_c#_d#_e#_f#_g)::after{content:none!important}
 .shk{display:inline-block;animation:pmShk .5s 3}
 @keyframes pmShk{25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
 </style>
+<style>
+#pBody .pf2{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;background:linear-gradient(120deg,#2a0f63,#170a3d)}
+#pBody .pf2>.avatar{width:92px!important;height:92px!important;flex:none;margin:0;font-size:2.4rem}
+.pfi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.pfn{display:flex;align-items:center;gap:8px}
+#pBody .pf2 .pname{margin:0;font-size:1.6rem;overflow-wrap:anywhere}#pfEdit,#pfCopy{background:none;border:0;color:#fff;font-size:1.1rem;padding:4px}
+.pfr{display:flex;flex-wrap:wrap;gap:4px}.pfc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1.5px solid var(--c);border-radius:99px;background:#1b1046;color:#ffe58a;font-weight:800;font-size:.68rem}.pfc svg{width:18px;height:18px}
+#pBody .pf2 .achChip{margin:0!important;align-self:flex-start!important;font-size:.62rem!important}#pBody .pf2 .achChip img{width:15px!important;height:15px!important}
+#pBody .pf2 .pfid{margin:0;font-size:.74rem}
+.pf3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.pfg{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:2px solid var(--c);border-radius:16px;background:#170c42;box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent);text-align:center;color:#d8dcff}
+.pfg h3{margin:0;font-size:.82rem;color:#ffe066}.pfg svg{width:46px;height:46px}.pfg span{padding:1px 8px;border:1.5px solid var(--c);border-radius:99px;font-size:.62rem;font-weight:900;color:#fff}
+.pfg small{font-size:.66rem}.pfg em{font-style:normal;font-weight:800;font-size:.75rem;color:#ffd23f}.pfg i{width:100%;height:6px;border-radius:9px;background:#0006;overflow:hidden}.pfg u{display:block;height:100%;background:var(--c)}
+.pfh{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border:1.5px solid #c026d3;border-radius:12px;background:#2a0f55;color:#f5d0fe;font-size:.76rem}
+.pfm{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;border:1.5px solid #a855f7;border-radius:16px;background:#1e0f4d;color:#fff}.pfm>i{font-style:normal;width:36px;height:36px;border-radius:50%;background:#f97316;display:grid;place-items:center;flex:none}.pfm div{flex:1;min-width:0;font-size:.82rem}.pfm small{display:block;font-size:.66rem;color:#c7c9f5}.pfm button{border:2px solid #fff8;border-radius:99px;padding:8px 10px;background:linear-gradient(90deg,#06b6d4,#7c3aed);color:#fff;font-weight:800;font-size:.74rem}
+#pBody .pfs{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;padding:13px;border:2px solid #fff3b0;border-radius:99px;background:linear-gradient(#ffe45c,#f59e0b);color:#2b1700;font-weight:900;font-size:1.05rem}.pfs svg{width:22px;height:22px}
+.pff{text-align:center;font-size:.72rem;color:#b9bce8}.pff b{color:#ffe066}
+</style>
+<style>#pBody .pfi>:not(.pfn,.pfr,.pfid,.achChip){display:none!important}#pBody .pf2 .pname::after{content:none!important}</style>
 </body>
 </html>
