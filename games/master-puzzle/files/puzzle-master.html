@@ -1235,8 +1235,8 @@ function guard(){try{let d=(history.state&&history.state.g)||0;while(d<3)history
 function ungard(){try{if(history.state&&history.state.g){ign=true;history.back();setTimeout(()=>ign=false,500)}}catch{}}
 let backAt=0,exitT=0;
 function exitClose(){clearTimeout(exitT);const x=$('exitPop');if(x)x.remove()}
-function exitPop(){exitClose();const d=document.createElement('div');d.id='exitPop';d.setAttribute('role','status');
-  d.textContent='Press back again to exit';document.body.append(d);
+function exitPop(message='Press back again to exit'){exitClose();const d=document.createElement('div');d.id='exitPop';d.setAttribute('role','status');
+  d.textContent=message;document.body.append(d);
   exitT=setTimeout(()=>{exitClose();backAt=0;guard()},2500)}
 /* new screen always starts at the top; in-app Back buttons get the same animation */
 for(const id of ['home','page','game']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!el.hidden){el.scrollTop=0;topNow()}}).observe(el,{attributes:true,attributeFilter:['hidden']})}
@@ -1252,14 +1252,16 @@ function backNav(){
   if(!$('premium').hidden)return closePrem();
   if(!$('game').hidden){if(done&&(winAt||!$('win').hidden))return; // level complete: Back does nothing until the next level
     if(!$('win').hidden||!$('lose').hidden||Date.now()-backAt<2500){backAt=0;exitClose();return toLevels()}backAt=Date.now();return exitPop()}
-  if(!$('levels').hidden||!$('page').hidden)return home();
+  // On the Levels screen, a single Back returns directly to Home.
+  if(!$('levels').hidden){backAt=0;exitClose();return home()}
+  if(!$('page').hidden)return home();
 }
 window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(adOn||adBusy)return;
   if(ign){if(history.state&&history.state.id!==0){history.back();return}ign=false;return}
   const atHome=!$('achPage')&&!$('store')&&!$('redeem')&&!$('home').hidden&&!$('drawer').classList.contains('open');
   if(!$('start').hidden)return;
-  if(atHome){const st=history.state;if(st&&st.id!==0){ign=true;st.g?history.go(-st.g):history.back()}exitPop();return}
+  if(atHome){if(Date.now()-backAt<2500){backAt=0;exitClose();const st=history.state;if(st&&st.g){ign=true;history.go(-st.g);setTimeout(()=>{ign=false},600)}else{try{history.back()}catch{}}return}backAt=Date.now();exitPop('Press back again to exit');return}
   backNav();guard()});
 // history entries must be added from a tap, or the phone's Back button can skip them and leave the game
 document.addEventListener('click',()=>setTimeout(()=>{if($('start').hidden)guard()},0),true);
@@ -4106,6 +4108,37 @@ document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catc
 #boot .art{width:100vw;max-width:520px;height:min(78.1vw,44vh,406px);aspect-ratio:auto;margin:0 -12px;background-position:center top}
 #boot #bootPct{margin:0!important}
 html,body{overflow-x:hidden!important}
+</style>
+
+<style id="pm-mobile-scroll-fix">
+/* Keep the app viewport stable, but make the content area vertically scrollable. */
+html, body {
+  min-height: 100%;
+  overflow-x: hidden !important;
+}
+html.fit, html.fit body {
+  height: 100%;
+  min-height: 100%;
+}
+html.fit main, html.wide main, main {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+html.fit main {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+#home, #levels, #page {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+#home, #levels, #page, #seo {
+  min-height: min-content;
+}
 </style>
 </body>
 </html>
