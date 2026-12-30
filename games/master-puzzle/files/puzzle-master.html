@@ -2681,7 +2681,7 @@ const PAGES={
     `<div class="pf3">${all.map(({g,p,s})=>{const ri=rankOf(p.done),r=RANKS[ri];return `<div class="pfg" style="--c:${r[2]}"><h3>${g.title}</h3><svg viewBox="0 0 100 100">${badge(ri)}</svg><span>${r[0]}</span><small>${p.done>=TOTAL?'All complete':'Level '+(p.done+1)+' · Ch '+chOf(p.done+1)}</small><small>Done <b>${p.done}/${TOTAL}</b></small><em>★ ${s} stars</em><i><u style="width:${p.done/TOTAL*100}%"></u></i></div>`}).join('')}</div>`+
     `<div class="pfh"><span>💡 Hints left today: <b>${data.hint.left}</b>${data.hint.left<3&&data.hint.resetAt?` · 3 back in ${hLeft()}`:''}</span><span>★ ${tot} total</span></div>`+
     `<div class="pfm"><i>✦</i><div><b>Make your name yours</b><small>Shown on your profile and shared score</small></div><button id="rename">&#9998; Change name</button></div>`+
-    `<div class="sharebar"><button class="pfs" id="shareBtn">${SHARE_ICON} Share My Profile</button>${op?'':`<small class="pmShareNote">🎁 Share and earn ${coinInfo?coinInfo.share:150} coins</small>`}<button class="pfs" id="pfSave">⬇ Save to phone</button></div>`}],
+    `<div class="sharebar"><button class="pfs" id="shareBtn">${SHARE_ICON} Share My Profile</button>${op?'':`<small class="pmShareNote">🎁 Share and earn ${coinInfo?coinInfo.share:150} coins</small>`}<button class="pfs" id="pfSave">⬇ Save to My Phone</button></div>`}],
   backup:['Backup',()=>backupPanel()],
   ranks:['Ranks',()=>{
     const games=Object.entries(GAMES).map(([id,g])=>{const done=Number(data.g[id]?.done)||0,ri=rankOf(done);return `<div class="rankline"><svg viewBox="0 0 100 100">${badge(ri)}</svg><div><b>${g.title}</b><small>${RANKS[ri][0]} · ${done}/500 levels</small><div class="rankmeter"><i style="width:${done/500*100}%"></i></div></div></div>`}).join('');
@@ -3981,34 +3981,45 @@ if(a&&l)l.after(a);if(r&&p)p.after(r);
 const mark=()=>document.querySelectorAll('button:not(.pmX)').forEach(b=>{if(/^[\u2715\u2716\u2717\u00d7\u274c]\ufe0f?$/.test(b.textContent.trim()))b.classList.add('pmX')});
 mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true})})();</script>
 <style>.tube.full{border-color:#ffd83d!important;box-shadow:0 0 0 2px #fff,0 0 14px 5px #ffd83d,0 0 28px 8px #ffb30088!important;animation:fullGlow 1.2s ease-in-out infinite alternate}.tube.full::after{content:"✓ COMPLETE"!important;left:50%!important;top:50%!important;bottom:auto!important;width:auto!important;transform:translate(-50%,-50%);writing-mode:vertical-rl;padding:6px 2px;border-radius:8px;background:#000b!important;color:#ffe66d;border:1px solid #ffd83d;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:1px;white-space:nowrap;z-index:5!important}@keyframes fullGlow{from{filter:brightness(1)}to{filter:brightness(1.25)}}</style>
-<style>html,body{overflow-x:hidden;overscroll-behavior-x:none}#page{overflow-x:hidden!important;max-width:100vw;box-sizing:border-box;touch-action:pan-y;overscroll-behavior-x:none}#page .pframe,#page .pf3,#page .pfg{max-width:100%;min-width:0;box-sizing:border-box}#pfEdit{display:none!important}#pfSave{margin-top:10px}</style>
+<style>html,body{overflow-x:hidden;overscroll-behavior-x:none}#page{overflow-x:hidden!important;max-width:100vw;box-sizing:border-box;touch-action:pan-y;overscroll-behavior-x:none}#page .pframe,#page .pf3,#page .pfg{max-width:100%;min-width:0;box-sizing:border-box}#pfEdit{display:none!important}#page .pframe.pf2{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center;position:relative;gap:10px;padding:22px 12px 16px!important}#page .pf2 .pfi{position:static!important;width:100%;display:flex;flex-direction:column;align-items:center}#page .pf2 .pfn{position:static!important;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}#page .pf2 .pname{font-size:clamp(22px,8vw,34px)!important;max-width:100%;overflow-wrap:anywhere;margin:0!important;text-align:center}#page .pf2 .pfr{justify-content:center!important;flex-wrap:wrap}#page .pf2 .prem{position:absolute!important;top:10px!important;right:10px!important;width:62px!important;height:62px!important;margin:0!important;font-size:40px}#page .pf2 .prem svg{width:100%!important;height:100%!important}
+#page #pfSave{display:flex!important;justify-content:center!important;align-items:center;text-align:center;width:100%!important;flex:0 0 100%;box-sizing:border-box;margin:12px 0 0!important;background:linear-gradient(180deg,#4ade80,#15803d)!important;color:#fff!important;border-color:#bbf7d0!important}#page #pfSave:active{background:linear-gradient(180deg,#f87171,#b91c1c)!important;border-color:#fecaca!important}</style>
 <script>
 (function(){
 const load=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();if(!/^(data|blob):/.test(src))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const svgUrl=v=>{if(!v)return'';const c=v.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width','200');c.setAttribute('height','200');return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))};
-function picture(el){for(const n of [el,...el.querySelectorAll('*')]){if(n.tagName==='IMG')return n.src;const m=/url\("(.*?)"\)/.exec(getComputedStyle(n).backgroundImage);if(m)return m[1]}return svgUrl(el.querySelector('svg'))}
+const bgUrl=(el,w)=>{const m=/url\("(.*?)"\)/.exec(getComputedStyle(el,w).backgroundImage);return m?m[1]:''};
 async function save(){
   const f=document.querySelector('#page .pframe');if(!f)return;
-  const games=[...document.querySelectorAll('#page .pfg')],total=(document.querySelector('#page .pfh>span:last-child')||{}).textContent||'';
-  const av=await load(picture(f.querySelector('.avatar'))),icons=await Promise.all(games.map(g=>load(svgUrl(g.querySelector('svg')))));
-  const c=document.createElement('canvas');c.width=1080;c.height=1120;const g=c.getContext('2d');
-  const box=(x,y,w,h,col)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,36):g.rect(x,y,w,h);g.fillStyle='#1d1248';g.fill();g.lineWidth=6;g.strokeStyle=col;g.stroke()};
-  const text=(t,x,y,size,col,max)=>{g.font='bold '+size+'px sans-serif';g.fillStyle=col;g.textAlign='center';g.fillText(t,x,y,max)};
-  const bg=g.createLinearGradient(0,0,0,1120);bg.addColorStop(0,'#2a1060');bg.addColorStop(1,'#0d2a5e');g.fillStyle=bg;g.fillRect(0,0,1080,1120);
-  text('My Profile',540,95,64,'#ff6fa5');
-  box(40,140,1000,400,getComputedStyle(f).borderTopColor);
-  if(av){g.save();g.beginPath();g.arc(230,340,140,0,7);g.clip();g.drawImage(av,90,200,280,280);g.restore()}
-  text(f.querySelector('.pname').textContent,700,250,72,'#fff',600);
+  const a=f.querySelector('.avatar'),games=[...document.querySelectorAll('#page .pfg')],total=(document.querySelector('#page .pfh>span:last-child')||{}).textContent||'';
+  const photo=await load(bgUrl(a,'::after')),frame=await load(bgUrl(a,'::before'));
+  const rank=await load(svgUrl(f.querySelector('.prem svg')||f.querySelector('.pfc svg')));
+  const icons=await Promise.all(games.map(g=>load(svgUrl(g.querySelector('svg')))));
+  const c=document.createElement('canvas');c.width=2160;c.height=2600;const g=c.getContext('2d');g.scale(2,2);g.imageSmoothingQuality='high';
+  const path=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
+  const box=(x,y,w,h,col)=>{g.save();path(x,y,w,h,36);g.fillStyle='#1b1045';g.shadowColor=col;g.shadowBlur=60;g.fill();g.lineWidth=7;g.strokeStyle=col;g.stroke();g.restore()};
+  const text=(t,x,y,size,col,max,font)=>{g.font='bold '+size+'px '+(font||'sans-serif');g.fillStyle=col;g.textAlign='center';g.fillText(t,x,y,max)};
+  const bg=g.createLinearGradient(0,0,1080,1300);bg.addColorStop(0,'#35107a');bg.addColorStop(.5,'#1a1052');bg.addColorStop(1,'#062a52');g.fillStyle=bg;g.fillRect(0,0,1080,1300);
+  g.save();path(18,18,1044,1264,48);g.lineWidth=6;g.strokeStyle='#ffd54a';g.shadowColor='#ffd54a';g.shadowBlur=50;g.stroke();g.restore();
+  text('✦ My Profile ✦',540,105,62,'#ff7fb0');
+  const ring=getComputedStyle(a).borderTopColor,glow=getComputedStyle(f).borderTopColor;
+  box(50,145,980,600,glow);
+  g.save();g.beginPath();g.arc(540,310,120,0,7);g.fillStyle='#4c2a9a';g.shadowColor=ring;g.shadowBlur=70;g.fill();g.restore();
+  if(photo){g.save();g.beginPath();g.arc(540,310,120,0,7);g.clip();const m=Math.max(240/photo.width,240/photo.height),w=photo.width*m,h=photo.height*m;g.drawImage(photo,540-w/2,310-h/2,w,h);g.restore()}
+  else text(getComputedStyle(a,'::after').content.replace(/^"|"$/g,''),540,350,120,'#fff');
+  g.beginPath();g.arc(540,310,123,0,7);g.lineWidth=8;g.strokeStyle=ring;g.stroke();
+  if(frame)g.drawImage(frame,362,132,356,356);
+  if(rank)g.drawImage(rank,855,175,140,140);
+  const nm=f.querySelector('.pname');text(nm.textContent,540,530,76,'#fff',900,getComputedStyle(nm).fontFamily);
   const chips=[...new Set([...f.querySelectorAll('.pfc,.achChip')].map(e=>e.textContent.trim()).filter(Boolean))];
-  chips.slice(0,3).forEach((t,i)=>text(t,700,325+i*55,40,'#ffd54a',600));
-  text((f.querySelector('.pfid b')||{}).textContent||'',700,500,38,'#22d3ee',600);
-  games.forEach((e,i)=>{const x=40+i*340,m=x+160,col=e.style.getPropertyValue('--c')||'#fff';box(x,580,320,440,col);
-    text(e.querySelector('h3').textContent,m,645,38,'#ffd86b',290);if(icons[i])g.drawImage(icons[i],m-70,670,140,140);
-    text(e.querySelector('span').textContent,m,850,34,col,290);
-    const sm=e.querySelectorAll('small');text(sm[0].textContent,m,900,30,'#c7c3ff',290);text(sm[1].textContent,m,945,30,'#fff',290);
-    text(e.querySelector('em').textContent,m,995,36,'#ffd54a',290)});
-  text(total+'  ·  Puzzle Master',540,1085,40,'#fff');
-  c.toBlob(b=>{if(!b)return toast('Could not save the image');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='puzzle-master-profile.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Image saved to Downloads')},'image/png');
+  chips.slice(0,3).forEach((t,i)=>text(t,540,590+i*46,36,'#ffd54a',900));
+  text('Player ID: '+((f.querySelector('.pfid b')||{}).textContent||''),540,728,34,'#22d3ee',900);
+  games.forEach((e,i)=>{const x=50+i*335,m=x+155,col=e.style.getPropertyValue('--c').trim()||'#fff';box(x,785,310,365,col);
+    text(e.querySelector('h3').textContent,m,840,36,'#ffd86b',280);if(icons[i])g.drawImage(icons[i],m-65,860,130,130);
+    text(e.querySelector('span').textContent,m,1025,34,col,280);const sm=e.querySelectorAll('small');
+    text(sm[0].textContent,m,1065,28,'#c7c3ff',280);text(sm[1].textContent,m,1100,28,'#fff',280);text(e.querySelector('em').textContent,m,1137,32,'#ffd54a',280)});
+  text(total+'  ·  Puzzle Master',540,1205,40,'#fff');
+  text('© 2027 · Designed by Samir Ahmad Ganie · All rights reserved',540,1255,28,'#b9c4ff',960);
+  c.toBlob(b=>{if(!b)return toast('Could not save the image');const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='puzzle-master-profile.png';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);toast('Image saved to Downloads')},'image/png');
 }
 document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catch(()=>toast('Could not save the image'))});
 })();
