@@ -1169,22 +1169,28 @@ function stop(){clearInterval(timer);timer=null;lastTick=0}
 let ign=false;const mark=()=>{};
 function guard(){try{if(!(history.state&&history.state.g))history.pushState({g:1},'')}catch{}}
 function ungard(){try{if(history.state&&history.state.g){ign=true;history.back();setTimeout(()=>ign=false,500)}}catch{}}
+let backAt=0;
 function backNav(){
   if(typeof adBusy!=='undefined'&&adBusy)return;
+  if($('achPage'))return $('achPage').remove();
   if(!$('shareSheet').hidden)return closeShare();
   if(!$('restoreModal').hidden)return closeRestore();
   if(!$('nameModal').hidden)return $('nameModal').hidden=true;
   if(!$('instModal').hidden)return $('instModal').hidden=true;
   if($('drawer').classList.contains('open'))return closeMenu();
   if(!$('premium').hidden)return closePrem();
-  if(!$('game').hidden)return toLevels();
+  if(!$('game').hidden){if(!$('win').hidden||!$('lose').hidden||Date.now()-backAt<2000){backAt=0;return toLevels()}backAt=Date.now();return toast('Press back again to exit')}
   if(!$('levels').hidden||!$('page').hidden)return home();
 }
 window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(adOn||adBusy)return;
   if(ign){ign=false;return}
-  const atHome=!$('home').hidden&&!$('drawer').classList.contains('open');
-  if(!$('start').hidden||atHome)return;backNav();if($('home').hidden)guard()});
+  const atHome=!$('achPage')&&!$('home').hidden&&!$('drawer').classList.contains('open');
+  if(!$('start').hidden)return;
+  if(atHome){toast('Press back again to exit');setTimeout(()=>{if(!$('home').hidden)guard()},2000);return}
+  backNav();guard()});
+// history entries must be added from a tap, or the phone's Back button can skip them and leave the game
+document.addEventListener('click',()=>setTimeout(()=>{if($('start').hidden)guard()},0),true);
 function show(id){
   if(id!=='page')clearInterval(lbRefreshTimer);
   clearTimeout(splashT);clearTimeout(winT);clearTimeout(autoT2);winAt=0;
