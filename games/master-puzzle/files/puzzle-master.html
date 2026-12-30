@@ -1272,7 +1272,7 @@ const ladder=()=>'<div class="panel"><h3>Ranks</h3><p style="margin-bottom:4px">
 
 /* ---------- home, levels ---------- */
 function home(){
-  leave();show('home');names();ungard();document.title='Puzzle Master: Mind Games - Free Online Puzzle Games: Water Sort, Unlock It & Wire Connect';
+  leave();show('home');names();guard();document.title='Puzzle Master: Mind Games - Free Online Puzzle Games: Water Sort, Unlock It & Wire Connect';
   const box=$('cards');box.innerHTML='';
   for(const [id,g] of Object.entries(GAMES)){
     const n=data.g[id].done,b=document.createElement('button');
@@ -2851,7 +2851,7 @@ let entering=false;async function enter(){const n=[...$('nameIn').value.replace(
 $('go').onclick=enter;$('nameIn').onkeydown=e=>{if(e.key==='Enter')enter()};
 if(data.name)queueLeaderboardSync();
 $('menuBtn').onclick=()=>{names();guard();$('drawer').classList.add('open')};
-const closeMenu=()=>{$('drawer').classList.remove('open');if(!$('home').hidden)ungard()};
+const closeMenu=()=>{$('drawer').classList.remove('open')};
 $('menuX').onclick=closeMenu;$('drawer').onclick=e=>{if(e.target===$('drawer'))closeMenu()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeShare();closeRestore();$('xferModal').hidden=true;$('nameModal').hidden=true}});
 const topShow=()=>{const m=document.querySelector('main'),d=document.scrollingElement,el=m&&m.scrollTop>d.scrollTop?m:d,y=el.scrollTop,max=el.scrollHeight-el.clientHeight;
@@ -3980,5 +3980,6 @@ button.pmX>*{display:none!important}button.pmX::before,button.pmX::after{content
 if(a&&l)l.after(a);if(r&&p)p.after(r);
 const mark=()=>document.querySelectorAll('button:not(.pmX)').forEach(b=>{if(/^[\u2715\u2716\u2717\u00d7\u274c]\ufe0f?$/.test(b.textContent.trim()))b.classList.add('pmX')});
 mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true})})();</script>
+<style>.tube.full{border-color:#ffd83d!important;box-shadow:0 0 0 2px #fff,0 0 14px 5px #ffd83d,0 0 28px 8px #ffb30088!important;animation:fullGlow 1.2s ease-in-out infinite alternate}.tube.full::after{content:"✓ COMPLETE"!important;left:50%!important;top:50%!important;bottom:auto!important;width:auto!important;transform:translate(-50%,-50%);writing-mode:vertical-rl;padding:6px 2px;border-radius:8px;background:#000b!important;color:#ffe66d;border:1px solid #ffd83d;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:1px;white-space:nowrap;z-index:5!important}@keyframes fullGlow{from{filter:brightness(1)}to{filter:brightness(1.25)}}</style>
 </body>
 </html>
