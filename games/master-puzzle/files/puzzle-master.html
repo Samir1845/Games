@@ -4127,35 +4127,38 @@ document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catc
 html,body{overflow-x:hidden!important}
 </style>
 
-<style id="pm-mobile-scroll-fix">
-/* Keep the app viewport stable, but make the content area vertically scrollable. */
-html, body {
-  min-height: 100%;
-  overflow-x: hidden !important;
+
+
+<style id="pm-mobile-scroll-fix-v2">
+/* Native document scrolling: avoid nested, auto-height scroll containers. */
+html, html.fit, html.wide {
+  height: auto !important; min-height: 100% !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
 }
-html.fit, html.fit body {
-  height: 100%;
-  min-height: 100%;
+body, html.fit body {
+  display: block !important; height: auto !important;
+  min-height: 100vh !important; min-height: 100dvh !important;
+  overflow-x: hidden !important; overflow-y: visible !important;
+  touch-action: pan-y !important;
 }
-html.fit main, html.wide main, main {
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-  scrollbar-width: thin;
+main, html.fit main, html.wide main, html.fit main.starting {
+  display: flex !important; flex-direction: column !important;
+  width: 100% !important; max-width: 640px !important;
+  height: auto !important; min-height: 100vh !important; min-height: 100dvh !important;
+  max-height: none !important; margin: 0 auto !important;
+  overflow: visible !important;
+  touch-action: pan-y !important; overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
 }
-html.fit main {
-  height: 100dvh;
-  max-height: 100dvh;
-}
-#home, #levels, #page {
-  touch-action: pan-y;
-  overscroll-behavior-y: contain;
-}
-#home, #levels, #page, #seo {
-  min-height: min-content;
+main:not(.starting) > footer { margin-top: 16px !important; }
+#home, #levels, #game, #page, #seo { touch-action: pan-y !important; }
+#drawer nav, .modal, .modal .card, .sheet {
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; touch-action: pan-y;
 }
 </style>
+
 </body>
 </html>
