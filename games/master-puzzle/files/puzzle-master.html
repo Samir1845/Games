@@ -973,7 +973,7 @@ html.wide #game #board.unlock #wheel{width:min(300px,100%,calc(100vh - 40px))!im
   <button data-page="terms"><i style="--c:linear-gradient(135deg,#38bdf8,#0284c7)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></i><span>Terms and Conditions<small>Rules of play</small></span></button>
   <button data-page="privacy"><i style="--c:linear-gradient(135deg,#c084fc,#7c3aed)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Privacy Policy<small>How your data is handled</small></span></button>
   <button data-page="disclaimer"><i style="--c:linear-gradient(135deg,#f9a8d4,#ec4899)"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></i><span>Disclaimer<small>Good to know</small></span></button>
-  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.2.1 · Safe Save</small></div>
+  <div class="mfoot">© 2027 · Samir Ahmad Ganie<small>PM-1.0.2.2 · Safe Save</small></div>
 </nav></div>
 <div class="modal" id="splash" role="button" tabindex="0" hidden><div class="splash">
   <svg class="lit" viewBox="0 0 100 100" id="spIcon"></svg>
@@ -1895,7 +1895,7 @@ function pmPop(icon,title,text,amt,body,btn='Claim'){
     let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),...body})}catch(e){}
     if(!r||!r.ok){b.disabled=false;b.textContent='Try again';return}
     let got=+amt||0;
-    if(body.box&&window.pmBoxLoad){let g=null;try{g=await pmBoxLoad()}catch(e){}if(g){got=g.coins||got;w.querySelector('p').textContent='💡 +'+g.hints+' hints'}}
+    if(body.box&&window.pmBoxLoad){let g=null;try{g=await pmBoxLoad()}catch(e){}if(g){got=g.coins||got;w.querySelector('p').textContent='💡 +'+g.hints+' hints'}else w.querySelector('p').textContent='Your reward box is saved in the streak card'}
     let n=w.querySelector('.rwc b');if(!n&&got){n=document.createElement('b');b.before(n)}
     if(n&&got){n.textContent=(got>0?'+':'−')+Math.abs(got)+' 🪙';n.classList.add('shk')}
     const step=(t,c)=>new Promise(k=>{b.textContent=t;b.className=c;b.disabled=false;b.onclick=()=>{b.disabled=true;k()}});
@@ -2966,20 +2966,7 @@ function helix(icon,from,el,amt){
 flyTo=(icon,from,el)=>helix(icon,from,el,0);
 /* admin coins, gifts, share reward, welcome gift */
 let busy=false;
-const oldPop=pmPop;
-pmPop=function(icon,title,text,amt,body,btn){
-  if(busy||$('pmRw'))return;oldPop(icon,title,text,amt,body,btn);
-  const w=$('pmRw'),b=w.querySelector('button');
-  b.onclick=async()=>{if(busy)return;busy=true;const open=btn==='Open'||body.box||/gift/i.test(title);w.remove();
-    const s=stage(open,icon),req=Promise.resolve().then(()=>api('/bk/coins',{uid:data.uid,dk:dkey(),...body})).catch(()=>null);
-    const [r]=await Promise.all([req,wait(3000)]);const from=spot();await close(s);busy=false;
-    if(!r||!r.ok){soft();return}
-    if(body.op==='share'){pmShareDue=false;document.querySelectorAll('.pmShareNote').forEach(n=>n.remove())}
-    coinInfo=r;coinPaint();if($('store'))storeDraw();
-    if(amt>0)helix('🪙',from,$('coinPill'),+amt);
-    await wait(amt>0?1800:200);
-    if(body.box&&window.pmOpenBox)window.pmOpenBox();else pmRewards()}
-};
+/* the claim popup above handles Open and Claim in one window */
 /* daily challenge, streak box, gift box */
 let boxBusy=false;
 rewardBox=window.pmRewardBox=function(title,load){
