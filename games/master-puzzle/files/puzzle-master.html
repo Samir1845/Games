@@ -1510,7 +1510,7 @@ function rewardBox(title,load){
     box.className='rbbox open';box.textContent='🎉';box.disabled=true;head.textContent='You got';msg.remove();later.remove();
     const ci=r.coins?add('div','rbitem','🪙 +'+r.coins+' coins'):null,hi=r.hints?add('div','rbitem','💡 +'+r.hints+' hint'+(r.hints>1?'s':'')):null;
     const claim=add('button','sbuy prem','Claim');
-    claim.onclick=()=>{const a=ci&&ci.getBoundingClientRect(),b=hi&&hi.getBoundingClientRect();w.remove();if(r.done)r.done();
+    claim.onclick=async()=>{if(!claim.dataset.s){claim.disabled=true;claim.textContent='Claiming…';if(ci)ci.classList.add('shk');await new Promise(k=>setTimeout(k,600));claim.dataset.s=1;claim.disabled=false;claim.textContent='Collect';claim.classList.add('col');return}claim.disabled=true;await new Promise(k=>setTimeout(k,800));const a=ci&&ci.getBoundingClientRect(),b=hi&&hi.getBoundingClientRect();w.remove();if(r.done)r.done();
       if(a)flyTo('🪙',a,$('coinPill'));
       if(b){const t=document.createElement('div');t.textContent='💡 '+data.hint.left;t.style.cssText='position:fixed;z-index:2147483600;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);padding:10px 16px;border-radius:99px;background:#ffce3c;color:#2b1c00;font:900 1.1rem system-ui';document.body.append(t);flyTo('💡',b,t);setTimeout(()=>t.remove(),2600)}}};
   document.body.append(w)}
@@ -1553,7 +1553,7 @@ function r7Box(){const i=coinInfo;if(!i||!i.r7On||i.r7Done||r7Busy||$('r7box'))r
   const add=(t,x)=>{const e=document.createElement(t);e.textContent=x;c.append(e);return e};
   add('h3','🎁 Daily reward, day '+i.r7Day+' of 7');add('h2','🪙 '+i.r7[i.r7Day-1]);
   add('p',i.r7.map((v,n)=>(n+1<i.r7Day?'✅':n+1===i.r7Day?'🎁':'🔒')+' Day '+(n+1)+': '+v).join('\n')).style.whiteSpace='pre-line';
-  const b=add('button','Claim reward');b.type='button';b.className='sbuy prem';b.onclick=async()=>{if(r7Busy)return;r7Busy=true;w.remove();r7Coins();let r=null;try{r=await coinCall('r7')}catch(e){}r7Busy=false;if(!(r&&r.ok&&r.r7Done)){toast('Claim failed. Please try again.');r7Skip='';r7Box()}};
+  const b=add('button','Claim reward');b.type='button';b.className='sbuy prem';b.onclick=async()=>{if(r7Busy)return;r7Busy=true;b.disabled=true;b.textContent='Claiming…';let r=null;try{r=await coinCall('r7')}catch(e){}if(!(r&&r.ok&&r.r7Done)){r7Busy=false;b.disabled=false;b.textContent='Try again';return}c.querySelector('h2').classList.add('shk');b.textContent='Collect';b.classList.add('col');b.disabled=false;b.onclick=()=>{b.disabled=true;setTimeout(()=>{w.remove();r7Busy=false;r7Coins()},800)}};
   const l=add('button','Later');l.type='button';l.className='sbuy';l.style.cssText='background:none;box-shadow:none;border:2px solid #ffd23f;color:#ffd23f';l.onclick=()=>{r7Skip=day;w.remove()};document.body.append(w)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)coinCall('get')});
 setInterval(()=>{// brand new player: register and fetch the reward right after the name is entered
@@ -1882,19 +1882,27 @@ function pmPop(icon,title,text,amt,body,btn='Claim'){
   document.body.append(w);
   const b=w.querySelector('button');
   b.onclick=async()=>{
-    b.disabled=true;b.textContent='Claiming…';
+    if(b.dataset.s)return;b.disabled=true;b.textContent=btn==='Open'?'Opening…':'Claiming…';
     let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),...body})}catch(e){}
     if(!r||!r.ok){b.disabled=false;b.textContent='Try again';return}
+    let got=+amt||0;
+    if(body.box&&window.pmBoxLoad){let g=null;try{g=await pmBoxLoad()}catch(e){}if(g){got=g.coins||got;w.querySelector('p').textContent='💡 +'+g.hints+' hints'}}
+    let n=w.querySelector('.rwc b');if(!n&&got){n=document.createElement('b');b.before(n)}
+    if(n&&got){n.textContent=(got>0?'+':'−')+Math.abs(got)+' 🪙';n.classList.add('shk')}
+    const step=(t,c)=>new Promise(k=>{b.textContent=t;b.className=c;b.disabled=false;b.onclick=()=>{b.disabled=true;k()}});
+    b.dataset.s=1;
+    if(btn==='Open'){await step('Claim','');b.textContent='Claiming…';await new Promise(k=>setTimeout(k,500))}
+    if(btn!=='OK')await step('Collect','col');
     if(body.op==='share'){pmShareDue=false;document.querySelectorAll('.pmShareNote').forEach(n=>n.remove())}
     const from=b.getBoundingClientRect(),pill=$('coinPill'),to=pill?pill.getBoundingClientRect():{left:innerWidth-60,top:20,width:0,height:0};
     w.classList.add('out');
-    for(let i=0;i<18&&amt>0&&document.body.animate;i++){
+    for(let i=0;i<18&&got>0&&document.body.animate;i++){
       const c=document.createElement('i');c.className='rwcoin';c.textContent='🪙';
       c.style.left=from.left+from.width/2+'px';c.style.top=from.top+'px';document.body.append(c);
       const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top-from.top,sx=(Math.random()-.5)*240,sy=(Math.random()-.5)*200;
       c.animate([{transform:'scale(.4)'},{transform:`translate(${sx}px,${sy}px) scale(1.3)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.7)`}],{duration:900,delay:i*35,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove();
     }
-    setTimeout(()=>{w.remove();coinInfo=r;if($('store'))storeDraw();coinPaint();if(body.box&&window.pmOpenBox)window.pmOpenBox();else pmRewards()},body.box?450:1400);
+    setTimeout(()=>{w.remove();coinInfo=r;if($('store'))storeDraw();coinPaint();pmRewards()},800);
   };
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -3009,8 +3017,8 @@ function achOpen(){
     const a=achFind(b.dataset.a),m=document.createElement('div');m.className='sask';
     m.innerHTML='<div>'+achMedal(a)+'<h3>'+a[1]+'</h3><button type="button" class="sbuy prem">Use</button><button type="button" class="sbuy">Cancel</button></div>';
     const [ok,no]=m.querySelectorAll('button');no.onclick=()=>m.remove();
-    ok.onclick=async()=>{ok.disabled=true;ok.textContent='Applying…';let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'get',use:a[0]})}catch(e){}
-      m.remove();if(r&&r.ok){achFeed(r.ach);if($('achPage'))achOpen()}};
+    ok.onclick=async()=>{ok.disabled=true;ok.textContent='Please wait…';let r=null;try{r=await api('/bk/coins',{uid:data.uid,dk:dkey(),op:'get',use:a[0]})}catch(e){}
+      if(!r||!r.ok){ok.disabled=false;ok.textContent='Try again';return}achFeed(r.ach);if($('achPage'))achOpen();ok.textContent='✅ In use';setTimeout(()=>m.remove(),800)};
     document.body.append(m)}}
 /* report the 10-minute day once */
 setInterval(()=>{const d=new Date().toDateString();if(achPlayed()&&localStorage.getItem('pm_achday')!==d&&!coinBusy){localStorage.setItem('pm_achday',d);coinCall('get')}},15000);
@@ -3583,6 +3591,7 @@ var S=null,busy=false,lastTry=0;
 function reply(r){return r.json().then(function(x){if(x.ok&&x.streak){S=x.streak;tick()}return x})}
 window.pmStreak=function(s){S=s||null;tick()};
 window.pmOpenBox=function(){if(!window.pmAddHint||!window.pmRewardBox)return;window.pmRewardBox('🎁 Gift box from Admin',function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n,coins:x.streak.coins,done:window.pmCoinSync}})})};
+window.pmBoxLoad=function(){return send('streak=claim').then(reply).then(function(x){var n=x.streak&&x.streak.got;if(!n)return null;window.pmAddHint(n);return{hints:n,coins:x.streak.coins}})};
 function streakTick(sec,onHome){var b=$('skCard'),off=(C.skoff||'').trim().toLowerCase()==='off',need=Math.max(1,parseInt(C.skmin,10)||20);
   if(!S||off){if(b)b.remove();return}
   if(!S.today&&sec>=need*60&&Date.now()-lastTry>30000){lastTry=Date.now();send('streak=done').then(reply).catch(function(){})}
@@ -3915,6 +3924,15 @@ em.play:not(#_a#_b#_c#_d#_e#_f#_g)::after{content:none!important}
     padding: 6px 3px !important;
   }
 }
+</style>
+<style>
+#drawer .mwho .achChip{font-size:.56rem!important;line-height:1.15!important;width:fit-content!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-align:left!important;padding:2px 6px 2px 2px!important;gap:3px!important}
+#drawer .mwho .achChip img{width:15px!important;height:15px!important}
+#achPage .ac.on{position:relative;border:2px solid #22c55e!important}
+#achPage .ac.on::after{content:'✓';position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font:900 13px/20px system-ui}
+#pmRw button.col,#rbox button.col,#r7box button.col{background:linear-gradient(#4ade80,#15803d)!important;color:#fff!important}
+.shk{display:inline-block;animation:pmShk .5s 3}
+@keyframes pmShk{25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
 </style>
 </body>
 </html>
