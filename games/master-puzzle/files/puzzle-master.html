@@ -1282,7 +1282,7 @@ window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(ign){if(history.state&&history.state.id!==0){history.back();return}ign=false;return}
   const atHome=!$('achPage')&&!$('store')&&!$('redeem')&&!$('home').hidden&&!$('drawer').classList.contains('open');
   if(!$('start').hidden)return;
-  if(atHome){if(Date.now()-backAt<2500){backAt=0;exitClose();const st=history.state;if(st&&st.g){ign=true;history.go(-st.g);setTimeout(()=>{ign=false},600)}else{try{history.back()}catch{}}return}backAt=Date.now();exitPop('Press back again to exit');return}
+  if(atHome){if(Date.now()-backAt<2500){backAt=0;exitClose();const st=history.state;if(st&&st.g){ign=true;history.go(-st.g);setTimeout(()=>{ign=false},900)}else{try{history.back()}catch{}}return}backAt=Date.now();exitPop('Press back again to exit');guard();return}
   backNav();guard()});
 // history entries must be added from a tap, or the phone's Back button can skip them and leave the game
 document.addEventListener('click',()=>setTimeout(()=>{if($('start').hidden)guard()},0),true);
@@ -1293,7 +1293,7 @@ function show(id){
   clearTimeout(splashT);clearTimeout(winT);clearTimeout(autoT2);winAt=0;
   ['start','home','levels','game','page'].forEach(s=>$(s).hidden=s!==id);
   ['win','lose','premium','splash','shareSheet','restoreModal','xferModal','nameModal'].forEach(s=>$(s).hidden=true);
-  $('drawer').classList.remove('open');$('seo').hidden=!(id==='start'||id==='home');enter(id);if(id!=='start'&&id!=='home')guard();scrollMain(0);
+  $('drawer').classList.remove('open');$('seo').hidden=true;enter(id);if(id!=='start'&&id!=='home')guard();scrollMain(0);
 }
 function rankDuo(pm,rk){
   const chip=(cls,col,icon,txt)=>`<span class="rchip ${cls}" style="--rc:${col}"><i>${icon}</i><em>${txt}</em></span>`;
@@ -4268,5 +4268,56 @@ body > main::-webkit-scrollbar { display:none !important; }
 }
 </style>
 
+
+<style id="pm-final-layout-fix">
+  /* The SEO article is for indexing only; never render it in the app UI. */
+  #seo, main > #seo { display:none !important; }
+  /* Keep the splash composition fixed in the viewport and centered as one unit. */
+  html, body { max-width:100%; overflow-x:hidden !important; }
+  #boot {
+    position:fixed !important; inset:0 !important;
+    width:100vw !important; max-width:100vw !important;
+    height:100vh !important; height:100dvh !important;
+    min-height:0 !important; margin:0 !important;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px)) !important;
+    box-sizing:border-box !important; overflow:hidden !important;
+    display:flex !important; flex-direction:column !important;
+    align-items:center !important; justify-content:center !important;
+    gap:clamp(8px,1.5vh,16px) !important;
+    transform:none !important;
+  }
+  #boot .art {
+    width:min(100%, 520px, 58vh) !important; max-width:100% !important;
+    height:auto !important; aspect-ratio:1 / 1 !important;
+    flex:0 1 auto !important; margin:0 auto !important;
+    background-position:center center !important;
+  }
+  #boot .bc, #boot .bbar, #boot #bootPct, #boot #bootMsg, #boot footer {
+    flex:0 0 auto !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important;
+    text-align:center !important; box-sizing:border-box !important;
+  }
+  #boot .bc { width:min(100%,360px) !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  #boot .bbar { width:min(100%,360px) !important; }
+  #boot .cor { pointer-events:none !important; max-width:64px !important; }
+  /* Avoid horizontal layout jumps and keep app pages scrollable from the top. */
+  main { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+  #home, #levels, #game, #page { overflow-x:hidden !important; }
+</style>
+<script id="pm-final-back-fix">
+(() => {
+  // Restore the home double-back guard after the first Back press. This is
+  // important when returning from a menu page: the first Home Back must only
+  // show the confirmation, never consume the last guard and exit immediately.
+  const homeEl = document.getElementById('home');
+  const drawer = document.getElementById('drawer');
+  const isHomeVisible = () => !!homeEl && !homeEl.hidden && !(drawer && drawer.classList.contains('open'));
+  window.addEventListener('pageshow', () => {
+    if (isHomeVisible() && typeof guard === 'function') guard();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isHomeVisible() && typeof guard === 'function') guard();
+  });
+})();
+</script>
 </body>
 </html>
