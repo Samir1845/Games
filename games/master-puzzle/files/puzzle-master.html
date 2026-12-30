@@ -1257,6 +1257,7 @@ function exitPop(message='Press back again to exit'){exitClose();const d=documen
   exitT=setTimeout(()=>{exitClose();backAt=0;guard()},2500)}
 /* new screen always starts at the top; in-app Back buttons get the same animation */
 for(const id of ['home','page','game']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!el.hidden){el.scrollTop=0;topNow()}}).observe(el,{attributes:true,attributeFilter:['hidden']})}
+let gameBackAt=0;
 function backNav(){
   if(typeof adBusy!=='undefined'&&adBusy)return;
   if($('achPage'))return $('achPage').remove();
@@ -1267,11 +1268,14 @@ function backNav(){
   if(!$('instModal').hidden)return $('instModal').hidden=true;
   if($('drawer').classList.contains('open'))return closeMenu();
   if(!$('premium').hidden)return closePrem();
-  if(!$('game').hidden){if(done&&(winAt||!$('win').hidden))return; // level complete: Back does nothing until the next level
-    if(!$('win').hidden||!$('lose').hidden||Date.now()-backAt<2500){backAt=0;exitClose();return toLevels()}backAt=Date.now();return exitPop()}
-  // On the Levels screen, a single Back returns directly to Home.
-  if(!$('levels').hidden){backAt=0;exitClose();return home()}
-  if(!$('page').hidden)return home();
+  if(!$('game').hidden){
+    if(done&&(winAt||!$('win').hidden))return; // keep the existing level-complete behaviour
+    if(Date.now()-gameBackAt<2500){gameBackAt=0;backAt=0;exitClose();return home()}
+    gameBackAt=Date.now();return exitPop('Press back again to go home screen');
+  }
+  // A single Back from Levels or any menu page returns directly to Home.
+  if(!$('levels').hidden){backAt=0;gameBackAt=0;exitClose();return home()}
+  if(!$('page').hidden){backAt=0;gameBackAt=0;exitClose();return home()}
 }
 window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(adOn||adBusy)return;
@@ -1365,7 +1369,7 @@ const ladder=()=>'<div class="panel"><h3>Ranks</h3><p style="margin-bottom:4px">
 
 /* ---------- home, levels ---------- */
 function home(){
-  leave();show('home');names();guard();document.title='Puzzle Master: Mind Games - Free Online Puzzle Games: Water Sort, Unlock It & Wire Connect';
+  backAt=0;gameBackAt=0;exitClose();leave();show('home');names();guard();document.title='Puzzle Master: Mind Games - Free Online Puzzle Games: Water Sort, Unlock It & Wire Connect';
   const box=$('cards');box.innerHTML='';
   for(const [id,g] of Object.entries(GAMES)){
     const n=data.g[id].done,b=document.createElement('button');
@@ -4157,6 +4161,110 @@ main:not(.starting) > footer { margin-top: 16px !important; }
 #drawer nav, .modal, .modal .card, .sheet {
   overflow-y: auto; -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain; touch-action: pan-y;
+}
+</style>
+
+
+
+<style id="pm-final-navigation-scroll-splash-fix">
+/* Use one predictable mobile scroll surface. The game content can grow naturally. */
+html, html.fit, html.wide {
+  height:100% !important;
+  min-height:100% !important;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+}
+body, html.fit body {
+  display:flex !important;
+  justify-content:center !important;
+  align-items:stretch !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+  touch-action:pan-y !important;
+}
+body > main {
+  display:block !important;
+  flex:0 1 640px !important;
+  width:100% !important;
+  max-width:640px !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 auto !important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior-y:contain !important;
+  touch-action:pan-y !important;
+  scrollbar-width:none;
+}
+body > main::-webkit-scrollbar { display:none !important; }
+#home,#levels,#game,#page,#seo { touch-action:pan-y !important; }
+#home { min-height:min-content !important; padding-bottom:18px !important; }
+#home #cards { flex:0 0 auto !important; }
+#home #cards .game-card { flex:0 0 auto !important; }
+#levels,#game,#page { min-height:min-content !important; }
+
+/* Keep the boot artwork and its controls centered as one stable composition. */
+#boot {
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px)) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:clamp(8px,1.8vh,20px) !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  text-align:center !important;
+  transform:none !important;
+}
+#boot .art {
+  display:block !important;
+  flex:0 1 auto !important;
+  width:min(100%,520px,62vh) !important;
+  max-width:100% !important;
+  height:auto !important;
+  aspect-ratio:941 / 735 !important;
+  margin:0 auto !important;
+  background-position:center center !important;
+  background-size:contain !important;
+  transform:none !important;
+}
+#boot .bc,#boot #bootPct,#boot .bbar,#boot #bootMsg,#boot footer {
+  flex:0 0 auto !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+#boot .bc { width:min(100%,360px) !important; }
+#boot .bbar { width:min(100%,360px) !important; }
+#boot #bootMsg { width:min(100%,360px) !important; min-height:36px !important; white-space:normal !important; }
+#boot footer { width:100% !important; text-align:center !important; }
+#boot .cor { display:none !important; }
+@media (max-height:760px) {
+  #boot { gap:7px !important; }
+  #boot .art { width:min(88vw,42vh,440px) !important; }
+  #boot .bc { width:min(100%,340px) !important; }
+  #boot .bc > div { min-height:96px !important; }
+  #boot #bootPct { font-size:clamp(1.2rem,4vh,1.8rem) !important; }
+}
+@media (max-width:380px) {
+  #boot { padding-left:10px !important; padding-right:10px !important; }
+  #boot .bc { gap:6px !important; }
+  #boot .bc > div { min-width:0 !important; }
 }
 </style>
 
