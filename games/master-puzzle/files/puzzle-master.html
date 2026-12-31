@@ -409,6 +409,13 @@ html:not(.wide) #game>#board.bulb{margin-top:5px!important}
 @keyframes pmPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}</style>
 
 <style id="boot-royal">
+#boot,#boot *,#boot *::before,#boot *::after{box-sizing:border-box}
+#boot{padding-left:20px!important;padding-right:20px!important}
+#boot h1,#boot p{margin:0}
+#boot>.rh,#boot>.shell,#boot>.card,#boot>footer{flex:none;margin-left:auto!important;margin-right:auto!important}
+#boot>.card{width:min(100%,360px)!important}
+#boot .card .top,#boot .card .bbar,#boot .card #bootMsg{width:100%!important;margin-left:0!important;margin-right:0!important}
+#boot #bootMsg{text-align:center}
 #boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;touch-action:none;user-select:none;padding:max(18px,4vh) 20px max(14px,env(safe-area-inset-bottom));color:#fff;font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 50% 34%,#5e37a366,transparent 45%),radial-gradient(ellipse at 100% 95%,#774a2533,transparent 40%),linear-gradient(145deg,#101027,#090817 58%,#0c0b1b)}
 #boot.done{opacity:0;transition:opacity .35s}
 #boot .rh{text-align:center}#boot .rh svg{width:40px;height:30px;display:block;margin:0 auto 6px}
@@ -4076,7 +4083,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catc
 })();
 </script>
 <style>#page .pf2 .pfn{display:contents!important}#page .pf2 .pfi>.pfid,#page .pf2 .pfr{order:1}#page .pf2 .pname{order:0}#page .pf2 .achChip{order:2!important;position:static!important;align-self:center!important;display:inline-flex!important;align-items:center;justify-content:center;gap:10px;margin:12px auto 0!important;padding:10px 24px!important;font-size:1.05rem!important;font-weight:800;color:#fff3b0!important;background:linear-gradient(135deg,#3b1d78,#1b1046)!important;border:2px solid #ffd54a!important;border-radius:999px!important;box-shadow:0 0 16px #ffd54a88,inset 0 0 12px #ffd54a44!important;max-width:100%;box-sizing:border-box}#page .pf2 .achChip img,#page .pf2 .achChip svg{width:28px;height:28px}</style>
-<style id="scroll-unblock">html body main{touch-action:pan-y!important;overflow-y:auto!important}</style>
+<style id="scroll-unblock">html body{overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}html body main{overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}</style>
 <style>#exitPop{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:92%;padding:12px 22px;border-radius:99px;pointer-events:none;color:#fff;font:700 1.05rem system-ui,sans-serif;text-align:center;background:linear-gradient(90deg,#ff4d8d,#ffb100);box-shadow:0 8px 26px #000a;animation:exDrop .22s ease-out}@keyframes exDrop{from{opacity:0;translate:0 -20px}}
 /* splash fit: art flush at top, nothing shifts sideways */
 #boot{height:100vh!important;height:100dvh!important;justify-content:space-between!important;padding-top:0!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important}
