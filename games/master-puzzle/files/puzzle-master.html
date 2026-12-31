@@ -1938,7 +1938,7 @@ function pmMark(){pmWait=Date.now()}
 function pmShared(){pmWait=0;pmShareDue=true;window.pmCoinDirty=true;coinCall('get').then(pmRewards)}
 function pmBack(){if(document.hidden)return;if(pmWait&&Date.now()-pmWait>1500)pmShared()}
 document.addEventListener('visibilitychange',pmBack);addEventListener('focus',pmBack);
-setInterval(()=>{if(!document.hidden&&!$('pmRw')){window.pmCoinDirty=true;coinCall('get')}},45000);
+setInterval(()=>{if(!document.hidden&&!$('pmRw')){window.pmCoinDirty=true;coinCall('get')}},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('pmRw')){window.pmCoinDirty=true;coinCall('get')}});
 function pmRewards(){
   if($('pmRw')||$('rbox')||!coinInfo)return;
@@ -2999,6 +2999,7 @@ document.addEventListener('visibilitychange',saveRun);
 })();
 history.replaceState({id:0},'');
 if(data.name)home();else show('start');
+if(data.name&&data.uid)setTimeout(coinSync,0); // own coins: ask the server at once, without waiting for the loading bar
 try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p=document.createElement('button');p.id='coinPill';p.type='button';p.dataset.v=+v;p.textContent='🪙 '+fmtC(+v)+'  🛒';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p)}}catch(e){}
 (function(){
   const main=document.querySelector('main');
