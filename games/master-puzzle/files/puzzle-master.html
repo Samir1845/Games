@@ -997,7 +997,7 @@ html.wide #game #board.unlock #wheel{width:min(300px,100%,calc(100vh - 40px))!im
 </section>
 <!-- AD SLOT: put your banner/ad unit <ins class="adsbygoogle"> container here (visible on Home only). Keep it away from the game board. -->
 <section id="seo" hidden></section><template id="aboutInfo"><div class="abt"><h2>Free puzzle games you can play anywhere</h2><p>Puzzle Master: Mind Games brings three popular brain games together in one free app: <b>Power Connect</b>, a wire and light bulb logic puzzle, <b>Color Pour</b>, a relaxing water sort game, and <b>Unlock It</b>, a sliding block puzzle where you slide wooden blocks to the exit. Every game has 500 levels in five chapters, with stars, ranks and daily hints.</p><h3>How to play</h3><p><b>Power Connect:</b> tap a tile to rotate its wire until power reaches every bulb. <b>Color Pour:</b> tap a tube, then tap another to pour, and finish when each tube has one color. <b>Unlock It:</b> slide the blocks until the red target reaches the green exit, within the time limit.</p><h3>Frequently asked questions</h3><details><summary>Is Puzzle Master: Mind Games free to play?</summary><p>Yes. Puzzle Master: Mind Games is completely free. You can play in your phone or computer browser with nothing to install.</p></details><details><summary>What games are inside Puzzle Master: Mind Games?</summary><p>Three brain games: Power Connect (a wire and bulb puzzle), Color Pour (a water sort puzzle) and Unlock It (a sliding block logic puzzle). Each one has 500 levels.</p></details><details><summary>How do hints work?</summary><p>You get 3 free hints a day, shared across all three games. They return 24 hours after you use your first hint.</p></details><details><summary>Is my progress saved?</summary><p>Yes, your name, levels and stars are saved in your own browser, so you can come back and continue any time.</p></details></div></template>
-<footer><nav aria-label="Site pages" class="flinks"><a href="about-us" data-foot="about">About Us</a><a href="contact-us" data-foot="contact">Contact Us</a><a href="privacy-policy" data-foot="privacy">Privacy Policy</a><a href="terms-and-conditions" data-foot="terms">Terms and Conditions</a><a href="disclaimer" data-foot="disclaimer">Disclaimer</a></nav>© 2027 · Designed by <b>Samir Ahmad Ganie</b> · All rights reserved</footer>
+<footer>© 2027 · Designed by <b>Samir Ahmad Ganie</b> · All rights reserved</footer>
 </main>
 <button id="toTop" hidden aria-label="Go to top"><span><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></button>
 <div id="drawer"><nav aria-label="Menu">
@@ -2914,7 +2914,6 @@ addEventListener('scroll',topShow,{capture:true,passive:true});addEventListener(
 $('toTop').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const m=document.querySelector('main');if(m)m.scrollTo({top:0,behavior:'smooth'})};
 $$('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
 $$('.goHome').forEach(b=>b.onclick=backNav);
-$$('a[data-foot]').forEach(a=>a.onclick=e=>{e.preventDefault();if($('start').hidden)page(a.dataset.foot);else window.open(a.href,'_blank','noopener')});
 
 $('back').onclick=backNav;$('loseBack').onclick=()=>{if(!adBusy)toLevels()};
 $('hint').onclick=useHint;$('adHint').onclick=hintViaAd;const closePrem=()=>{$('premium').hidden=true;resume()};$('premX').onclick=closePrem;$('premium').onclick=e=>{if(e.target===$('premium'))closePrem()};
@@ -4093,9 +4092,6 @@ html body #page>.top{position:sticky;top:8px;z-index:20}</style>
 html,body{overflow-x:hidden!important}
 </style>
 <style id="pm-doc">
-footer .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}
-footer .flinks a{padding:7px 14px;border-radius:99px;border:1px solid #8b7cf6;background:linear-gradient(135deg,#2a1a7a,#17134f);color:#fff;font-weight:700;font-size:.8rem;text-decoration:none;box-shadow:0 3px 0 #0006}
-footer .flinks a:active{transform:translateY(2px);box-shadow:none}
 html body main #page:has(>#pTitle:is([data-kind=about],[data-kind=contact],[data-kind=terms],[data-kind=privacy],[data-kind=disclaimer])) #pTitle{font-family:Georgia,serif;font-size:2rem;text-align:left;color:#ffd75e;margin:14px 4px 10px}
 html body main #page:has(>#pTitle:is([data-kind=about],[data-kind=contact],[data-kind=terms],[data-kind=privacy],[data-kind=disclaimer])) #pBody{display:block!important;background:#fbf5ea;color:#3a3350;border-radius:24px;padding:8px 18px 20px;text-align:left;box-shadow:0 14px 40px #0007}
 html body main #page:has(>#pTitle:is([data-kind=about],[data-kind=contact],[data-kind=terms],[data-kind=privacy],[data-kind=disclaimer])) #pBody .dhero{background:none!important;border:0!important;box-shadow:none!important;text-align:left;padding:16px 0!important;margin:0}
