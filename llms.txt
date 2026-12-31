@@ -1,0 +1,19 @@
+# NexPlay Games
+
+> Free puzzle and brain games for phones and computers, made by Samir Ahmad Ganie. No sign-up needed.
+
+## Games
+
+- [NexPlay Games store](https://nexplaygames.pages.dev/): all games
+- [Puzzle Master: play online](https://nexplaygames.pages.dev/games/master-puzzle/files/puzzle-master): browser puzzle game with Power Connect, Color Pour and Unlock It
+- [Puzzle Master app page](https://nexplaygames.pages.dev/games/master-puzzle/files/puzmaster): Android app
+- [Pipe Master: play online](https://nexplaygames.pages.dev/games/pipe-connect/pipe_connect): water flow pipe puzzle
+- [Pipe Master app page](https://nexplaygames.pages.dev/games/pipe-connect/pipe): Android app
+
+## About Puzzle Master
+
+- [About Us](https://nexplaygames.pages.dev/games/master-puzzle/files/about-us): who makes the game
+- [Contact Us](https://nexplaygames.pages.dev/games/master-puzzle/files/contact-us): questions, bugs and data requests
+- [Privacy Policy](https://nexplaygames.pages.dev/games/master-puzzle/files/privacy-policy): data, cookies and ads
+- [Terms and Conditions](https://nexplaygames.pages.dev/games/master-puzzle/files/terms-and-conditions): rules of play
+- [Disclaimer](https://nexplaygames.pages.dev/games/master-puzzle/files/disclaimer): limits and third-party services
