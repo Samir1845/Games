@@ -1157,7 +1157,7 @@ if(healedHint)save();
 
 /* ---------- sound and music (generated here, no audio files) ---------- */
 let sound=true,ac,musicTimer,master,step=0,when=0;const strings={};
-const audio=()=>ac=ac||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+const audio=()=>ac=ac||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});
 const tones={};
 function tone(f,len){const k=Math.round(f)+':'+len;if(tones[k])return tones[k];
   const sr=ac.sampleRate,n=Math.round(sr*len),buf=ac.createBuffer(1,n,sr),d=buf.getChannelData(0),w=2*Math.PI*f/sr;
@@ -1179,7 +1179,7 @@ function startMusic(){
     when=ac.currentTime+.1;step=0;
     musicTimer=setInterval(()=>{
       if(when<ac.currentTime)when=ac.currentTime+.05;
-      while(when<ac.currentTime+.4){
+      while(when<ac.currentTime+1.2){ // longer look-ahead: no gaps when the phone is busy
         const bar=Math.floor(step/8),c=CHORDS[bar%4],i=step%8;
         if(i%4===0)note(c[0],when,.45);
         if(i%2===0)note(c[PATTERN[i]],when,.3);
@@ -1189,6 +1189,8 @@ function startMusic(){
     },100);
   }catch{}
 }
+// build the music notes ahead of time, one by one, so playback never waits for them
+addEventListener('pointerup',()=>{[...new Set(CHORDS.flatMap(c=>[...c,...c.map(m=>m+12)]))].forEach((m,i)=>setTimeout(()=>{try{audio();pluck(m)}catch{}},200+i*70))},{once:true,capture:true});
 function stopMusic(){
   if(!musicTimer)return;clearInterval(musicTimer);musicTimer=null;
   const m=master;m.gain.setTargetAtTime(0,ac.currentTime,.1);setTimeout(()=>m.disconnect(),600);
@@ -1210,13 +1212,28 @@ const levelName=l=>FIRST[(l-1)%10]+' '+PLACE[(Math.floor((l-1)/10)+l-1)%10];
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,1800)}
 function stop(){clearInterval(timer);timer=null;lastTick=0}
 let ign=false;const mark=()=>{};
-function guard(){try{let d=(history.state&&history.state.g)||0;while(d<3)history.pushState({g:++d},'')}catch{}}
+/* Chrome skips ALL entries if one is added without a fresh tap (e.g. right after Back).
+   So entries are added only by a real tap; after Back we move forward again instead of adding. */
+function guard(){}
+function tapGuard(){try{let d=(history.state&&history.state.g)||0;while(d<3)history.pushState({g:++d},'')}catch{}}
+let backSteps=0;
+function histGo(n){ign=true;history.go(n);setTimeout(()=>ign=false,500)}
 function ungard(){try{if(history.state&&history.state.g){ign=true;history.back();setTimeout(()=>ign=false,500)}}catch{}}
 let backAt=0,exitT=0;
 function exitClose(){clearTimeout(exitT);const x=$('exitPop');if(x)x.remove()}
-function exitPop(msg){exitClose();const d=document.createElement('div');d.id='exitPop';d.setAttribute('role','status');
-  d.innerHTML='<i>'+(msg?'\u{1F3E0}':'\u{1F44B}')+'</i><span><b>'+(msg?'Leave this level?':'Exit Puzzle Master?')+'</b><small>'+(msg||'Press back again to exit')+'</small></span><u></u>';document.body.append(d);
-  exitT=setTimeout(()=>{exitClose();backAt=0;guard();armFirstBack()},2500)}
+function exitApp(){exitClose();backSteps=0;
+  if(window.WebToApk&&WebToApk.closeWindow)return WebToApk.closeWindow();
+  const g=(history.state&&history.state.g)||0;if(g)histGo(-g);
+  setTimeout(()=>{window.close();history.back()},150)}
+function exitPop(msg){exitClose();const d=document.createElement('div');d.id='exitPop';
+  if(msg){d.setAttribute('role','status');
+    d.innerHTML='<i>\u{1F3E0}</i><span><b>Leave this level?</b><small>'+msg+'</small></span><u></u>';document.body.append(d);
+    exitT=setTimeout(()=>{exitClose();backAt=0;armFirstBack()},2500);return}
+  d.className='ask';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','exitTtl');
+  d.innerHTML='<div class="xcard"><div class="xcrown">\u{1F451}</div><h3 id="exitTtl">Exit Puzzle Master?</h3><p>Your progress is saved. See you soon!</p><div class="xrow"><button type="button" id="exitNo">Cancel</button><button type="button" id="exitYes">Exit</button></div></div>';
+  document.body.append(d);
+  d.querySelector('#exitNo').onclick=()=>{exitClose();backSteps=0;armFirstBack()};
+  d.querySelector('#exitYes').onclick=exitApp}
 /* first Back before any tap: history entries added without a tap get skipped, CloseWatcher does not */
 let firstBack=null;
 function armFirstBack(){if(!('CloseWatcher' in window)||firstBack||(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
@@ -1236,19 +1253,29 @@ function backNav(){
   if($('drawer').classList.contains('open'))return closeMenu();
   if(!$('premium').hidden)return closePrem();
   if(!$('game').hidden){if(done&&(winAt||!$('win').hidden))return; // level complete: Back does nothing until the next level
-    if(Date.now()-backAt<2500){backAt=0;exitClose();return home()}backAt=Date.now();return exitPop('Press back again to go to the home screen')}
+    if(Date.now()-backAt<2500){backAt=0;exitClose();return home()}backAt=Date.now();return exitPop('Press back again for Home')}
   if(!$('levels').hidden||!$('page').hidden)return home();
 }
-window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
-  if(adOn||adBusy)return;
-  if(ign){if(history.state&&history.state.id!==0){history.back();return}ign=false;return}
-  const atHome=!$('achPage')&&!$('store')&&!$('redeem')&&!document.querySelector('.pm-welcome.xf')
+const isHome=()=>!!($('boot')&&!$('boot').classList.contains('done'))||!$('achPage')&&!$('store')&&!$('redeem')&&!document.querySelector('.pm-welcome.xf')
     &&['shareSheet','restoreModal','nameModal','instModal','premium'].every(i=>$(i).hidden)
     &&(!$('home').hidden||!$('start').hidden)&&!$('drawer').classList.contains('open');
-  if(atHome){const st=history.state;if(st&&st.id!==0){ign=true;st.g?history.go(-st.g):history.back()}exitPop();return}
-  backNav();guard()});
+/* The Android app calls this from its Back button. 'exit' = close the app, 'ok' = handled here */
+window.pmNativeBack=()=>{
+  if(adOn||adBusy)return 'ok';
+  if(isHome()){if($('exitPop'))return 'exit';
+    const g=(history.state&&history.state.g)||0;if(g)histGo(-g);backSteps=g;exitPop();return 'ok'} // leave no history, so the next Back exits
+  backNav();return 'ok'};
+/* AppMint app: true = handled here, false = let the app exit */
+const appBack=()=>{if(window.AppMint&&AppMint.setBackHandler){AppMint.setBackHandler(()=>{if(window.pmNativeBack()!=='exit')return true;if(window.WebToApk&&WebToApk.closeWindow){exitApp();return true}return false});return true}return false};
+if(!appBack())addEventListener('load',appBack);
+window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
+  if(adOn||adBusy)return;
+  if(ign){ign=false;return}
+  const atHome=isHome();
+  if(atHome){const g=(history.state&&history.state.g)||0;if(g)histGo(-g);backSteps=g+1;exitPop();return}
+  backNav();histGo(1)});
 // history entries must be added from a tap, or the phone's Back button can skip them and leave the game
-document.addEventListener('click',()=>{disarmFirstBack();setTimeout(guard,0)},true);
+for(const n of ['click','pointerup'])document.addEventListener(n,e=>{if(!e.isTrusted||(e.target.closest&&e.target.closest('#exitYes')))return;disarmFirstBack();setTimeout(tapGuard,0)},true);
 function enter(id){const el=$(id);if(!el)return;const top=()=>{scrollMain(0);el.scrollTop=0;document.documentElement.scrollTop=document.body.scrollTop=0};
   top();requestAnimationFrame(top);setTimeout(top,120);el.classList.remove('pmIn');void el.offsetWidth;el.classList.add('pmIn');setTimeout(()=>el.classList.remove('pmIn'),500)}
 function show(id){
@@ -2622,7 +2649,7 @@ async function flowCancel(msg){if(!F)return;const k=F.k,side=F.side;flowClose();
   if(side==='new'){if(r&&r.done)return takeData(k);xpSet(null)}
   if(msg)notice(msg);else toast('Restore cancelled.')}
 function notice(t){const m=document.createElement('div');m.className='pm-welcome';const c=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');h.textContent='Restore not completed';p.textContent=t;b.textContent='OK';b.className='btn main';b.onclick=()=>m.remove();c.append(h,p,b);m.append(c);document.body.append(m)}
-function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterval(F.poll)}if(keep)keep.remove();else history.pushState({pmFlow:1},'');
+function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterval(F.poll)}if(keep)keep.remove();
   const el=document.createElement('div');el.className='pm-welcome xf';const card=document.createElement('div');el.append(card);
   const add=(tag,t,c)=>{const e=document.createElement(tag);if(t)e.textContent=t;if(c)e.className=c;card.append(e);return e};
   add('small',o.step);const lamp=add('i','','xf-lamp');add('h2',o.title);add('p',o.text);
@@ -2638,7 +2665,7 @@ function flowOpen(o){const keep=F&&F.el;if(F){clearInterval(F.timer);clearInterv
   document.body.append(el);
   const tick=()=>{const ms=until-Date.now();if(ms<=0){clearInterval(F.timer);return flowCancel(o.side==='new'?'Your old device did not enter the code and confirm the restore in time.':'Time is over. Restore cancelled.')}left.textContent='⏱ '+Math.floor(ms/6e4)+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0')+' left'};
   F={el,k:o.k,side:o.side,timer:setInterval(tick,500),poll:0};tick()}
-addEventListener('popstate',()=>{if(F&&!F.ready)history.pushState({pmFlow:1},'')}); // Back never closes the restore popup
+// Back never closes the restore popup (handled in backNav)
 const flowErr=r=>!r?NONET:r.error==='expired'?'This code expired.':'Wrong code. Check it and try again.';
 function newStep1(k,tc){
   const show=until=>flowOpen({k,side:'new',until,step:'Step 1 of 3 · New device',title:'Transfer code',text:'Copy this code and paste it on your old device.',code:tc,after:paste,back:paste,backText:'Next: paste Acceptance code'});
@@ -4095,7 +4122,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catc
 html body #page>.top{position:sticky;top:8px;z-index:20}</style>
 <style id="no-seo">html body #seo#seo{display:none!important}</style>
 <style id="scroll-unblock">html body{overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}html body main{overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}</style>
-<style>#exitPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:min(340px,92vw);display:flex;align-items:center;gap:12px;padding:14px 16px 17px;border-radius:20px;overflow:hidden;pointer-events:none;color:#fff;font-family:system-ui,sans-serif;text-align:left;border:1px solid transparent;background:linear-gradient(#1d1766,#150f52) padding-box,linear-gradient(120deg,#ff4d8d,#ffb100,#39d0ff) border-box;box-shadow:0 14px 34px #000a;animation:exDrop .25s ease-out}#exitPop i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-size:1.35rem;background:linear-gradient(135deg,#ff4d8d,#ffb100)}#exitPop b{display:block;font-size:1.02rem}#exitPop small{display:block;margin-top:2px;font-size:.85rem;color:#c9c6ff}#exitPop u{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#ff4d8d,#ffb100);transform-origin:left;animation:exBar 2.5s linear forwards}@keyframes exDrop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes exBar{to{transform:scaleX(0)}}
+<style>#exitPop{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:max-content;max-width:min(270px,88vw);display:flex;align-items:center;gap:9px;padding:8px 14px 11px 9px;border-radius:14px;overflow:hidden;pointer-events:none;color:#fff;font-family:system-ui,sans-serif;text-align:left;border:1px solid transparent;background:linear-gradient(#1d1766,#150f52) padding-box,linear-gradient(120deg,#ff4d8d,#ffb100,#39d0ff) border-box;box-shadow:0 8px 22px #0009;animation:exDrop .25s ease-out}#exitPop i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:1rem;background:linear-gradient(135deg,#ff4d8d,#ffb100)}#exitPop b{display:block;font-size:.86rem}#exitPop small{display:block;margin-top:1px;font-size:.72rem;color:#c9c6ff}#exitPop u{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#ff4d8d,#ffb100);transform-origin:left;animation:exBar 2.5s linear forwards}@keyframes exDrop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes exBar{to{transform:scaleX(0)}}
+#exitPop.ask{inset:0;transform:none;width:auto;max-width:none;padding:24px;border:0;border-radius:0;justify-content:center;pointer-events:auto;background:rgba(6,3,28,.78);box-shadow:none;animation:xFade .2s ease-out}#exitPop .xcard{box-sizing:border-box;width:min(310px,100%);padding:24px 20px 20px;text-align:center;border-radius:24px;border:2px solid transparent;background:linear-gradient(165deg,#2b1a78,#120a45) padding-box,linear-gradient(140deg,#fff1b0,#d99a1e 35%,#7a4d06 60%,#ffd76a) border-box;box-shadow:0 22px 60px #000c,0 0 34px #ffc93c40;animation:xPop .24s ease-out}#exitPop .xcrown{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:radial-gradient(circle at 35% 30%,#fff3bd,#e6a820 65%,#9a6408);box-shadow:0 0 22px #ffc93c88}#exitPop h3{margin:0 0 6px;font:800 1.18rem system-ui,sans-serif;color:#ffe9a3}#exitPop p{margin:0 0 18px;font-size:.86rem;color:#cfccff}#exitPop .xrow{display:flex;gap:10px}#exitPop button{flex:1;min-height:46px;margin:0;border-radius:14px;font:800 .98rem system-ui,sans-serif;cursor:pointer}#exitNo{color:#ffe9a3;background:transparent;border:2px solid #d99a1e}#exitYes{color:#2b1800;border:0;background:linear-gradient(180deg,#fff0a8,#f0b429 55%,#c9860f);box-shadow:0 5px 14px #f0b42966}@keyframes xFade{from{opacity:0}}@keyframes xPop{from{opacity:0;transform:scale(.9)}}
 /* splash fit: art flush at top, nothing shifts sideways */
 #boot{height:100vh!important;height:100dvh!important;justify-content:space-between!important;padding-top:0!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important}
 #boot .art{width:100vw;max-width:520px;height:min(78.1vw,44vh,406px);aspect-ratio:auto;margin:0 -12px;background-position:center top}
