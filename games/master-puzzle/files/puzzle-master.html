@@ -1215,12 +1215,18 @@ function ungard(){try{if(history.state&&history.state.g){ign=true;history.back()
 let backAt=0,exitT=0;
 function exitClose(){clearTimeout(exitT);const x=$('exitPop');if(x)x.remove()}
 function exitPop(msg){exitClose();const d=document.createElement('div');d.id='exitPop';d.setAttribute('role','status');
-  d.textContent=msg||'Press back again to exit';document.body.append(d);
-  exitT=setTimeout(()=>{exitClose();backAt=0;guard()},2500)}
+  d.innerHTML='<i>'+(msg?'\u{1F3E0}':'\u{1F44B}')+'</i><span><b>'+(msg?'Leave this level?':'Exit Puzzle Master?')+'</b><small>'+(msg||'Press back again to exit')+'</small></span><u></u>';document.body.append(d);
+  exitT=setTimeout(()=>{exitClose();backAt=0;guard();armFirstBack()},2500)}
+/* first Back before any tap: history entries added without a tap get skipped, CloseWatcher does not */
+let firstBack=null;
+function armFirstBack(){if(!('CloseWatcher' in window)||firstBack||(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
+  try{firstBack=new CloseWatcher();firstBack.onclose=()=>{firstBack=null;exitPop()}}catch{}}
+function disarmFirstBack(){if(firstBack){firstBack.destroy();firstBack=null}}
 /* new screen always starts at the top; in-app Back buttons get the same animation */
 for(const id of ['home','page','game']){const el=document.getElementById(id);if(el)new MutationObserver(()=>{if(!el.hidden){el.scrollTop=0;topNow()}}).observe(el,{attributes:true,attributeFilter:['hidden']})}
 function backNav(){
   if(typeof adBusy!=='undefined'&&adBusy)return;
+  if(document.querySelector('.pm-welcome.xf'))return; // restore popup stays
   if($('achPage'))return $('achPage').remove();
   const over=$('store')||$('redeem');if(over){const x=over.querySelector('.shead button');return x?x.click():over.remove()}
   if(!$('shareSheet').hidden)return closeShare();
@@ -1236,12 +1242,13 @@ function backNav(){
 window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}
   if(adOn||adBusy)return;
   if(ign){if(history.state&&history.state.id!==0){history.back();return}ign=false;return}
-  const atHome=!$('achPage')&&!$('store')&&!$('redeem')&&!$('home').hidden&&!$('drawer').classList.contains('open');
-  if(!$('start').hidden)return;
+  const atHome=!$('achPage')&&!$('store')&&!$('redeem')&&!document.querySelector('.pm-welcome.xf')
+    &&['shareSheet','restoreModal','nameModal','instModal','premium'].every(i=>$(i).hidden)
+    &&(!$('home').hidden||!$('start').hidden)&&!$('drawer').classList.contains('open');
   if(atHome){const st=history.state;if(st&&st.id!==0){ign=true;st.g?history.go(-st.g):history.back()}exitPop();return}
   backNav();guard()});
 // history entries must be added from a tap, or the phone's Back button can skip them and leave the game
-document.addEventListener('click',()=>setTimeout(()=>{if($('start').hidden)guard()},0),true);
+document.addEventListener('click',()=>{disarmFirstBack();setTimeout(guard,0)},true);
 function enter(id){const el=$(id);if(!el)return;const top=()=>{scrollMain(0);el.scrollTop=0;document.documentElement.scrollTop=document.body.scrollTop=0};
   top();requestAnimationFrame(top);setTimeout(top,120);el.classList.remove('pmIn');void el.offsetWidth;el.classList.add('pmIn');setTimeout(()=>el.classList.remove('pmIn'),500)}
 function show(id){
@@ -3001,6 +3008,7 @@ document.addEventListener('visibilitychange',saveRun);
 })();
 history.replaceState({id:0},'');
 if(data.name)home();else show('start');
+armFirstBack();
 if(data.name&&data.uid)setTimeout(coinSync,0); // own coins: ask the server at once, without waiting for the loading bar
 try{const v=localStorage.getItem('pm_coin');if(v!==null&&!$('coinPill')){const p=document.createElement('button');p.id='coinPill';p.type='button';p.dataset.v=+v;p.textContent='🪙 '+fmtC(+v)+'  🛒';p.onclick=()=>storeOpen('icon');document.querySelector('main').prepend(p)}}catch(e){}
 (function(){
@@ -3374,7 +3382,7 @@ body,html.fit body{background:transparent!important}
 body::before{content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;mix-blend-mode:normal!important;background-image:radial-gradient(60% 38% at 12% 0%,#ff4d8d38,transparent 70%),radial-gradient(55% 40% at 100% 28%,#22d3ee30,transparent 70%),radial-gradient(60% 45% at 0% 100%,#ffd23f24,transparent 70%),linear-gradient(165deg,#150f52,#3b1a74 52%,#0a3f6e)!important;background-size:auto!important;transform:translateZ(0);will-change:transform}
 .lvb.next .orb,.node.next{will-change:transform}
 #map,.lvgrid{contain:layout style}
-/* home top bar thoda neeche */
+/* home top bar a little lower */
 #home .top{margin-top:calc(22px + env(safe-area-inset-top,0px))}
 </style>
 
@@ -4087,7 +4095,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#pfSave'))save().catc
 html body #page>.top{position:sticky;top:8px;z-index:20}</style>
 <style id="no-seo">html body #seo#seo{display:none!important}</style>
 <style id="scroll-unblock">html body{overflow-x:clip!important;overflow-y:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}html body main{overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important}</style>
-<style>#exitPop{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:92%;padding:12px 22px;border-radius:99px;pointer-events:none;color:#fff;font:700 1.05rem system-ui,sans-serif;text-align:center;background:linear-gradient(90deg,#ff4d8d,#ffb100);box-shadow:0 8px 26px #000a;animation:exDrop .22s ease-out}@keyframes exDrop{from{opacity:0;translate:0 -20px}}
+<style>#exitPop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;box-sizing:border-box;width:min(340px,92vw);display:flex;align-items:center;gap:12px;padding:14px 16px 17px;border-radius:20px;overflow:hidden;pointer-events:none;color:#fff;font-family:system-ui,sans-serif;text-align:left;border:1px solid transparent;background:linear-gradient(#1d1766,#150f52) padding-box,linear-gradient(120deg,#ff4d8d,#ffb100,#39d0ff) border-box;box-shadow:0 14px 34px #000a;animation:exDrop .25s ease-out}#exitPop i{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-size:1.35rem;background:linear-gradient(135deg,#ff4d8d,#ffb100)}#exitPop b{display:block;font-size:1.02rem}#exitPop small{display:block;margin-top:2px;font-size:.85rem;color:#c9c6ff}#exitPop u{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#ff4d8d,#ffb100);transform-origin:left;animation:exBar 2.5s linear forwards}@keyframes exDrop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes exBar{to{transform:scaleX(0)}}
 /* splash fit: art flush at top, nothing shifts sideways */
 #boot{height:100vh!important;height:100dvh!important;justify-content:space-between!important;padding-top:0!important;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))!important}
 #boot .art{width:100vw;max-width:520px;height:min(78.1vw,44vh,406px);aspect-ratio:auto;margin:0 -12px;background-position:center top}
