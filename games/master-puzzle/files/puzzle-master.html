@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
 <link rel="preconnect" href="https://bancadeltempoidea.org" crossorigin>
 <link rel="dns-prefetch" href="https://www.google-analytics.com">
-<script>(function(){var f=window.fetch.bind(window),p=null,at=0;window.fetch=function(u,o){if(typeof u!=='string'||u.indexOf('/bk/status?t=')<0)return f(u,o);if(!p||Date.now()-at>10000){var id='';try{id=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}at=Date.now();p=f(u.split('&u=')[0]+'&u='+id,o);p.catch(function(){p=null})}return p.then(function(r){return r.clone()})}})();</script>
+<script>(function(){var f=window.fetch.bind(window),p=null,at=0;window.fetch=function(u,o){if(typeof u!=='string'||u.indexOf('/bk/status?t=')<0)return f(u,o);if(!p||Date.now()-at>30000){var id='';try{id=JSON.parse(localStorage.getItem('puzzleTrio_v2')).uid||''}catch(e){}at=Date.now();p=f(u.split('&u=')[0]+'&u='+id,o);p.catch(function(){p=null})}return p.then(function(r){return r.clone()})}})();</script>
 <script>
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments)}
@@ -1148,7 +1148,7 @@ async function syncLeaderboard(){ // permanent cloud save; the server also build
   }finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;queueLeaderboardSync()}}
 }
 setTimeout(queueLeaderboardSync,3000);
-function queueLeaderboardSync(){clearTimeout(lbSyncTimer);lbSyncTimer=setTimeout(syncLeaderboard,3000);}
+function queueLeaderboardSync(){clearTimeout(lbSyncTimer);lbSyncTimer=setTimeout(syncLeaderboard,8000);}
 window.addEventListener('online',queueLeaderboardSync);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();if(lvPend)syncLeaderboard()}else if(awayAt&&Date.now()-awayAt>300000){queueLeaderboardSync();checkAdminControl()}});
 window.addEventListener('pagehide',()=>{if(lvPend)syncLeaderboard()});
@@ -1938,8 +1938,8 @@ function pmMark(){pmWait=Date.now()}
 function pmShared(){pmWait=0;pmShareDue=true;window.pmCoinDirty=true;coinCall('get').then(pmRewards)}
 function pmBack(){if(document.hidden)return;if(pmWait&&Date.now()-pmWait>1500)pmShared()}
 document.addEventListener('visibilitychange',pmBack);addEventListener('focus',pmBack);
-setInterval(()=>{if(!document.hidden&&!$('pmRw')){window.pmCoinDirty=true;coinCall('get')}},180000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('pmRw')){window.pmCoinDirty=true;coinCall('get')}});
+setInterval(()=>{if(!document.hidden&&!$('pmRw'))coinCall('get')},600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('pmRw'))coinCall('get')});
 function pmRewards(){
   if($('pmRw')||$('rbox')||!coinInfo)return;
   if(pmShareDue&&(coinInfo.shareDone||!coinInfo.share))pmShareDue=false;
@@ -2457,7 +2457,7 @@ setInterval(()=>{if(!accessChecked&&!document.hidden)checkAdminControl()},20000)
 setInterval(()=>{if(!document.hidden)checkAdminControl()},900000);
 let lastSeen=Date.now();document.addEventListener('click',e=>{if(e.target.closest('#menuBtn')&&Date.now()-lastSeen>180000){lastSeen=Date.now();checkAdminControl()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSeen>180000){lastSeen=Date.now();checkAdminControl()}});
-setTimeout(syncPlayer,4000);setInterval(()=>{if(!document.hidden)syncPlayer()},300000);
+setTimeout(syncPlayer,4000);setInterval(()=>{if(!document.hidden)syncPlayer()},900000);
 const bkFp=()=>{ // fingerprint of everything a code holds: name + levels + stars. If it changes, the code is rebuilt.
   const g=[];for(const id in data.g){const p=data.g[id];let x='';for(let l=1;l<=p.done;l++)x+=Math.min(3,Math.max(0,p.stars[l]|0));g.push(p.done+':'+x)}
   const t=JSON.stringify([data.name,data.nameAt||0,g]);let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(36)};
@@ -2786,11 +2786,13 @@ function renderLeaderboardRows(rows){
   list.querySelectorAll('[data-lb-view]').forEach(b=>b.onclick=()=>{const el=$('lbDetail'+b.dataset.lbView);el.classList.toggle('open');b.textContent=el.classList.contains('open')?'− Hide Levels':'＋ View Levels'});
 }
 const LB_OFF_HTML='<div class="lb-off"><div class="lb-off-ic">🔒</div><h3>Leaderboard is taking a break</h3><p>The developers have turned it off for now. Your levels and stars are safe, so keep playing!</p><span>It will return here as soon as it is back on</span></div>';
+let lbAt=0;
 async function loadLeaderboard(){
   if(lbFetchBusy||document.hidden||!$('page')||$('page').hidden||$('pTitle').dataset.kind!=='leaderboard')return;
+  if(Date.now()-lbAt<60000&&$('lbList')&&$('lbList').dataset.sig)return;
   lbFetchBusy=true;
   const show=(sig,draw)=>{const l=$('lbList');if(l&&l.dataset.sig!==sig){l.dataset.sig=sig;draw(l)}};
-  try{const r=await fetch(LEADERBOARD_API+'/top',{cache:'no-store'});if(!r.ok)throw new Error('Network');const res=await r.json();
+  try{const r=await fetch(LEADERBOARD_API+'/top',{cache:'no-store'});if(!r.ok)throw new Error('Network');const res=await r.json();lbAt=Date.now();
     if(res.off){show('off',l=>l.innerHTML=LB_OFF_HTML);return}
     const rows=Array.isArray(res.rows)?res.rows:[];
     show('rows'+JSON.stringify(rows),()=>renderLeaderboardRows(rows));
